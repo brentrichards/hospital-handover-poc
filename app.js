@@ -1,10 +1,11 @@
+import { compress } from './finding-evidence.js?v=19';
 import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
 import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
-import { setupInspection } from './inspection.js?v=17';
+import { setupInspection } from './inspection.js?v=19';
 import { setupRegister } from './register.js?v=11';
-import { setupRound } from './round-report.js?v=18';
+import { setupRound } from './round-report.js?v=19';
 
 const element = id => document.getElementById(id);
 const requested = new URLSearchParams(location.search).get('baseline');
@@ -175,6 +176,82 @@ new MutationObserver(() => {
 }).observe(element('inspection-status'), { childList: true });
 new MutationObserver(() => syncMarkers()).observe(element('inspection-fields'), { attributes: true, attributeFilter: ['disabled'] });
 
+function evidenceEditor(target, openField) {
+  const dialog = element('fixture-dialog');
+  const editor = element('item-editor');
+  const note = element('item-note');
+  const feedback = element('item-feedback');
+  const preview = element('item-preview');
+  const remove = element('item-remove');
+  const saved = inspection.evidenceFor(target);
+  let photo = saved?.photos[0];
+  let url;
+  let busy = false;
+  note.value = saved?.note ?? '';
+  editor.open = Boolean(saved) || typeof target !== 'string';
+  editor.querySelector('summary').textContent = saved ? 'Photo and note · Attached' : 'Photo and note';
+  feedback.textContent = '';
+  function drawPhoto() {
+    if (url) URL.revokeObjectURL(url);
+    preview.hidden = remove.hidden = !photo;
+    if (photo) {
+      url = URL.createObjectURL(photo.blob);
+      preview.src = url;
+    } else preview.removeAttribute('src');
+  }
+  function processing(active) {
+    busy = active;
+    for (const button of dialog.querySelectorAll('button')) button.disabled = active;
+  }
+  drawPhoto();
+  remove.onclick = () => {
+    photo = undefined;
+    feedback.textContent = '';
+    drawPhoto();
+  };
+  for (const [button, input] of [['item-take','item-camera'], ['item-choose','item-file']]) {
+    const picker = element(input);
+    element(button).onclick = () => picker.click();
+    picker.onchange = async () => {
+      const [file] = picker.files;
+      picker.value = '';
+      if (!file || busy) return;
+      processing(true);
+      feedback.textContent = 'Preparing photo…';
+      try {
+        const blob = await compress(file);
+        photo = { blob, attachedAt: new Date().toISOString() };
+        drawPhoto();
+        feedback.textContent = 'Photo ready. Select Apply to item to keep it.';
+      } catch {
+        feedback.textContent = 'Could not prepare this image. Try a smaller JPEG or PNG.';
+      } finally {
+        processing(false);
+      }
+    };
+  }
+  dialog.oncancel = event => { if (busy) event.preventDefault(); };
+  dialog.onclose = () => {
+    if (url) URL.revokeObjectURL(url);
+    preview.removeAttribute('src');
+    note.value = '';
+  };
+  function apply() {
+    inspection.setEvidence(target, note.value.trim(), photo);
+    dialog.close();
+    syncMarkers();
+  }
+  element('item-apply').onclick = apply;
+  element('fixture-field').textContent = typeof target === 'string' ? 'Open checklist' : 'Edit inventory';
+  element('fixture-field').onclick = () => {
+    apply();
+    openField();
+  };
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  return apply;
+}
+
 function setupPlacement(template, room, map, fields) {
   const start = element('place-extra');
   const dialog = element('extra-dialog');
@@ -256,7 +333,14 @@ function setupPlacement(template, room, map, fields) {
       marker.setAttribute('aria-label', 'Edit ' + label);
       marker.style.left = pin.x + '%';
       marker.style.top = pin.y + '%';
-      marker.onclick = edit;
+      marker.classList.toggle('attached', Boolean(entry.evidence));
+      marker.disabled = fields.disabled;
+      marker.onclick = () => {
+        element('fixture-title').textContent = number + ' · ' + item;
+        element('fixture-location').textContent = details || 'Extra inventory';
+        element('results').replaceChildren();
+        evidenceEditor(row, edit);
+      };
       pins.append(marker);
     }
   };
@@ -306,10 +390,6 @@ function setupPlan(template, room) {
   }
   go.onclick = () => openField(locate.value);
   element('fixture-close').onclick = () => dialog.close();
-  element('fixture-field').onclick = () => {
-    dialog.close();
-    openField(locate.value);
-  };
   function choose(id) {
     const field = inputs.get(id);
     if (!field || fields.disabled) return;
@@ -324,7 +404,7 @@ function setupPlan(template, room) {
       option.dataset.result = value;
       option.setAttribute('aria-pressed', String(value === field.value));
       option.onclick = () => {
-        dialog.close();
+        apply();
         if (fields.disabled || !field.isConnected || value === field.value) return;
         field.value = value;
         field.dispatchEvent(new window.Event('input', { bubbles: true }));
@@ -332,7 +412,7 @@ function setupPlan(template, room) {
       return option;
     }));
     go.disabled = false;
-    dialog.showModal();
+    const apply = evidenceEditor(id, () => openField(id));
   }
   for (const check of template.checks) {
     if (room.exclusions?.[check.id]) continue;
@@ -370,10 +450,10 @@ function setupPlan(template, room) {
       const value = field.value;
       if (value) checked++;
       if (['wrong','missing','unknown'].includes(value)) problems.push(id);
-      if (marker.dataset.result === value) continue;
+      marker.classList.toggle('attached', Boolean(inspection.evidenceFor(id)));
       marker.dataset.result = value;
       marker.textContent = (value ? resultLabels[value][0] + ' ' : '') + id;
-      marker.setAttribute('aria-label', marker.title + ' · ' + resultLabels[value]);
+      marker.setAttribute('aria-label', marker.title + ' · ' + resultLabels[value] + (inspection.evidenceFor(id) ? ' · Evidence attached' : ''));
     }
     element('save-from-plan').disabled = fields.disabled;
     const issues = element('plan-issues');

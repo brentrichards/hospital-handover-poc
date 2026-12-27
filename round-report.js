@@ -1,5 +1,5 @@
 import { readRound } from './room-photos.js?v=10';
-import { buildRound } from './round-data.js?v=12';
+import { buildRound } from './round-data.js?v=19';
 import { repairLabels } from './visit-workflow.js';
 
 const stateNames = { untouched: 'Untouched', pass: 'Pass', fail: 'Fail', unknown: 'Unable to verify', excluded: 'Excluded' };
@@ -112,6 +112,35 @@ function renderPlan(section, room, plan, numbers) {
   }
 }
 
+function renderItemEvidence(section, room, numbers, urls) {
+  const entries = [];
+  for (const check of room.checks) {
+    for (const fixture of check.fixtures ?? []) {
+      const evidence = room.fixtureEvidence[fixture.id];
+      if (evidence) entries.push([fixture.id, check.criterion, fixture.location, evidence]);
+    }
+  }
+  for (const [item, number] of numbers) {
+    if (item.evidence) entries.push(['+' + number, item.item, item.details, item.evidence]);
+  }
+  if (!entries.length) return;
+  node('h3', 'Item photos and notes', section);
+  for (const [id, item, location, evidence] of entries) {
+    const figure = node('figure', undefined, section);
+    figure.className = 'item-evidence';
+    const label = [room.number, 'Visit ' + room.visit, id, item, location].filter(Boolean).join(' · ');
+    node('figcaption', label, figure);
+    if (evidence.note) node('p', evidence.note, figure).className = 'report-note';
+    for (const photo of evidence.photos) {
+      if (!(photo.blob instanceof Blob)) continue;
+      const image = node('img', undefined, figure);
+      image.alt = label;
+      image.src = URL.createObjectURL(photo.blob);
+      urls.push(image.src);
+    }
+  }
+}
+
 function renderRoom(parent, room, photoUrl, evidenceUrls, plan) {
   const section = node('section', undefined, parent);
   section.className = 'report-room';
@@ -139,6 +168,7 @@ function renderRoom(parent, room, photoUrl, evidenceUrls, plan) {
         pin && `${pin.drawing} rev ${pin.revision} · ${pin.x}% across, ${pin.y}% down`].filter(Boolean).join(' · '), list);
     }
   }
+  renderItemEvidence(section, room, numbers, evidenceUrls);
   node('h3', 'Checklist results', section);
   const checks = node('ul', undefined, section);
   for (const check of room.checks) {

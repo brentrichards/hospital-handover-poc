@@ -1,6 +1,6 @@
 const maxPhoto = 500 * 1024;
 
-async function compress(file) {
+export async function compress(file) {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();

@@ -103,6 +103,7 @@ export function buildRound(schedule, records, generatedAt = new Date().toISOStri
         ...buildRound({ ...schedule, rooms: [room] }, [{ inspection: original, photo: roomPhoto }], generatedAt).rooms[0],
         roomPhoto,
       })),
+      fixtureEvidence: inspection.fixtureEvidence ?? {},
       inventory: inspection.inventory ?? [],
       visited, reviewed, disposition, holds, checks, findings, note, scores,
       photo: photo ? { filename: `${room.number}-photo.jpg`, type: photo.type, bytes: photo.size, embeddedInJson: false } : null,

@@ -327,3 +327,19 @@ main:has(#register:not([hidden])) > :not(#register) { display: none; }
   .drawing-frame { min-width: 0; }
   .report-plan { max-width: min(100%, 100vh); }
 }
+#fixture-dialog { width: min(440px,94vw); max-height: 92dvh; overflow-y: auto; }
+#fixture-dialog h3 { overflow-wrap: anywhere; }
+#item-editor { border-block: 1px solid var(--border); margin-top: 14px; padding: 12px 0; }
+#item-editor summary { color: var(--accent); font-weight: 650; }
+#item-editor small { display: block; margin-top: 8px; color: var(--muted); }
+#item-editor .actions { justify-content: start; gap: 8px; margin-top: 8px; }
+#item-editor button { padding-inline: 10px; }
+#item-preview { display: block; max-width: 100%; max-height: 180px; margin: 8px auto; border-radius: 8px; }
+#item-apply { width: 100%; margin-top: 10px; background: var(--accent); color: white; }
+#item-remove { color: #a12a24; }
+#markers button.attached::after, #extra-pins button.attached::after { content: ""; position: absolute; top: -5px; right: -4px; width: 9px; height: 9px; background: #16c7dc; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 0 1px #12374a; }
+.item-evidence { border: 1px solid var(--border); padding: 12px; border-radius: 8px; break-inside: avoid; }
+.item-evidence img { margin-top: 8px; border-radius: 5px; }
+.item-evidence figcaption { font-weight: 650; }
+.item-evidence .report-note { margin: 6px 0; }
+.plan-key .evidence-key { color: #027788; }

@@ -3,8 +3,8 @@ import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
 import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
-import { setupInspection } from './inspection.js?v=20';
-import { setupRegister } from './register.js?v=20';
+import { setupInspection } from './inspection.js?v=21';
+import { setupRegister } from './register.js?v=21';
 import { setupRound } from './round-report.js?v=19';
 
 const element = id => document.getElementById(id);
@@ -176,7 +176,7 @@ new MutationObserver(() => {
 }).observe(element('inspection-status'), { childList: true });
 new MutationObserver(() => syncMarkers()).observe(element('inspection-fields'), { attributes: true, attributeFilter: ['disabled'] });
 
-function evidenceEditor(target, openField) {
+function evidenceEditor(target, openField, detached) {
   const dialog = element('fixture-dialog');
   const editor = element('item-editor');
   const note = element('item-note');
@@ -237,7 +237,7 @@ function evidenceEditor(target, openField) {
     note.value = '';
   };
   function apply() {
-    inspection.setEvidence(target, note.value.trim(), photo);
+    if (!detached) inspection.setEvidence(target, note.value.trim(), photo);
     dialog.close();
     syncMarkers();
   }
@@ -249,15 +249,102 @@ function evidenceEditor(target, openField) {
   };
   const raise = element('raise-defect');
   const form = element('plan-defect');
-  const existing = inspection.openDefect(target);
+  const existing = detached || inspection.openDefect(target);
+  const repair = element('plan-repair');
+  const start = element('repair-start');
+  const previous = existing && inspection.repairInfo(existing);
+  const verifying = previous?.repairStatus === 'reported';
+  const repairError = element('repair-error');
+  let afterUrl;
+  repair.hidden = true;
+  start.hidden = !previous;
+  start.textContent = verifying ? 'Verify and close defect' : 'Close out defect';
+  const summary = editor.querySelector('summary');
+  const label = editor.querySelector('label');
+  label.textContent = 'Item note';
+  note.placeholder = 'What did you observe?';
+  const originalSummary = summary.textContent;
+  const closeEditor = dialog.onclose;
+  dialog.onclose = () => {
+    if (afterUrl) URL.revokeObjectURL(afterUrl);
+    closeEditor();
+  };
+  start.onclick = () => {
+    if (!detached && (photo !== saved?.photos[0] || note.value !== (saved?.note ?? ''))) {
+      editor.open = true;
+      feedback.textContent = 'Apply your item edits first. The repair uses a separate after photo and note.';
+      return;
+    }
+    const original = { photo, note: note.value, open: editor.open };
+    repair.reset();
+    repairError.textContent = feedback.textContent = '';
+    start.hidden = raise.hidden = element('results').hidden = element('item-apply').hidden =
+      element('fixture-field').hidden = editor.querySelector('small').hidden = true;
+    editor.hidden = false;
+    repair.hidden = false;
+    editor.open = true;
+    summary.textContent = verifying ? 'Verification · Additional photo optional' : 'After photo and repair note';
+    label.textContent = verifying ? 'Verification note' : 'Repair note';
+    note.value = '';
+    note.placeholder = verifying ? 'What did you verify?' : 'What was repaired?';
+    photo = undefined;
+    drawPhoto();
+    element('repair-title').textContent = previous.description;
+    element('repair-summary').textContent = verifying ?
+      'Reported by ' + previous.repairBy + ' · ' + previous.repairReason + '. A different inspector must verify.' +
+        (previous.checkId ? ' Check ' + previous.checkId + ' must pass.' : '') :
+      'Attach an after photo and describe the repair. A different inspector then verifies closure. Saving includes the current inspection.';
+    const after = previous.photos?.filter(p => p.phase === 'after').at(-1);
+    if (verifying && after) {
+      if (afterUrl) URL.revokeObjectURL(afterUrl);
+      afterUrl = URL.createObjectURL(after.blob);
+      const image = new Image();
+      image.src = afterUrl;
+      image.alt = 'Reported repair';
+      element('repair-summary').append(image);
+    }
+    element('repair-save').textContent = verifying ? 'Verify and close defect' : 'Save repair report';
+    editor.scrollIntoView({block:'start'});
+    element('repair-back').onclick = () => {
+      repair.hidden = true;
+      start.hidden = false;
+      defectMode(false);
+      photo = original.photo;
+      note.value = original.note;
+      editor.open = original.open;
+      label.textContent = 'Item note';
+      note.placeholder = 'What did you observe?';
+      summary.textContent = originalSummary;
+      feedback.textContent = '';
+      drawPhoto();
+    };
+  };
+  repair.onsubmit = async event => {
+    event.preventDefault();
+    if (busy) return;
+    processing(true);
+    repairError.textContent = '';
+    try {
+      await inspection.saveRepair(existing, element('repair-actor').value.trim(), note.value.trim(), photo?.blob);
+      dialog.close();
+      syncMarkers();
+      element('plan-message').scrollIntoView({block:'center'});
+    } catch (err) {
+      repairError.textContent = err.message;
+    } finally {
+      processing(false);
+    }
+  };
   const observation = element('defect-observation');
   const impact = element('defect-impact');
   const rating = element('defect-rating');
   const error = element('defect-error');
   function defectMode(active) {
     form.hidden = !active;
+    editor.hidden = Boolean(detached);
     raise.hidden = element('results').hidden = element('item-apply').hidden =
       element('fixture-field').hidden = editor.querySelector('small').hidden = active;
+    if (detached) element('fixture-field').hidden = true;
     if (active) {
       editor.open = true;
       if (!observation.value) observation.value = note.value.trim().slice(0, 1000);
@@ -360,6 +447,26 @@ function setupPlacement(template, room, map, fields) {
     if (start.disabled) placing(false);
     pins.replaceChildren();
     list.replaceChildren();
+    for (const { row, saved } of inspection.outstandingPins()) {
+      const [pin] = saved.pins;
+      if (pin.drawing !== template.drawing || pin.revision !== template.drawingRevision) continue;
+      const marker = document.createElement('button');
+      marker.type = 'button';
+      marker.className = 'repair-pin';
+      marker.textContent = '!';
+      marker.title = 'Outstanding defect · ' + saved.location;
+      marker.setAttribute('aria-label', marker.title);
+      marker.style.left = pin.x + '%';
+      marker.style.top = pin.y + '%';
+      marker.disabled = fields.disabled;
+      marker.onclick = () => {
+        element('fixture-title').textContent = saved.description;
+        element('fixture-location').textContent = saved.location;
+        element('results').replaceChildren();
+        evidenceEditor(row, null, row);
+      };
+      pins.append(marker);
+    }
     for (const [index, entry] of inspection.placedItems().entries()) {
       const { pin, row, item, details } = entry;
       const current = pin.drawing === template.drawing && pin.revision === template.drawingRevision;

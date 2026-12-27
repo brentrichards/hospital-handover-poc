@@ -343,6 +343,13 @@ main:has(#register:not([hidden])) > :not(#register) { display: none; }
 .item-evidence figcaption { font-weight: 650; }
 .item-evidence .report-note { margin: 6px 0; }
 .plan-key .evidence-key { color: #027788; }
+#extra-pins button.repair-pin { color: white; background: #a12a24; border-color: white; }
+#repair-start, #repair-save { background: #07685f; color: white; }
+#repair-start { width: 100%; margin-top: 10px; }
+#plan-repair { margin-top: 16px; }
+#repair-summary { font-size: 14px; line-height: 1.5; }
+#repair-summary img { display: block; max-width: 100%; max-height: 160px; margin-top: 10px; border-radius: 8px; }
+#repair-error { color: #a12a24; font-weight: 600; }
 #raise-defect { width: 100%; margin-top: 12px; color: #a02826; border-color: #dfaca7; background: #fff5f4; }
 #plan-defect { padding-top: 16px; }
 #plan-defect p { font-size: 14px; }

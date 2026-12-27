@@ -24,8 +24,13 @@ export function setupRegister(schedule, openRoom) {
         (!dimensions.room || room.number === dimensions.room) && (!dimensions.area || room.area === dimensions.area) &&
         (!dimensions.trade || finding.trade === dimensions.trade) && (!dimensions.owner || finding.ownerRole === dimensions.owner) && (!dimensions.rating || finding.rating === dimensions.rating) &&
         (state === 'all' || (state === 'outstanding' ? !closed(finding) : state === 'closed' ? closed(finding) : status === state)) &&
-        [room.number, room.name, room.area, finding.id, finding.description, finding.location, finding.notes, finding.trade, finding.ownerRole, finding.rating, status].join(' ').toLowerCase().includes(query);
+        [room.number, room.name, room.area, finding.id, finding.description, finding.location, finding.notes, repairLog(finding), finding.trade, finding.ownerRole, finding.rating, status].join(' ').toLowerCase().includes(query);
     });
+  }
+  function repairLog(finding) {
+    return (finding.repairHistory ?? []).map(event =>
+      [event.to === 'verified' ? 'Verified closed' : event.to === 'reported' ? 'Repair reported' : 'Reopened',
+        event.actor, event.reason, new Date(event.at).toLocaleString()].join(' · ')).join(' | ');
   }
   function render() {
     const list = get('register-list');
@@ -46,7 +51,7 @@ export function setupRegister(schedule, openRoom) {
     for (const {room, finding} of shown) {
       const article = document.createElement('article'); article.className = 'finding-row';
       const title = document.createElement('strong'); title.textContent = `${room.number} · ${finding.type} · ${finding.rating || ''} · ${statusOf(finding)}${overdue(finding) ? ' · OVERDUE' : ''}`; article.append(title);
-      for (const value of [finding.location, finding.description, finding.notes && finding.notes !== finding.description && `Note · ${finding.notes}`, `Reference ${finding.id || 'Created before finding IDs'}`, [finding.trade, finding.ownerRole, finding.dueDate, finding.action].filter(Boolean).join(' · ')]) {
+      for (const value of [finding.location, finding.description, finding.notes && finding.notes !== finding.description && `Note · ${finding.notes}`, repairLog(finding), `Reference ${finding.id || 'Created before finding IDs'}`, [finding.trade, finding.ownerRole, finding.dueDate, finding.action].filter(Boolean).join(' · ')]) {
         if (value) { const p = document.createElement('p'); p.textContent = value; article.append(p); }
       }
       for (const photo of finding.photos ?? []) {
@@ -91,6 +96,7 @@ export function setupRegister(schedule, openRoom) {
       render();
     } catch { get('register-list').textContent = 'Could not read saved inspections. Try again.'; }
   }
+  document.addEventListener('inspection-saved', () => { if (!panel.hidden) void refresh(); });
   get('open-register').onclick = () => {
     panel.hidden = !panel.hidden;
     if (!panel.hidden) void refresh();
@@ -104,7 +110,7 @@ export function setupRegister(schedule, openRoom) {
     try { window.print(); } finally { document.body.classList.remove('printing-register'); }
   };
   get('register-export').onclick = () => {
-    const rows = [['Room','Area','Reference','Type','Rating','Status','Description','Trade','Owner','Due','Action','Location','Notes','Photos'], ...filtered().map(({room, finding}) => [room.number, room.area, finding.id, finding.type, finding.rating, statusOf(finding), finding.description, finding.trade, finding.ownerRole, finding.dueDate, finding.action, finding.location, finding.notes, finding.photos?.length ?? 0])];
+    const rows = [['Room','Area','Reference','Type','Rating','Status','Description','Trade','Owner','Due','Action','Location','Notes','Photos','Repair history'], ...filtered().map(({room, finding}) => [room.number, room.area, finding.id, finding.type, finding.rating, statusOf(finding), finding.description, finding.trade, finding.ownerRole, finding.dueDate, finding.action, finding.location, finding.notes, finding.photos?.length ?? 0, repairLog(finding)])];
     const csv = rows.map(row => row.map(value => { let text = String(value ?? ''); if (/^[\s\x00-\x1f]*[=+@\-\t\r]/.test(text)) text = "'" + text; return '"' + text.replaceAll('"','""') + '"'; }).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob(['\ufeff', csv], {type:'text/csv;charset=utf-8'}));
     const a = document.createElement('a'); a.href = url; a.download = 'outstanding-work.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);

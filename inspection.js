@@ -118,10 +118,10 @@ export function setupInspection(reopenRoom) {
     row.addEventListener('input', () => { warning.hidden = row.querySelector('[name=rating]')?.value !== 'S1'; });
     field(row, 'Finding notes', 'notes', value.notes, null, { multiline: true }).maxLength = 2000;
     field(row, 'Location description', 'location', value.location);
-    if (type === 'defect' && value.carried) {
+    if (type === 'defect' && (value.carried || value.planItem)) {
       const original = document.createElement('p');
       original.textContent = `Carried forward from visit ${row.dataset.originalVisit}`;
-      row.append(original);
+      if (value.carried) row.append(original);
       field(row, 'Repair status', 'repairStatus', value.repairStatus ?? 'open', Object.entries(repairLabels));
       field(row, 'Reported by or verified by', 'repairBy', value.repairBy);
       field(row, 'Repair or verification details', 'repairReason', value.repairReason);
@@ -133,7 +133,7 @@ export function setupInspection(reopenRoom) {
     remove.type = 'button';
     remove.textContent = `Remove ${names[type].toLowerCase()}`;
     remove.addEventListener('click', () => { editor.releasePhotos(); evidenceByRow.delete(row); row.remove(); markDirty(); });
-    if (!value.carried) row.append(remove);
+    if (!value.carried && (!value.repairStatus || value.repairStatus === 'open')) row.append(remove);
     if (value.automatic) {
       row.dataset.automatic = 'yes';
       row.addEventListener('input', () => delete row.dataset.automatic);
@@ -143,6 +143,64 @@ export function setupInspection(reopenRoom) {
 
   function planItemKey(target) {
     return typeof target === 'string' ? 'fixture:' + target : locations.get(target)?.itemId;
+  }
+
+  function outstandingPins() {
+    const inventoryIds = new Set(placedItems().map(item => item.itemId));
+    return [...findings.children].flatMap(row => {
+      const key = row.dataset.planItem;
+      if (!key || key.startsWith('fixture:') || inventoryIds.has(key)) return [];
+      const saved = repairInfo(row);
+      return saved?.pins?.length && saved.repairStatus !== 'verified' ? [{ row, saved }] : [];
+    });
+  }
+
+  function repairInfo(row) {
+    return previousFindings.find(item => item.id === row.dataset.findingId);
+  }
+
+  async function saveRepair(row, actor, reason, blob) {
+    const previous = repairInfo(row);
+    if (!previous || fields.disabled) throw new Error('Save the inspection before recording a repair.');
+    const verifying = previous.repairStatus === 'reported';
+    const draft = snapshot();
+    const entry = draft.findings.find(item => item.id === previous.id);
+    if (entry.repairStatus !== (previous.repairStatus || 'open')) throw new Error('Save the pending repair status first.');
+    if (!verifying && !blob) throw new Error('Attach an after photo of the repair.');
+    if (blob) {
+      if (entry.photos.filter(p => (p.visit ?? 1) === visit).length >= 3 || !photoFits(blob.size)) {
+        throw new Error('Photo limit reached. Review the finding photos before adding another.');
+      }
+      entry.photos = [...entry.photos, { id: crypto.randomUUID(), blob, phase: 'after',
+        capturedAt: new Date().toISOString(), visit, caption: reason.slice(0, 240) }];
+    }
+    Object.assign(entry, { repairBy: actor, repairReason: reason, repairStatus: verifying ? 'verified' : 'reported' });
+    if (verifying && actor.toLowerCase() === previous.repairBy.trim().toLowerCase()) {
+      throw new Error('A different inspector must verify the repair.');
+    }
+    const record = collect(draft, verifying ? entry.checkId : '');
+    record.reviewedAt = null;
+    const version = revision;
+    try {
+      try {
+        await commitInspection(record, version);
+      } catch {
+        status.textContent = 'Repair not saved. Try again.';
+        throw new Error(status.textContent);
+      }
+      if (version !== revision) return;
+      const replacement = addFinding('defect', entry);
+      evidenceByRow.get(row).releasePhotos();
+      evidenceByRow.delete(row);
+      row.replaceWith(replacement);
+      status.textContent = verifying ? 'Defect verified closed. Removed from outstanding work.' :
+        'Repair reported. A different inspector must verify closure.';
+    } finally {
+      if (version === revision) {
+        saving = fields.disabled = false;
+        updateReturnButton();
+      }
+    }
   }
 
   function openDefect(target) {
@@ -413,8 +471,7 @@ export function setupInspection(reopenRoom) {
     return { fixtureEvidence, inventory: Array.from(inventory.children, row => ({ ...values(row), ...locations.get(row) })), findings: entries, results, access: access.value, accessReason: reason.value.trim() };
   }
 
-  function collect() {
-    const draft = snapshot();
+  function collect(draft = snapshot(), closingCheck = '') {
     const entries = draft.findings;
     if (draft.inventory.some(item => !item.item || !item.count)) throw new Error('Enter a name and quantity for each extra inventory item.');
     if (access.value === 'inaccessible' && draft.inventory.length) throw new Error('Extra inventory requires access to the room.');
@@ -433,6 +490,9 @@ export function setupInspection(reopenRoom) {
         const extra = Number(result.extra);
         if (access.value === 'inaccessible' && (counts.present || extra)) throw new Error(`${check.id} cannot confirm fixtures in an inaccessible room.`);
         result = results[check.id] = { positions, state: counts.state, extra, quantity: String(counts.present + extra), reason: result.reason };
+      }
+      if (closingCheck === check.id && result.state !== 'pass') {
+        throw new Error('Pass ' + check.id + ' before closing. Check every required position on the plan.');
       }
       if (result.state === 'untouched' && !check.fixtures && result.quantity) {
         throw new Error(`Choose a result for ${check.id} to include the observed quantity.`);
@@ -455,7 +515,7 @@ export function setupInspection(reopenRoom) {
       }
     }
     const now = new Date().toISOString();
-    for (const finding of entries.filter(item => item.carried && item.type === 'defect')) {
+    for (const finding of entries.filter(item => (item.carried || item.planItem) && item.type === 'defect')) {
       const previous = previousFindings.find(item => item.id === finding.id);
       finding.repairHistory = validateRepair(finding, previous, results, visit, now);
     }
@@ -496,6 +556,23 @@ export function setupInspection(reopenRoom) {
       findings.lastElementChild.querySelector('textarea').focus();
     });
   }
+  async function commitInspection(record, version) {
+      saving = true;
+      fields.disabled = true;
+      status.textContent = 'Saving inspection…';
+      await updateInspection(room, { ...record, draft: null }, visit);
+      if (version !== revision) return;
+      draftVersion++;
+      draftPending = draftFailed = false;
+      dirty = false;
+      savedAt = record.savedAt;
+      previousFindings = record.findings;
+      document.dispatchEvent(new Event('inspection-saved'));
+      status.textContent = record.findings.some(item => item.rating === 'S1' && item.repairStatus !== 'verified')
+        ? 'Inspection saved. Critical defect recorded. Follow the site escalation process for immediate concerns.'
+        : record.reviewedAt ? 'Inspection saved and marked reviewed.' : 'Inspection saved on this device.';
+  }
+
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!room || saving) return;
@@ -516,19 +593,7 @@ export function setupInspection(reopenRoom) {
         }
         record.reviewedAt = new Date().toISOString();
       } else record.reviewedAt = null;
-      saving = true;
-      fields.disabled = true;
-      status.textContent = 'Saving inspection…';
-      await updateInspection(room, { ...record, draft: null }, visit);
-      if (version !== revision) return;
-      draftVersion++;
-      draftPending = draftFailed = false;
-      dirty = false;
-      savedAt = record.savedAt;
-      previousFindings = record.findings;
-      status.textContent = record.findings.some(item => item.rating === 'S1' && item.repairStatus !== 'verified')
-        ? 'Inspection saved. Critical defect recorded. Follow the site escalation process for immediate concerns.'
-        : record.reviewedAt ? 'Inspection saved and marked reviewed.' : 'Inspection saved on this device.';
+      await commitInspection(record, version);
     } catch (error) {
       if (version === revision) status.dataset.validation = 'error';
       if (version === revision) status.textContent = saving
@@ -572,5 +637,5 @@ export function setupInspection(reopenRoom) {
     return !saving && !startingVisit && (!draftFailed || window.confirm('The recovery draft could not be saved. Leave this room anyway?'));
   }
 
-  return { selectRoom, openDefect, raiseDefect, evidenceFor, setEvidence, placeItem, placedItems, canLeave, hasUnsavedChanges: () => dirty || saving };
+  return { selectRoom, outstandingPins, repairInfo, saveRepair, openDefect, raiseDefect, evidenceFor, setEvidence, placeItem, placedItems, canLeave, hasUnsavedChanges: () => dirty || saving };
 }

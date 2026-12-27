@@ -1,6 +1,6 @@
 # Hospital room handover inspections
 
-Stage 9 is a browser-based walkthrough for a fictional Queensland hospital. Find a room, inspect it against its schedule, record the evidence, then follow outstanding defects through a return visit and verified closure.
+This browser demo uses a fictional Queensland hospital. Inspect rooms against their schedules, record evidence, and follow outstanding work through the register and return visits.
 
 [Open the inspection app](https://brentrichards.github.io/hospital-handover-poc/) · [Open the published field guide](https://brentrichards.github.io/hospital-handover-poc/field-guide.html) · [Print the QR and Code 128 labels](examples/door-labels.svg) · [View the B02 sample schedule](examples/hospital-b02.json)
 
@@ -62,7 +62,7 @@ Each finding can record a trade, internal owner role, target date and required a
 ## Storage and troubleshooting
 
 - Saved work stays in this browser profile on this device. A different tablet, laptop, browser profile or baseline has separate data. Clearing site data or using private browsing can remove saved work.
-- If an older interface loads, refresh and look for **Stage 9 return visits**. If the room schedule fails to load, check the connection and reload. The demo expects a connected browser.
+- If the room schedule fails to load, check the connection and reload. The demo expects a connected browser.
 - If the camera is missing or busy, close other camera apps and check site permissions. Enter the room number manually to keep working. For dictation, check microphone permissions and local language support, or type the note.
 - If **Start return visit** is disabled, commit the current inspection first. If the report omits an edit, return to the room, save the inspection and refresh the report.
 - If a photo or draft fails to save, keep the page open and follow the storage message. Reload recovery depends on the local write completing.

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Field guide | Hospital handover</title>
-  <link rel="stylesheet" href="./styles.css?v=6">
+  <title>Inspector walkthrough | Hospital handover</title>
+  <link rel="stylesheet" href="./styles.css?v=demo">
   <style>
     main { max-width: 52rem; padding-bottom: 3rem; }
     h2 { margin-top: 2rem; }
@@ -17,14 +17,24 @@
 <body>
   <header class="site-header"><div class="frame header-content"><strong>Hospital handover</strong><a style="color:white" href="./">Back to inspections</a></div></header>
   <main class="frame">
-<h1>Hospital room handover inspections</h1>
+<h1>Inspector walkthrough</h1>
 
-<p>Stage 9 is a browser-based walkthrough for a fictional Queensland hospital. Find a room, inspect it against its schedule, record the evidence, then follow outstanding defects through a return visit and verified closure.</p>
+<p>Try a room handover inspection at a fictional Queensland hospital using your tablet or laptop. Use fictional observations and staged photos. Keep using the same browser and device to see your saved work.</p>
 
-<p><a href="https://brentrichards.github.io/hospital-handover-poc/">Open the inspection app</a> · <a href="examples/door-labels.svg">Print the QR and Code 128 labels</a> · <a href="examples/hospital-b02.json">View the B02 sample schedule</a></p>
+<p class="actions"><a href="./">Open the inspection demo</a> <a href="./examples/door-labels.svg">Printable QR and barcode labels</a></p>
 
-<p>Use fictional observations and staged photographs. This public demo is intended for field testing on a tablet or roving laptop. Walk review and repair verification are demo records. Clinical occupancy, building compliance and contractual acceptance require their own authorised processes.</p>
+<section class="panel" aria-labelledby="quick-start">
+<h2 id="quick-start">Try two rooms</h2>
+<ol>
+<li>Find and confirm <strong>A-201</strong> by typing the room number or scanning its label. Open <strong>Plan and data sheet</strong>, then return to the <strong>Checklist</strong> and find A7, the six double wall power points.</li>
+<li>For A7, mark G01–G04 present, G05 missing and G06 unable to verify. Record why, then complete the linked defect under <strong>Findings</strong>. Use S2 for this exercise, set the trade to Electrical, and add a staged photo or a plan pin. Select <strong>Save inspection</strong>.</li>
+<li>Find and confirm <strong>W-101</strong>. Add an enhancement for an extra shelf, record the reason and priority, and set the trade to Joinery. Try dictating or typing a room note, confirm it, then save the inspection.</li>
+<li>Open <strong>Outstanding work</strong>. Filter by Electrical and check that the office defect is the only result from this exercise. Try <strong>Export filtered CSV</strong> or <strong>Print filtered work list</strong>. Open <strong>Round summary &amp; report</strong> for both rooms and their inspection evidence.</li>
+</ol>
+</section>
 
+<details>
+<summary>More about inspections, evidence and return visits</summary>
 <h2>Start a room inspection</h2>
 
 <ol><li>Allow camera access if you use <strong>Scan room label</strong>. Select the attached camera and point it at one printed code. QR and Code 128 are supported. If access is denied or the camera cannot focus, type the room number or select a room from the directory.</li>
@@ -45,7 +55,7 @@
 <li>Use <strong>Start dictation</strong> for the room note if the browser offers on-device speech. Australian, UK and US English are checked in that order. Install a language pack if offered, stop to review the transcript and select <strong>Confirm note</strong>. Typed entry is always available. Editing a confirmed note requires reconfirmation.</li>
 <li>Wait for <strong>Draft saved on this device</strong> before reloading. Reopen the same room and baseline to recover the checklist draft, finding text, photos and pins. Select <strong>Save inspection</strong> to include those changes in the round report.</li></ul>
 
-<h2>Worked Stage 9 example</h2>
+<h2>Return visit for the missing power point</h2>
 
 <p>Use <strong>A-201</strong>, check <strong>A7</strong>, the six scheduled double wall power points. Each double outlet counts as one assembly.</p>
 
@@ -58,6 +68,7 @@
 <p>The demo checks that reporter and verifier names differ. Staff identification and role permissions belong to a future internal service.</p>
 
 <h2>Read and export the round</h2>
+<p>The <strong>Outstanding work</strong> list shows counts for the selected filters. Its print view includes those filters. Use <strong>Refresh saved findings</strong> after editing a room while the register is open.</p>
 
 <ul><li><strong>Checks assessed</strong> counts passes and failures against applicable checks. <strong>Verified delivery</strong> counts passes against applicable checks. Approved exclusions are removed from the denominator.</li>
 <li><strong>Units present</strong> counts required fixtures confirmed in the specified positions. Missing, wrong-type and unverified units are tracked separately. Extra fixtures do not offset missing fixtures elsewhere. Check A7 in visit 1 for <strong>4 of 6 present, one confirmed missing and one unverified</strong>.</li>
@@ -69,18 +80,12 @@
 <h2>Storage and troubleshooting</h2>
 
 <ul><li>Saved work stays in this browser profile on this device. A different tablet, laptop, browser profile or baseline has separate data. Clearing site data or using private browsing can remove saved work.</li>
-<li>If an older interface loads, refresh and look for <strong>Stage 9 return visits</strong>. If the room schedule fails to load, check the connection and reload. The demo expects a connected browser.</li>
+<li>If the room schedule fails to load, check the connection and reload.</li>
 <li>If the camera is missing or busy, close other camera apps and check site permissions. Enter the room number manually to keep working. For dictation, check microphone permissions and local language support, or type the note.</li>
 <li>If <strong>Start return visit</strong> is disabled, commit the current inspection first. If the report omits an edit, return to the room, save the inspection and refresh the report.</li>
 <li>If a photo or draft fails to save, keep the page open and follow the storage message. Reload recovery depends on the local write completing.</li></ul>
 
-<h2>Project and development</h2>
-
-<p><a href="https://github.com/brentrichards/hospital-handover-poc">GitHub repository</a> · <a href="examples/hospital.json">B01 room schedule</a> · <a href="examples/office.svg">Example room plan</a></p>
-
-<p>The app is plain HTML, CSS and JavaScript. GitHub Pages serves the static files, and IndexedDB stores local inspections, evidence and visit history. The QR and barcode decoder is bundled with the app. Run <code>python -m http.server 8000 --bind 127.0.0.1</code> from the project directory for a local preview and open <a href="http://127.0.0.1:8000/">localhost</a>. The public demo uses HTTPS for device permissions.</p>
-
-<p>The internal service design, product review and test protocol are maintained in the local project documentation. Keep actual plans, patient or staff details and project evidence in the authorised environment.</p>
+</details>
   </main>
 </body>
 </html>

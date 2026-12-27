@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Find a room | Hospital handover</title>
-  <link rel="stylesheet" href="./styles.css?v=10">
+  <link rel="stylesheet" href="./styles.css?v=demo">
   <script src="./app.js?v=11" type="module"></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="frame header-content"><strong>Hospital handover</strong><span>Stage 10 outstanding work</span></div>
+    <div class="frame header-content"><strong>Hospital handover</strong><a href="./field-guide.html">Inspector walkthrough</a></div>
   </header>
   <main class="frame">
-    <p class="notice">Fictional rooms and plans only. Room searches stay on this device.</p>
-    <h1>Find a room</h1>
+    <section class="panel demo-start" aria-labelledby="start-title">
+    <h1 id="start-title">Find a room</h1>
     <p id="facility">Loading room schedule…</p>
-    <p><a id="baseline-link"></a></p>
+    <p class="notice">Use fictional observations and staged photos only. Your work stays in this browser on this device.</p>
     <form id="lookup">
       <label for="number">Room number or label code</label>
       <div class="search">
@@ -27,25 +27,29 @@
       <button id="scan" type="button" disabled>Scan room label</button>
       <button id="open-round" type="button" disabled>Round summary &amp; report</button>
       <button id="open-register" type="button" disabled>Outstanding work</button>
-      <a href="./field-guide.html" target="_blank" rel="noopener">Field guide</a>
       <a href="./examples/door-labels.svg">Printable test labels</a>
     </div>
+    </section>
     <section id="register" class="panel" hidden aria-labelledby="register-title">
       <h2 id="register-title">Outstanding work</h2>
       <p id="register-filters"></p>
       <p>Saved inspections on this device. Open a room to update a finding.</p>
       <div id="register-summary"></div>
-      <label for="register-search">Search room, finding, trade or owner</label><input id="register-search" type="search">
-      <label for="register-type">Type</label><select id="register-type"><option value="">All types</option><option value="defect">Defect</option><option value="enhancement">Enhancement</option><option value="clarification">Clarification</option></select>
-      <label for="register-status">Status</label><select id="register-status"><option value="outstanding">Outstanding</option><option value="all">All statuses</option><option value="reported">Repair reported</option><option value="closed">Closed</option></select>
-      <label for="register-room">Room</label><select id="register-room"><option value="">All rooms</option></select>
-      <label for="register-area">Area</label><select id="register-area"><option value="">All areas</option></select>
-      <label for="register-trade">Trade</label><select id="register-trade"><option value="">All trades</option></select>
-      <label for="register-owner">Owner role</label><select id="register-owner"><option value="">All owners</option></select>
-      <label for="register-rating">Severity or priority</label><select id="register-rating"><option value="">All ratings</option></select>
+      <div class="register-controls">
+        <div><label for="register-search">Search room, finding, trade or owner</label><input id="register-search" type="search"></div>
+        <div><label for="register-type">Type</label><select id="register-type"><option value="">All types</option><option value="defect">Defect</option><option value="enhancement">Enhancement</option><option value="clarification">Clarification</option></select></div>
+        <div><label for="register-status">Status</label><select id="register-status"><option value="outstanding">Outstanding</option><option value="all">All statuses</option><option value="reported">Repair reported</option><option value="closed">Closed</option></select></div>
+        <div><label for="register-room">Room</label><select id="register-room"><option value="">All rooms</option></select></div>
+        <div><label for="register-area">Area</label><select id="register-area"><option value="">All areas</option></select></div>
+        <div><label for="register-trade">Trade</label><select id="register-trade"><option value="">All trades</option></select></div>
+        <div><label for="register-owner">Owner role</label><select id="register-owner"><option value="">All owners</option></select></div>
+        <div><label for="register-rating">Severity or priority</label><select id="register-rating"><option value="">All ratings</option></select></div>
+      </div>
+      <div class="actions">
       <button id="register-refresh" type="button">Refresh saved findings</button>
       <button id="register-export" type="button">Export filtered CSV</button>
       <button id="register-print" type="button">Print filtered work list</button>
+      </div>
       <div id="register-list"></div>
     </section>
     <section id="camera" class="panel" aria-labelledby="camera-title" hidden>
@@ -75,6 +79,13 @@
     <section id="details" aria-labelledby="room-title" hidden>
       <h2 id="room-title" tabindex="-1"></h2>
       <p id="room-location"></p>
+      <nav class="actions room-nav" aria-label="Room sections">
+        <a href="#plan-title">Plan and data sheet</a>
+        <a href="#inspection-title">Checklist</a>
+        <a href="#findings-title">Findings</a>
+        <a href="#photos-title">Photo</a>
+        <a href="#notes-title">Room note</a>
+      </nav>
       <section class="panel inspection" aria-labelledby="inspection-title">
         <h3 id="inspection-title">Room inspection</h3>
         <p id="inspection-status" role="status"></p>
@@ -105,9 +116,9 @@
           </fieldset>
         </form>
       </section>
-      <button id="photo" type="button">Open camera for photo</button>
       <section class="panel room-photos" aria-labelledby="photos-title">
-        <h3 id="photos-title">Saved room photo</h3>
+        <h3 id="photos-title">Room photo</h3>
+        <button id="photo" type="button">Open camera for photo</button>
         <p id="stored-photo-status" role="status"></p>
         <img id="stored-photo" hidden>
         <div class="actions">
@@ -139,6 +150,7 @@
           <img id="plan" alt="">
           <p id="plan-status" role="status"></p>
           <a id="open-plan" hidden>Open full-size plan</a>
+          <p><a href="#inspection-title">Back to checklist</a></p>
         </section>
         <section class="panel" aria-labelledby="sheet-title">
           <h3 id="sheet-title">Room data sheet</h3>
@@ -151,6 +163,7 @@
       <h2 id="directory-title">Room directory</h2>
       <div id="rooms" class="directory"></div>
     </section>
+    <footer class="demo-footer"><a id="baseline-link"></a></footer>
   </main>
   <section id="round-view" class="frame" aria-labelledby="round-title" hidden>
     <div class="actions report-actions">

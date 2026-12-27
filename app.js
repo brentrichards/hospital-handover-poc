@@ -1,7 +1,8 @@
 import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=3.2';
-import { setupNotes } from './notes.js?v=3.1';
-import { setupRoomPhotos } from './room-photos.js';
+import { setupNotes } from './notes.js?v=4';
+import { setupRoomPhotos, readInspection, updateInspection } from './room-photos.js?v=4';
+import { setupInspection } from './inspection.js';
 
 const element = id => document.getElementById(id);
 const scheduleUrl = new URL('./examples/hospital.json', import.meta.url);
@@ -10,7 +11,11 @@ const input = element('number');
 const status = element('status');
 let schedule;
 let confirmedRoom;
-const notes = setupNotes();
+const notes = setupNotes({
+  loadNote: async key => (await readInspection(key))?.note,
+  saveNote: (key, note) => updateInspection(key, { note }),
+});
+const inspection = setupInspection();
 const photos = setupRoomPhotos();
 const camera = setupCamera(code => {
   const matches = findRooms(schedule.rooms, code);
@@ -67,6 +72,8 @@ function choice(room, action, verb = '') {
 
 function offer(matches) {
   camera.close();
+  if (!inspection.canLeave()) return;
+  inspection.selectRoom();
   notes.selectRoom();
   photos.selectRoom();
   confirmedRoom = undefined;
@@ -90,9 +97,10 @@ function offer(matches) {
 
 function showRoom(room) {
   confirmedRoom = room;
-  notes.selectRoom(room.id);
+  notes.selectRoom(`${schedule.baseline}:${room.id}`);
   photos.selectRoom(room.number);
   const template = schedule.templates[room.template];
+  inspection.selectRoom(room, template, schedule.baseline);
   element('selection').hidden = true;
   status.textContent = '';
   element('room-title').textContent = `${room.number} · ${room.name}`;

@@ -5,11 +5,12 @@ const languages = [
 ];
 const speechOptions = code => ({ langs: [code], processLocally: true, quality: 'dictation' });
 
-export function setupNotes() {
+export function setupNotes({ loadNote, saveNote }) {
   const byId = id => document.getElementById(id);
   const text = byId('note-text');
   const confirm = byId('note-confirm');
   const noteStatus = byId('note-status');
+  const storageStatus = byId('note-storage');
   const speechStatus = byId('speech-status');
   const start = byId('dictate');
   const install = byId('speech-install');
@@ -23,6 +24,18 @@ export function setupNotes() {
   let room;
   let attempt;
   let pack;
+  let noteVersion = 0;
+
+  function persistNote() {
+    const key = room;
+    const version = ++noteVersion;
+    storageStatus.textContent = 'Saving note…';
+    saveNote(key, { ...notes.get(key) }).then(() => {
+      if (noteVersion === version) storageStatus.textContent = 'Note saved on this device.';
+    }, () => {
+      if (noteVersion === version) storageStatus.textContent = 'Note could not be saved. Edit or confirm to retry before reloading.';
+    });
+  }
 
   function updateNote() {
     const note = notes.get(room);
@@ -54,15 +67,35 @@ export function setupNotes() {
     if (attempt) finish('Dictation cancelled. Your note is still available.', true);
   }
 
-  function selectRoom(id) {
+  async function selectRoom(id) {
     cancel();
     room = id;
+    const version = ++noteVersion;
     text.value = notes.get(room)?.text ?? '';
     install.hidden = true;
     pack = undefined;
     updateSpeech(supported
       ? 'Dictation checks for Australian, UK and US English on this device.'
       : 'On-device dictation is unavailable in this browser. You can type your note below.');
+    storageStatus.textContent = id ? 'Loading saved note…' : '';
+    text.disabled = Boolean(id);
+    if (!id) return;
+    start.disabled = confirm.disabled = true;
+    try {
+      const saved = await loadNote(id);
+      if (version !== noteVersion) return;
+      if (!notes.has(id) && saved) notes.set(id, saved);
+      text.value = notes.get(id)?.text ?? '';
+      storageStatus.textContent = saved ? 'Note saved on this device.' : '';
+    } catch {
+      if (version === noteVersion) storageStatus.textContent = 'Could not read the saved note.';
+    } finally {
+      if (version === noteVersion) {
+        text.disabled = false;
+        start.disabled = !supported;
+        updateNote();
+      }
+    }
   }
 
   text.addEventListener('input', () => {
@@ -74,6 +107,7 @@ export function setupNotes() {
       dictated: Boolean(text.value.trim() && previous?.dictated),
     });
     updateNote();
+    persistNote();
   });
 
   confirm.addEventListener('click', () => {
@@ -81,6 +115,7 @@ export function setupNotes() {
     if (!note?.text.trim() || attempt?.recognizer) return;
     note.confirmed = true;
     updateNote();
+    persistNote();
   });
 
   function stopListening() {
@@ -147,6 +182,7 @@ export function setupNotes() {
       text.value = combined;
       notes.set(room, { text: combined, confirmed: false, dictated: true });
       finish('Review the transcript, correct any errors and confirm the note.');
+      persistNote();
       text.focus();
     };
     updateSpeech('Waiting for microphone…');

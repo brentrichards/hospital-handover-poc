@@ -3,8 +3,13 @@ let connection;
 
 function openDatabase() {
   connection ??= new Promise((resolve, reject) => {
-    const request = indexedDB.open('hospital-handover-room-photos', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(storeName);
+    const request = indexedDB.open('hospital-handover-room-photos', 2);
+    request.onupgradeneeded = () => {
+      for (const name of [storeName, 'inspections']) {
+        if (!request.result.objectStoreNames.contains(name)) request.result.createObjectStore(name);
+      }
+    };
+    request.onblocked = () => reject(new Error('Close other open demo tabs and retry.'));
     request.onsuccess = () => {
       const db = request.result;
       db.onversionchange = () => {
@@ -21,14 +26,26 @@ function openDatabase() {
   return connection;
 }
 
-async function access(mode, action) {
+async function access(mode, action, name = storeName) {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction(storeName, mode);
-    const request = action(transaction.objectStore(storeName));
+    const transaction = db.transaction(name, mode);
+    const request = action(transaction.objectStore(name));
     transaction.oncomplete = () => resolve(request.result);
     transaction.onabort = () => reject(transaction.error);
   });
+}
+
+export function readInspection(key) {
+  return access('readonly', store => store.get(key), 'inspections');
+}
+
+export function updateInspection(key, changes) {
+  return access('readwrite', store => {
+    const read = store.get(key);
+    read.onsuccess = () => store.put({ ...read.result, ...changes }, key);
+    return read;
+  }, 'inspections');
 }
 
 export function setupRoomPhotos() {

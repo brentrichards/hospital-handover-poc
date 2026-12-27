@@ -33,6 +33,13 @@ a { color: var(--accent); }
 .notes { margin-bottom: 1rem; }
 .room-photos { margin-bottom: 1rem; }
 .room-photos img { display: block; max-width: 100%; max-height: 42vh; object-fit: contain; }
+.inspection { margin-bottom: 1rem; }
+.inspection fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.inspection legend { font-weight: 650; }
+.inspection select, .inspection input, .inspection textarea { width: 100%; max-width: 36rem; font: inherit; padding: .45rem; min-height: 44px; }
+.inspection label { margin-top: .5rem; }
+.check-row, .finding-row { padding-block: .6rem; border-bottom: 1px solid var(--border); }
+.finding-row h5 { font-size: 1rem; margin-block: .3rem; }
 .notes textarea {
   display: block;
   width: 100%;

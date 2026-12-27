@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Find a room | Hospital handover</title>
-  <link rel="stylesheet" href="./styles.css?v=3.2">
-  <script src="./app.js?v=3.2" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=4">
+  <script src="./app.js?v=4" type="module"></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="frame header-content"><strong>Hospital handover</strong><span>Stage 3 preview</span></div>
+    <div class="frame header-content"><strong>Hospital handover</strong><span>Stage 4 preview</span></div>
   </header>
   <main class="frame">
     <p class="notice">Fictional rooms and plans only. Room searches stay on this device.</p>
@@ -53,6 +53,31 @@
     <section id="details" aria-labelledby="room-title" hidden>
       <h2 id="room-title" tabindex="-1"></h2>
       <p id="room-location"></p>
+      <section class="panel inspection" aria-labelledby="inspection-title">
+        <h3 id="inspection-title">Room inspection</h3>
+        <p id="inspection-status" role="status"></p>
+        <form id="inspection-form">
+          <fieldset id="inspection-fields" disabled>
+            <legend>Checklist</legend>
+            <label for="access">Room access</label>
+            <select id="access"><option value="accessible">Accessible</option><option value="inaccessible">Inaccessible · revisit</option></select>
+            <label for="access-reason" id="access-reason-label" hidden>Revisit reason</label>
+            <input id="access-reason" maxlength="500" hidden>
+            <div id="inspection-checks"></div>
+            <section aria-labelledby="findings-title">
+              <h4 id="findings-title">Findings</h4>
+              <p>Add a defect for a failed check, or an enhancement or clarification for follow-up.</p>
+              <div id="findings"></div>
+              <div class="actions">
+                <button id="add-defect" type="button">Add defect</button>
+                <button id="add-enhancement" type="button">Add enhancement</button>
+                <button id="add-clarification" type="button">Add clarification</button>
+              </div>
+            </section>
+            <button type="submit">Save inspection</button>
+          </fieldset>
+        </form>
+      </section>
       <button id="photo" type="button">Open camera for photo</button>
       <section class="panel room-photos" aria-labelledby="photos-title">
         <h3 id="photos-title">Saved room photo</h3>
@@ -65,7 +90,7 @@
       </section>
       <section class="panel notes" aria-labelledby="notes-title">
         <h3 id="notes-title">Room note</h3>
-        <p id="note-help">Use fictional observations. Notes stay in this tab until you reload or close it.</p>
+        <p id="note-help">Use fictional observations. Drafts and confirmed notes save in this browser for this room.</p>
         <div class="actions">
           <button id="dictate" type="button">Start dictation</button>
           <button id="speech-install" type="button" hidden>Install English speech pack</button>
@@ -78,6 +103,7 @@
         <textarea id="note-text" rows="4" maxlength="4000" aria-describedby="note-help"></textarea>
         <div class="actions"><button id="note-confirm" type="button" disabled>Confirm note</button></div>
         <p id="note-status" role="status"></p>
+        <p id="note-storage" role="status"></p>
       </section>
       <div class="documents">
         <section class="panel" aria-labelledby="plan-title">

@@ -4,7 +4,7 @@ import { setupNotes } from './notes.js?v=9';
 import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
 import { setupInspection } from './inspection.js?v=17';
 import { setupRegister } from './register.js?v=11';
-import { setupRound } from './round-report.js?v=17';
+import { setupRound } from './round-report.js?v=18';
 
 const element = id => document.getElementById(id);
 const requested = new URLSearchParams(location.search).get('baseline');

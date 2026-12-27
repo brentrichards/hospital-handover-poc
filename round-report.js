@@ -41,7 +41,78 @@ function scoreTable(parent, round) {
   }
 }
 
-function renderRoom(parent, room, photoUrl, evidenceUrls) {
+function svgNode(parent, type, attributes, text) {
+  const part = document.createElementNS('http://www.w3.org/2000/svg', type);
+  for (const [key, value] of Object.entries(attributes)) part.setAttribute(key, value);
+  if (text !== undefined) part.textContent = text;
+  parent.append(part);
+  return part;
+}
+
+const symbols = { present: '✓', missing: '×', wrong: '!', unknown: '?', '': '' };
+
+function renderPlan(section, room, plan, numbers) {
+  const fixtures = room.checks.flatMap(check => check.state === 'excluded' ? [] :
+    (check.fixtures ?? []).filter(f => f.point).map(f => ({ ...f, result: check.positions?.[f.id] || '' })));
+  if (!plan || !fixtures.length) return;
+  const figure = node('figure', undefined, section);
+  figure.className = 'report-plan';
+  const title = `${room.number} · Visit ${room.visit} · Fixture plan`;
+  node('figcaption', title, figure);
+  const scroll = node('div', undefined, figure);
+  scroll.className = 'drawing-scroll';
+  const frame = node('div', undefined, scroll);
+  frame.className = 'drawing-frame';
+  const image = node('img', undefined, frame);
+  image.alt = `${room.name} · ${room.drawing} rev ${room.drawingRevision}`;
+  image.onerror = () => {
+    scroll.hidden = true;
+    node('p', 'Drawing unavailable. See the checklist and inventory for recorded locations.', figure);
+  };
+  image.src = new URL('./examples/' + plan, import.meta.url).href;
+
+  // B03 drawings and fixture coordinates share a 1000 by 800 viewBox.
+  const svg = svgNode(frame, 'svg', { viewBox: '0 0 1000 800', 'aria-hidden': true,
+    'font-family': 'Arial, sans-serif', 'font-size': 17, 'font-weight': 700, 'text-anchor': 'middle' });
+  svgNode(svg, 'rect', { x: 0, y: 739, width: 1000, height: 61, fill: 'white' });
+  const occupied = [];
+  for (const { id, point: [x,y], result } of fixtures) {
+    occupied.push({ x, y, gap: 58 });
+    const group = svgNode(svg, 'g', { 'data-result': result });
+    svgNode(group, 'rect', { x: x-34, y: y-17, width: 68, height: 34, rx: 6, fill: 'var(--result)', stroke: 'white', 'stroke-width': 2 });
+    svgNode(group, 'text', { x, y: y+6, fill: 'white', 'font-size': id.length > 4 ? 14 : 16 }, (symbols[result] ? symbols[result] + ' ' : '') + id);
+  }
+  const key = [['','Unchecked'],['present','✓ Present'],['missing','× Missing'],['wrong','! Wrong type'],['unknown','? Unverified'],[null,'+ Extra']];
+  key.forEach(([state,label], i) => {
+    const x = 29 + i * 167;
+    const group = svgNode(svg, 'g', { 'data-result': state ?? '' });
+    svgNode(group, 'circle', { cx: x, cy: 769, r: 10, fill: state === null ? '#ffca58' : 'var(--result)' });
+    svgNode(group, 'text', { x: x+17, y: 775, 'text-anchor': 'start', fill: '#203c50' }, label);
+  });
+
+  // Keep a pin's exact location even when its number needs a leader line.
+  for (const [item, number] of numbers) {
+    const pin = item.pin;
+    if (pin.drawing !== room.drawing || pin.revision !== room.drawingRevision) continue;
+    const px = pin.x * 10, py = pin.y * 8;
+    let x = px, y = py;
+    for (let step = 0; step < 320; step++) {
+      const radius = 48 * Math.ceil(step / 16);
+      x = Math.max(24, Math.min(976, px + radius * Math.cos(step * Math.PI / 8)));
+      y = Math.max(24, Math.min(710, py + radius * Math.sin(step * Math.PI / 8)));
+      if (!occupied.some(p => Math.abs(p.x-x) < p.gap && Math.abs(p.y-y) < 44)) break;
+    }
+    occupied.push({x,y,gap:46});
+    if (x !== px || y !== py) {
+      svgNode(svg, 'line', { x1: px, y1: py, x2: x, y2: y, stroke: '#704807', 'stroke-width': 2 });
+      svgNode(svg, 'circle', { cx: px, cy: py, r: 5, fill: '#ffca58', stroke: '#553700' });
+    }
+    svgNode(svg, 'circle', { cx: x, cy: y, r: 21, fill: '#ffca58', stroke: '#553700', 'stroke-width': 2 });
+    svgNode(svg, 'text', { x, y: y+6, fill: '#392800' }, '+' + number);
+  }
+}
+
+function renderRoom(parent, room, photoUrl, evidenceUrls, plan) {
   const section = node('section', undefined, parent);
   section.className = 'report-room';
   node('h2', `${room.number} · ${room.name} · Visit ${room.visit}`, section);
@@ -55,6 +126,19 @@ function renderRoom(parent, room, photoUrl, evidenceUrls) {
   }
   if (!room.visited) return;
 
+  const numbers = new Map(room.inventory.filter(item => item.pin).map((item, i) => [item, i + 1]));
+  renderPlan(section, room, plan, numbers);
+  if (room.inventory.length) {
+    node('h3', 'Extra inventory', section);
+    const list = node('ul', undefined, section);
+    for (const item of room.inventory) {
+      const pin = item.pin;
+      node('li', [pin && '+' + numbers.get(item), `${item.count} × ${item.item}`, item.checkId && `Included in ${item.checkId} total`, item.details,
+        !pin && 'No plan location',
+        pin && (pin.drawing !== room.drawing || pin.revision !== room.drawingRevision) && 'Different drawing revision',
+        pin && `${pin.drawing} rev ${pin.revision} · ${pin.x}% across, ${pin.y}% down`].filter(Boolean).join(' · '), list);
+    }
+  }
   node('h3', 'Checklist results', section);
   const checks = node('ul', undefined, section);
   for (const check of room.checks) {
@@ -70,15 +154,6 @@ function renderRoom(parent, room, photoUrl, evidenceUrls) {
       for (const fixture of check.fixtures) {
         node('li', `${fixture.id} · ${fixture.location} · ${labels[check.positions?.[fixture.id]] ?? 'Untouched'}`, positions);
       }
-    }
-  }
-  if (room.inventory.length) {
-    node('h3', 'Extra inventory', section);
-    const list = node('ul', undefined, section);
-    for (const item of room.inventory) {
-      const pin = item.pin;
-      node('li', [`${item.count} × ${item.item}`, item.checkId && `Included in ${item.checkId} total`, item.details,
-        pin && `${pin.drawing} rev ${pin.revision} · ${pin.x}% across, ${pin.y}% down`].filter(Boolean).join(' · '), list);
     }
   }
   if (room.findings.length) {
@@ -132,7 +207,7 @@ function renderRoom(parent, room, photoUrl, evidenceUrls) {
     for (const original of room.history) {
       const url = original.roomPhoto ? URL.createObjectURL(original.roomPhoto) : null;
       if (url) evidenceUrls.push(url);
-      renderRoom(history, original, url, evidenceUrls);
+      renderRoom(history, original, url, evidenceUrls, plan);
     }
   }
 }
@@ -184,7 +259,7 @@ export function setupRound(schedule, onOpen) {
       node('p', `${round.visited.rooms} visited · ${round.wholeRound.rooms - round.visited.rooms} untouched · ${round.rooms.filter(room => room.disposition === 'Hold').length} on hold`, report);
       node('p', `${counted(round.wholeRound.knownShortage, 'confirmed unit')} short · ${counted(round.wholeRound.unverifiedUnits, 'unverified unit')} · ${round.wholeRound.wrongType} wrong type`, report);
       node('p', Object.entries(round.findingCounts).map(([kind, count]) => counted(count, kind)).join(' · '), report);
-      round.rooms.forEach((room, index) => renderRoom(report, room, photoUrls[index], photoUrls));
+      round.rooms.forEach((room, index) => renderRoom(report, room, photoUrls[index], photoUrls, schedule.templates[schedule.rooms[index].template].plan));
       status.textContent = [
         unsaved ? 'Unsaved checklist or finding changes are omitted. Return to the room and save them to include them.' : 'Snapshot of saved inspections.',
         'JSON includes photo references and excludes image files.',

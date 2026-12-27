@@ -30,6 +30,17 @@ a { color: var(--accent); }
 .pdf-tools { margin-block: 1rem; }
 .pdf-tools summary { cursor: pointer; }
 #photo { margin-bottom: 1rem; }
+.notes { margin-bottom: 1rem; }
+.notes textarea {
+  display: block;
+  width: 100%;
+  min-height: 7rem;
+  resize: vertical;
+  padding: .6rem .75rem;
+  font: inherit;
+  border: 1px solid #788e9a;
+  border-radius: .4rem;
+}
 #selection { max-width: 38rem; }
 .documents, .directory { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); }
 .directory { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); padding-bottom: 2rem; }

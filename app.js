@@ -1,5 +1,6 @@
 import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js';
+import { setupNotes } from './notes.js';
 
 const element = id => document.getElementById(id);
 const scheduleUrl = new URL('./examples/hospital.json', import.meta.url);
@@ -8,6 +9,7 @@ const input = element('number');
 const status = element('status');
 let schedule;
 let confirmedRoom;
+const notes = setupNotes();
 const camera = setupCamera(code => {
   const matches = findRooms(schedule.rooms, code);
   if (!matches.length) return false;
@@ -16,10 +18,15 @@ const camera = setupCamera(code => {
   return true;
 });
 
-element('scan').addEventListener('click', () => camera.open());
+element('scan').addEventListener('click', () => {
+  notes.cancel();
+  camera.open();
+});
 element('photo').addEventListener('click', () => {
+  notes.cancel();
   camera.open(confirmedRoom.number);
 });
+element('dictate').addEventListener('click', () => camera.close(), { capture: true });
 
 let pdfUrl;
 element('pdf-file').addEventListener('change', event => {
@@ -58,6 +65,7 @@ function choice(room, action, verb = '') {
 
 function offer(matches) {
   camera.close();
+  notes.selectRoom();
   confirmedRoom = undefined;
   const selection = element('selection');
   element('details').hidden = true;
@@ -79,6 +87,7 @@ function offer(matches) {
 
 function showRoom(room) {
   confirmedRoom = room;
+  notes.selectRoom(room.id);
   const template = schedule.templates[room.template];
   element('selection').hidden = true;
   status.textContent = '';

@@ -1,98 +1,65 @@
 # Hospital room handover inspections
 
-This browser demo uses a fictional Queensland hospital. Inspect rooms against their schedules, record evidence, and follow outstanding work through the register and return visits.
+Inspect a fictional hospital room against its issued schedule, locate and document discrepancies on the plan, and track repairs and requested changes through verification. The public demonstration uses fictional observations and staged photographs.
 
-[Open the inspection app](https://brentrichards.github.io/hospital-handover-poc/) · [Open the published field guide](https://brentrichards.github.io/hospital-handover-poc/field-guide.html) · [Print the QR and Code 128 labels](examples/door-labels.svg) · [View the B03 schedule](examples/hospital-b03.json) · [Print all 18 QR labels](examples/labels-b03.html)
+[Open the inspection app](https://brentrichards.github.io/hospital-handover-poc/) · [Inspector guide](https://brentrichards.github.io/hospital-handover-poc/field-guide.html) · [Print B03 door labels](examples/labels-b03.html) · [View the B03 schedule](examples/hospital-b03.json)
 
-Use fictional observations and staged photographs. This public demo is intended for field testing on a tablet or roving laptop. Walk review and repair verification are demo records. Clinical occupancy, building compliance and contractual acceptance require their own authorised processes.
+## Choose a room and inspect it
 
-## Start a room inspection
+1. Enter a door number, choose a room from the directory or use **Scan label** with a camera. QR and Code 128 are supported. Confirm the building, level, area and room before recording evidence.
+2. Open **Plan and data sheet** to see the drawing revision, expected quantities and room-specific exceptions. The default fictional baseline **B03** contains 18 rooms across 14 layouts, including inpatient, intensive care, emergency, consultation, utility, office and store rooms. Baselines **B01** and **B02** remain available below the directory and keep their own inspection records.
+3. Tap a fixture to record whether it is present, missing, the wrong type or unable to be verified. The marker shows the result and a blue dot indicates item evidence. Use **Enlarge plan**, **Locate a fixture** or **Jump to check** to move between the drawing and checklist. A record-based check needs an evidence reference for a pass. For an inaccessible room, select the access status and enter a revisit reason.
+4. Use **Add item on plan** to place an observed extra. For example, in W-101 confirm the two scheduled double power points under W7 and pin a third as extra. The report shows its location and includes it in the observed inventory. Verified quantities still depend on the required positions. Tap any fixture or numbered extra to attach a photo and note, then choose **Apply to item**.
+5. Use **Save inspection** to commit checklist and finding edits to the report. **Save and mark reviewed** requires room access, a result for every applicable check, and confirmation of any room note. A reviewed inspection can still have failures or open work.
 
-1. Allow camera access if you use **Scan label**. Select the attached camera and point it at one printed code. QR and Code 128 are supported. If access is denied or the camera cannot focus, type the room number or select a room from the directory.
-2. Confirm the room and check its building, level and area. **W-101** is a ward room, **A-201** is a shared office and **S-301** is a store. B03 includes 18 rooms across 14 layouts. Use the links below the directory for earlier B01 and B02 inspections, which retain their original checklists. Try W-103 for two beds or IC-401 for intensive care. Each inpatient bed in this fictional schedule has two oxygen outlets and one suction outlet. Record visible fixtures separately from commissioning evidence. These quantities are demo assumptions.
-3. Open the plan or the room data sheet to check the drawing revision, expected quantities and room-specific exceptions. For a separate fictional PDF, use **View a schedule PDF** and the device's PDF viewer to zoom.
-4. Record a result against each relevant check. A counted check includes the observed quantity. For three double power points where the sheet specifies two, confirm both listed positions in W7. Choose Add item on plan, tap the third location, choose Double wall power point (GPO) · W7 and select Add to inventory. The numbered pin is included in W7 automatically. Tap a fixture or numbered extra to attach a photo and note. Choose Apply to item, then Save inspection to include the evidence in the report. A blue dot marks items with evidence. To create an outstanding work entry, tap the item and choose Raise defect. Review the observation, select severity, explain the impact and choose Save inspection and defect. This copies the current photo, note and plan location into the defect. Use Open linked defect to review it. To close out a saved defect, tap the item (or its repair pin for an extra on a return visit), select Close out defect, add an after photo, repair note and name, then save the repair report. The item stays outstanding until a different inspector passes the linked check, taps Verify and close defect and records their name and verification note. Saved defects appear on the plan with a red exclamation mark for outstanding work, an amber clock for repairs awaiting verification and a green tick for verified closure. Tap a defect badge on the plan or in the round report to see its saved photos, notes and dated repair decisions, including the verifier. Older defects may have no recorded opening date. Tap the fixture itself to record a result or repair. Select Closed in the register to review the photos and decisions. Select Edit inventory on an extra to change its details or remove it. For an unlisted item, choose Other item and enter its name. Use Extra inventory for items absent from the sheet. Save the inspection to include these details in the round report. A commissioning check requires an evidence reference to pass. If the room is inaccessible, select that access status and record the reason for a revisit.
-5. Use **Save inspection** to commit checklist and finding changes for the round report. **Save and mark reviewed** also requires a result for every applicable check, access to the room and confirmation of any room note.
+Camera access is optional. Use **Open camera for photo** for a separate room photo. Room notes can be typed or dictated using a compatible browser's on-device speech. Confirm the text to include it in the printable report.
 
-## Record findings and evidence
+## Defects and return visits
 
-| Finding | When to use it | What to record |
-| --- | --- | --- |
-| Defect | A required item is missing, wrong or damaged | Observation, impact, severity and the related check where applicable |
-| Alteration | A change to an existing item or its position is requested | Requested change, requester role, benefit, priority and plan location |
-| Enhancement | Additional or improved provision is requested | Requested change, requester role, benefit, priority and plan location |
-| Clarification | The scope or evidence needs resolving | Question, next step and responsible role |
+A failed check or a fixture marked missing or wrong creates a linked defect draft. To save from the plan, tap the item and choose **Raise defect**. Review the observation, choose severity S1–S4, describe the impact, and select **Save inspection and defect**. The defect records the current item location, photo and note. Use a clarification for unresolved scope or evidence.
 
-A failed check or a confirmed missing or wrong-type fixture creates a linked defect draft. Add the observation and rationale and select a severity. The defect scale runs from **S1 Critical** to **S4 Minor**. If there is an immediate concern in the real world, follow the site's escalation procedure.
+Start a return visit after saving the current inspection. The app archives the prior visit and carries open defects forward. On the plan, choose **Close out defect** to report the repair with an after photo, note and name. A different named verifier can choose **Verify and close defect** once the linked check passes. The app checks the entered names. Staff identities and authority are outside this demonstration.
+
+Tap the red outstanding, amber awaiting verification or green closed badge to see the defect's recorded dates, decisions, notes and before and after photos. Badges are also available on the marked-up plans in the round report.
+
+**Outstanding work** lists defects and clarifications across the selected baseline. It can filter by room, area, type, severity, trade, owner or status. The default view shows open work, including repairs awaiting verification. Choose **Closed** for closed findings. Print the filtered list or export CSV with notes, location, photo counts and repair history.
 
 ## Alterations and enhancements
 
-On the room plan, tap an existing fixture or extra inventory item and choose **Request alteration or enhancement**. To place a request elsewhere, choose **Request alteration or enhancement** above the plan and tap the location. Describe what should change and the expected benefit, then choose a priority from **P1 Time-sensitive** to **P4 Future opportunity**. Add a requester role, notes or a photo when useful. For a move, open **Mark a proposed location** and tap the destination. **Save request** adds the request to the register and keeps any checklist edits in the inspection draft.
+An **alteration** proposes a change to an existing item or its location. An **enhancement** proposes additional or improved provision. Both are tracked independently of the original inspection results.
 
-Request pins use **A** for alterations and **E** for enhancements. A **To** pin marks a proposed destination. Tap a pin or choose **Manage request** in the **Alterations & enhancements** register to follow it through to verification. Open the room from a register entry to edit the request description or plan locations, then select **Save inspection**.
+| Stage | Workflow |
+| --- | --- |
+| 1 · Capture | Tap a fixture or extra to choose **Request alteration or enhancement**, or use that action above the plan and tap a location. Describe the change and benefit and choose a priority from P1 Time-sensitive to P4 Future opportunity. Add the requester's role, notes or a photo if useful. For a relocation, pin the proposed destination. **Save request** adds it to the register and retains incomplete checklist edits in the draft. |
+| 2 · Assess and deliver | Tap a request pin or choose **Manage request** in the register. Record an AUD estimate with its basis and optional funding source. Submission captures the scope, plan locations and estimate. Record approval, deferral, decline or a return for reassessment. Start approved work, record completion, then verify it or send it for rework. Completion and verification can include photos. The history keeps the recorded people, roles, notes, dates and visit references. |
+| 3 · Group and report | Open **Alterations & enhancements → Management dashboard**. Create a proposal with saved requests from at least two rooms or review suggestions based on matching descriptions and request type. Apply a shared estimate per request or an assessment or approval action available to every member. Completion, rework and verification stay with the individual room request. |
 
-1. **Assess and estimate.** Start assessment and enter the estimated cost in AUD, including zero when there is no expected cost. Record the estimate basis and any funding source. You can revise the estimate during assessment.
-2. **Submit and decide.** Submit the request for approval. The app retains the scope, plan locations and estimate submitted for the decision. Record the approver's name, role and decision note. Use **Return for reassessment** when the proposal needs to change.
-3. **Track the work.** Start work after approval. Record completion with a description of what was done and attach a photo if useful. The request moves to **Awaiting verification**.
-4. **Verify.** Record who checked the completed work and how it met the approved scope. Include a photo if useful. Select **Return for rework** when the work needs correction.
+Plan pins use **A** for alterations, **E** for enhancements and **To** for a proposed destination. The register can search or filter by proposal, room, area, type, priority, status and trade. Open a room from the register to edit the request details, then select **Save inspection**.
 
-The register filters by type, status, priority, area and trade. It shows the current estimate, decisions and evidence, with matching entries available for print or CSV export. The round report records the decisions and photos for the selected inspection. The app stores the names and roles entered by the user in this browser.
+The dashboard filters by area or proposal and shows estimated and approved costs in AUD, requests without estimates, completed work awaiting verification and verified progress by room. Approved cost is the currently approved estimate. Completed work includes requests awaiting verification. A room is fully verified when all its tracked requests in scope are verified. Declined requests and requests closed in legacy records are excluded from that progress denominator. Use **Download room CSV**, **Download proposal CSV** or **Print management report** for the selected scope.
 
-### Group requests and report across rooms
+## Reports and exports
 
-Open **Alterations & enhancements → Management dashboard**. Choose **Create proposal** and select saved requests from at least two rooms. The dashboard also suggests ungrouped requests of the same type with matching descriptions. Inspect the selection before saving. A request belongs to one active proposal at a time.
+- **Round report** shows visited and whole-round scores, current room results, visit history, marked-up plans, confirmed notes, photos and recorded decisions. Prior visits remain available under **Previous inspections**.
+- **Checks assessed** counts passes and failures. **Verified delivery** counts passes. Both use applicable checks as the denominator and exclude seeded exceptions. **Units present** counts confirmed required units separately from extras, known shortages, wrong types and unverified units.
+- **Print / save PDF** uses browser printing to include the report and photos. **Download JSON** includes structured results, inventory, pins, findings, workflow histories and photo metadata. For project-level proposal totals, use the separate management exports.
+- **CSV** is available for outstanding work, change requests, rooms and proposals. CSV includes text and counts where applicable. Use the printable reports to retain photo previews.
 
-Use **Manage proposal** for an action available to all linked requests. You can apply a common estimate per request, submit the proposal or record a group approval. The action is recorded in the proposal and each room's request history. Use the individual requests to track work, completion, rework and verification.
+## Try the defect lifecycle
 
-Filter the dashboard by area or proposal to review estimated and approved costs, missing estimates and verification progress by room. Approved costs are current authorised estimates in AUD. Completed work includes requests awaiting verification. **Download room CSV**, **Download proposal CSV** and **Print management report** use the selected dashboard scope.
-
-- Add a finding note and a text location so someone else can find the issue. Open **Place plan pins** and tap or click the drawing to add numbered pins. The app stores the drawing and revision with the position.
-- Set **Photo stage** to **Before repair** or **After repair**, then choose images using **Add finding photos**. Add a caption for each photo. The app accepts up to three new photos per finding per visit and resizes each to a JPEG of at most 500 KiB.
-- Use **Open camera for photo** for a separate room-level image. Preview, retake or save it. Each visit has one room-level photo that can be downloaded as a JPEG.
-- Use **Start dictation** for the room note if the browser offers on-device speech. Australian, UK and US English are checked in that order. Install a language pack if offered, stop to review the transcript and select **Confirm note**. Typed entry is always available. Editing a confirmed note requires reconfirmation.
-- Wait for **Draft saved on this device** before reloading. Reopen the same room and baseline to recover the checklist draft, finding text, photos and pins. Select **Save inspection** to include those changes in the round report.
-
-## Worked Stage 9 example
-
-Use **A-201**, check **A7**, the six scheduled double wall power points. Each double outlet counts as one assembly.
-
-1. **Visit 1.** Mark G01–G04 present, G05 confirmed missing and G06 unable to verify. Record the discrepancy and link the defect to A7 using the draft the app created. Give it an S2 rating for this example, add a before photo and pin G05 on the room plan. Save the inspection.
-2. **Start the return visit.** Select **Start return visit** and confirm. The app archives the saved checklist, notes and evidence from visit 1. Visit 2 starts with a fresh checklist and the outstanding defect, including its before evidence and origin.
-3. **Record the reported repair.** Find the carried defect, choose **After repair** and attach a staged photo of the replacement. Set **Repair status** to **Repair reported**, enter a fictional reporter name and describe the work. Save the inspection.
-4. **Verify the repair.** Reinspect all six A7 positions. To pass A7, each must be verified as the correct fixture at its specified position. Select **Verified closed**, enter a different fictional verifier name and record what was checked. Save again. If G06 is still hidden, A7 stays unresolved and the linked defect cannot be verified closed.
-5. **Check the history.** Open **Round report** and expand **Previous inspections**. Check that visit 1 still shows the original G05 failure and G06 uncertainty. Visit 2 shows the before and after photos and both repair decisions. A verified defect stops counting as open and stays in the history. Set its status back to **Open** with a name and reason if it needs rework.
-
-The demo checks that reporter and verifier names differ. Staff identification and role permissions belong to a future internal service.
-
-## Read and export the round
-
-- **Checks assessed** counts passes and failures against applicable checks. **Verified delivery** counts passes against applicable checks. Approved exclusions are removed from the denominator.
-- **Units present** counts required fixtures confirmed in the specified positions. Missing, wrong-type and unverified units are tracked separately. Extra fixtures do not offset missing fixtures elsewhere. Check A7 in visit 1 for **4 of 6 present, one confirmed missing and one unverified**.
-- **Rooms reviewed** records whether the walk was reviewed. Defects and unresolved hold points can still prevent a room from being ready for review by the project team.
-- **Visited rooms** shows recorded activity. **Whole round** also includes untouched rooms. The summary uses each room's current visit. Prior visits are shown in the history.
-- **Print / save PDF** opens the browser print dialog with saved checklist results, findings, confirmed notes and photographs. Leave **Previous inspections** expanded when printing history. Check the tablet's print preview before saving.
-- **Download JSON** exports structured checks, findings, notes, pin coordinates, repair events and visit history. Images appear as metadata in JSON and as images in the printable report. Neither export publishes evidence to GitHub.
-
-## Outstanding work register
-
-Select **Outstanding work** to see defects and clarifications across the current baseline. Search the description, room, finding reference, trade or owner, or use the room, area, trade, owner, rating, type and status filters. The summary counts outstanding findings, critical findings, overdue items and repairs awaiting verification. Dates are assessed in Brisbane time. Use **Refresh saved findings** after making changes in an inspection.
-
-Each finding can record a trade, internal owner role, target date and required action. Enhancements and clarifications have follow-up statuses. Outstanding findings carry into the next visit, and the register includes earlier closed findings when all statuses are selected. Open a room to inspect or change its findings. A critical S1 defect shows an immediate escalation reminder. Record the action, contact role and time in the finding.
-
-**Export filtered CSV** downloads the matching rows for use in a spreadsheet. **Print filtered work list** prints the matching register, including a trade-specific list when a trade filter is selected. CSV excludes photographs, notes and plan pins. Use the inspection report and JSON export for more detail. The register reads saved inspections and does not include unsaved drafts.
+In **A-201**, use check **A7**. A double wall outlet counts as one assembly. Mark G01–G04 present, G05 missing and G06 unable to verify. Explain the discrepancy, complete the linked defect with an S2 rating and add a before photo. Save the inspection and start a return visit. Report the repaired G05 with an after photo. For verified closure, confirm all six positions and record a different verifier and a verification note. Compare the visits in the round report and find the verified defect under **Closed**.
 
 ## Storage and troubleshooting
 
-- Saved work stays in this browser profile on this device. A different tablet, laptop, browser profile or baseline has separate data. Clearing site data or using private browsing can remove saved work.
-- If the room schedule fails to load, check the connection and reload. The demo expects a connected browser.
-- If the camera is missing or busy, close other camera apps and check site permissions. Enter the room number manually to keep working. For dictation, check microphone permissions and local language support, or type the note.
-- If **Start return visit** is disabled, commit the current inspection first. If the report omits an edit, return to the room, save the inspection and refresh the report.
-- If a photo or draft fails to save, keep the page open and follow the storage message. Reload recovery depends on the local write completing.
+- Inspections, photos, change decisions and proposal groups are stored in IndexedDB in the browser profile where they were entered. Baselines keep separate data. Clearing site data or ending a private session can remove saved work. Export relevant records before clearing data.
+- Keep real project plans, names and evidence in an authorised environment. The public app supports local demonstration approvals only. It has no shared project database, staff sign-in or authority to approve expenditure, compliance or occupancy.
+- Wait for a saved or draft recovery message before reloading. A return visit requires a committed inspection. If an edit is missing from a report, save the inspection and refresh the relevant report or register.
+- If a camera or microphone is unavailable, check the browser permissions and use manual room entry or typed notes. The app loads its schedules and drawings from the site, so open it with connectivity.
 
 ## Project and development
 
-[GitHub repository](https://github.com/brentrichards/hospital-handover-poc) · [B01 room schedule](examples/hospital.json) · [Example room plan](examples/office.svg)
+The app is plain HTML, CSS and JavaScript served by GitHub Pages. The scanner fallback is bundled locally. To preview from the project directory, run `python -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8000/). The live demo uses HTTPS for device permissions.
 
-The app is plain HTML, CSS and JavaScript. GitHub Pages serves the static files, and IndexedDB stores local inspections, evidence and visit history. The QR and barcode decoder is bundled with the app. Run `python -m http.server 8000 --bind 127.0.0.1` from the project directory for a local preview and open [localhost](http://127.0.0.1:8000/). The public demo uses HTTPS for device permissions.
+The project workspace keeps the product requirements, scoring rules, data model, build record and field acceptance protocol under `spec/`. The private service design is described there separately.
 
-The internal service design, product review and test protocol are maintained in the local project documentation. Keep actual plans, patient or staff details and project evidence in the authorised environment.
+[GitHub repository](https://github.com/brentrichards/hospital-handover-poc) · [B01 schedule](examples/hospital.json) · [B02 schedule](examples/hospital-b02.json)

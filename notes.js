@@ -1,5 +1,9 @@
-const language = 'en-AU';
-const options = { langs: [language], processLocally: true, quality: 'dictation' };
+const languages = [
+  ['en-AU', 'Australian English'],
+  ['en-GB', 'UK English'],
+  ['en-US', 'US English'],
+];
+const speechOptions = code => ({ langs: [code], processLocally: true, quality: 'dictation' });
 
 export function setupNotes() {
   const byId = id => document.getElementById(id);
@@ -18,6 +22,7 @@ export function setupNotes() {
   const notes = new Map();
   let room;
   let attempt;
+  let pack;
 
   function updateNote() {
     const note = notes.get(room);
@@ -54,8 +59,9 @@ export function setupNotes() {
     room = id;
     text.value = notes.get(room)?.text ?? '';
     install.hidden = true;
+    pack = undefined;
     updateSpeech(supported
-      ? 'Dictation uses on-device Australian English.'
+      ? 'Dictation checks for Australian, UK and US English on this device.'
       : 'On-device dictation is unavailable in this browser. You can type your note below.');
   }
 
@@ -92,10 +98,10 @@ export function setupNotes() {
     }
   }
 
-  function recognize(active) {
+  function recognize(active, [code, label]) {
     const recognizer = new Recognition();
     active.recognizer = recognizer;
-    recognizer.lang = language;
+    recognizer.lang = code;
     recognizer.processLocally = true;
     recognizer.continuous = true;
     recognizer.interimResults = false;
@@ -110,7 +116,7 @@ export function setupNotes() {
         elapsed.textContent = `${Math.floor((Date.now() - active.startedAt) / 1000)} seconds`;
       }, 1000);
       active.deadline = setTimeout(stopListening, 30000);
-      updateSpeech('Listening…');
+      updateSpeech(`Listening on this device · ${label}`);
     };
     recognizer.onresult = event => {
       if (attempt !== active) return;
@@ -153,33 +159,38 @@ export function setupNotes() {
     const active = {};
     attempt = active;
     install.hidden = true;
-    updateSpeech('Checking for on-device Australian English…');
+    updateSpeech('Checking for on-device English…');
     try {
-      const availability = await Recognition.available(options);
-      if (attempt !== active) return;
-      if (availability === 'available') {
-        recognize(active);
-      } else {
-        const canInstall = typeof Recognition.install === 'function' &&
-          ['downloadable', 'downloading'].includes(availability);
-        install.hidden = !canInstall;
-        finish(canInstall
-          ? 'Install the browser speech pack to start local dictation.'
-          : 'On-device Australian English is unavailable. You can type your note.');
+      const results = [];
+      for (const language of languages) {
+        const availability = await Recognition.available(speechOptions(language[0])).catch(() => 'unavailable');
+        if (attempt !== active) return;
+        if (availability === 'available') {
+          recognize(active, language);
+          return;
+        }
+        if (['downloadable', 'downloading'].includes(availability)) results.push(language);
       }
+      if (attempt !== active) return;
+      pack = typeof Recognition.install === 'function' ? results[0] : undefined;
+      install.hidden = !pack;
+      if (pack) install.textContent = `Install ${pack[1]} speech pack`;
+      finish(pack
+        ? `Install the ${pack[1]} pack to start local dictation.`
+        : 'This browser has no supported on-device English pack. Type your note or use your device keyboard’s dictation if it is configured for local processing.');
     } catch {
       if (attempt === active) finish('On-device dictation could not start. You can type your note.', true);
     }
   });
 
   install.addEventListener('click', async () => {
-    if (!room || attempt) return;
+    if (!room || attempt || !pack) return;
     const active = {};
     attempt = active;
     install.hidden = true;
     updateSpeech('Installing the browser speech pack…');
     try {
-      const installed = await Recognition.install(options);
+      const installed = await Recognition.install(speechOptions(pack[0]));
       if (attempt === active) finish(installed
         ? 'Speech pack ready. Select Start dictation.'
         : 'The speech pack could not be installed. Try again or type your note.');

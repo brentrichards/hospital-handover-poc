@@ -1,6 +1,6 @@
 import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js';
-import { setupNotes } from './notes.js';
+import { setupNotes } from './notes.js?v=3.1';
 
 const element = id => document.getElementById(id);
 const scheduleUrl = new URL('./examples/hospital.json', import.meta.url);

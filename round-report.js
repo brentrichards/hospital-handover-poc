@@ -1,4 +1,4 @@
-import { drawDefects } from './defect-plan.js?v=22';
+import { drawDefects } from './defect-plan.js?v=23';
 import { readRound } from './room-photos.js?v=10';
 import { buildRound } from './round-data.js?v=19';
 import { repairLabels } from './visit-workflow.js';

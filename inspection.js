@@ -93,6 +93,7 @@ export function setupInspection(reopenRoom) {
     row.dataset.carried = value.carried ? 'yes' : '';
     row.dataset.originalVisit = value.originalVisit ?? visit;
     row.dataset.findingId = value.id ?? crypto.randomUUID();
+    if (type === 'defect') row.dataset.createdAt = value.createdAt ?? (value.id ? '' : new Date().toISOString());
     const heading = document.createElement('h5');
     heading.textContent = value.planItem ? names[type] + ' · ' + value.location : names[type];
     row.append(heading);
@@ -471,7 +472,7 @@ export function setupInspection(reopenRoom) {
 
   function snapshot() {
     const entries = Array.from(findings.children, row => ({
-      planItem: row.dataset.planItem, type: row.dataset.type, id: row.dataset.findingId, carried: Boolean(row.dataset.carried),
+      createdAt: row.dataset.createdAt || undefined, planItem: row.dataset.planItem, type: row.dataset.type, id: row.dataset.findingId, carried: Boolean(row.dataset.carried),
       automatic: row.dataset.automatic === 'yes', originalVisit: Number(row.dataset.originalVisit), ...values(row), ...evidenceByRow.get(row).evidence,
     }));
     const results = Object.fromEntries(Array.from(rows.querySelectorAll('[data-id]'), row => {
@@ -527,9 +528,16 @@ export function setupInspection(reopenRoom) {
       }
     }
     const now = new Date().toISOString();
-    for (const finding of entries.filter(item => (item.carried || item.planItem) && item.type === 'defect')) {
+    for (const finding of entries.filter(item => item.type === 'defect')) {
       const previous = previousFindings.find(item => item.id === finding.id);
-      finding.repairHistory = validateRepair(finding, previous, results, visit, now);
+      finding.initialNote = previous?.initialNote ?? previous?.notes ?? finding.notes;
+      finding.noteHistory = [...(previous?.noteHistory ?? [])];
+      if (previous && (previous.notes ?? '') !== finding.notes) {
+        finding.noteHistory.push({ to: 'note', visit, at: now, reason: finding.notes || 'Note removed' });
+      }
+      if (finding.carried || finding.planItem) {
+        finding.repairHistory = validateRepair(finding, previous, results, visit, now);
+      }
     }
     return { fixtureEvidence: draft.fixtureEvidence, inventory: draft.inventory.map(item => ({ ...item, count: Number(item.count) })), results, findings: entries, access: access.value, accessReason: reason.value.trim(), savedAt: now };
   }

@@ -46,24 +46,118 @@ export function drawDefects(layer, key, items, drawing, revision, directPins = n
         group.className = 'defect-cluster';
         if (pin.x < 7) group.classList.add('near-left');
         group.dataset.side = pin.y < 6 ? 'below' : 'above';
-        group.setAttribute('role', 'img');
+        group.setAttribute('role', 'group');
         layer.append(group);
         groups.set(position, group);
       }
       const group = groups.get(position);
-      group.append(badge(item));
+      const button = add(group, 'button');
+      button.type = 'button';
+      button.append(badge(item));
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.onclick = event => {
+        event.stopPropagation();
+        showDefectHistory(item);
+      };
       const label = [item.location, defectLabel(item), item.description].filter(Boolean).join(' · ');
-      group.setAttribute('aria-label', [group.getAttribute('aria-label'), label].filter(Boolean).join(', '));
+      button.title = 'Defect history · ' + label;
+      button.setAttribute('aria-label', button.title);
     }
     if (plotted) totals[item.repairStatus || 'open']++;
   }
   key.hidden = !Object.values(totals).some(Boolean);
   if (key.hidden) return;
   key.className = 'defect-key';
-  key.append('Defects');
+  key.append('Defects · Tap a badge for history');
   for (const [repairStatus, count] of Object.entries(totals)) {
     const label = document.createElement('span');
     label.append(badge({repairStatus}), defectLabel({repairStatus}) + ' (' + count + ')');
     key.append(label);
   }
+}
+
+function add(parent, tag, text) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  parent.append(node);
+  return node;
+}
+
+function date(value) {
+  return value ? new Date(value).toLocaleString('en-AU', {
+    dateStyle: 'medium', timeStyle: 'short'
+  }) : '';
+}
+
+export function showDefectHistory(item, edit) {
+  const dialog = add(document.body, 'dialog');
+  dialog.id = 'defect-history';
+  dialog.setAttribute('aria-labelledby', 'history-heading');
+  const header = add(dialog, 'header');
+  add(header, 'h2', 'Defect history').id = 'history-heading';
+  const close = add(header, 'button', 'Close');
+  close.autofocus = true;
+  close.onclick = () => dialog.close();
+  const urls = [];
+  dialog.addEventListener('close', () => {
+    urls.forEach(url => URL.revokeObjectURL(url));
+    dialog.remove();
+  }, { once: true });
+  const body = add(dialog, 'section');
+  const status = add(body, 'strong');
+  status.append(badge(item), [defectLabel(item), item.rating, item.checkId].filter(Boolean).join(' · '));
+  const latest = item.repairHistory?.at(-1);
+  if (latest?.actor && latest.to === item.repairStatus) {
+    const action = { verified: 'Verified', reported: 'Reported', open: 'Reopened' }[latest.to];
+    add(body, 'small', [action + ' by ' + latest.actor, date(latest.at)].filter(Boolean).join(' · '));
+  }
+  add(body, 'h3', item.description);
+  if (item.location) add(body, 'p', item.location);
+  const fields = add(body, 'dl');
+  for (const [name, value] of [['Impact',item.rationale], ['Note',item.notes], ['Action',item.action],
+    ['Escalation',item.escalation], ['Trade',item.trade], ['Owner',item.ownerRole], ['Due',item.dueDate]]) {
+    if (!value) continue;
+    add(fields, 'dt', name);
+    add(fields, 'dd', value);
+  }
+  const photos = (item.photos ?? []).filter(photo => photo.blob instanceof Blob);
+  if (photos.length) {
+    const gallery = add(body, 'div');
+    gallery.className = 'history-photos';
+    for (const photo of photos) {
+      const card = add(gallery, 'figure');
+      const phase = photo.phase === 'after' ? 'After repair' : 'Before repair';
+      add(card, 'strong', phase);
+      const image = add(card, 'img');
+      image.alt = [phase, photo.caption].filter(Boolean).join(' · ');
+      const url = URL.createObjectURL(photo.blob);
+      urls.push(url);
+      image.src = url;
+      add(card, 'figcaption', ['Visit ' + (photo.visit ?? 1), date(photo.capturedAt ?? photo.attachedAt)].filter(Boolean).join(' · '));
+      if (photo.caption) add(card, 'p', photo.caption);
+    }
+  } else add(body, 'p', 'No photos attached.');
+  add(body, 'h3', 'Timeline');
+  const timeline = add(body, 'ol');
+  function entry(label, visit, at, note) {
+    const li = add(timeline, 'li');
+    add(li, 'strong', label);
+    add(li, 'small', ['Visit ' + (visit ?? 1), date(at) || 'Date not recorded'].join(' · '));
+    if (note) add(li, 'p', note);
+  }
+  entry('Defect raised', item.originalVisit, item.createdAt, item.initialNote !== item.notes ? item.initialNote : '');
+  const decisions = { reported: 'Repair reported', verified: 'Verified and closed', open: 'Reopened', note: 'Note updated' };
+  const events = [...(item.repairHistory ?? []), ...(item.noteHistory ?? [])];
+  for (const event of events.sort((a,b) => Date.parse(a.at) - Date.parse(b.at))) {
+    entry([decisions[event.to], event.actor].filter(Boolean).join(' by '), event.visit, event.at, event.reason);
+  }
+  if (item.repairBy && !item.repairHistory?.length) {
+    entry(decisions[item.repairStatus] + ' by ' + item.repairBy, item.originalVisit, null, item.repairReason);
+  }
+  if (item.id) add(body, 'small', 'Reference ' + item.id);
+  if (edit) {
+    const action = add(body, 'button', 'Open linked item');
+    action.onclick = () => { dialog.close(); edit(); };
+  }
+  dialog.showModal();
 }

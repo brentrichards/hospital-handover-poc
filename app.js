@@ -3,10 +3,10 @@ import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
 import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
-import { drawDefects, describeDefects, defectLabel } from './defect-plan.js?v=22';
-import { setupInspection } from './inspection.js?v=22';
+import { drawDefects, describeDefects, defectLabel, showDefectHistory } from './defect-plan.js?v=23';
+import { setupInspection } from './inspection.js?v=23';
 import { setupRegister } from './register.js?v=21';
-import { setupRound } from './round-report.js?v=22';
+import { setupRound } from './round-report.js?v=23';
 
 const element = id => document.getElementById(id);
 const requested = new URLSearchParams(location.search).get('baseline');
@@ -464,11 +464,15 @@ function setupPlacement(template, room, map, fields) {
       marker.style.left = pin.x + '%';
       marker.style.top = pin.y + '%';
       marker.disabled = fields.disabled;
-      marker.onclick = () => {
-        element('fixture-title').textContent = saved.description;
-        element('fixture-location').textContent = saved.location;
-        element('results').replaceChildren();
-        evidenceEditor(row, null, row);
+      marker.setAttribute('aria-haspopup', 'dialog');
+      marker.onclick = event => {
+        event.stopPropagation();
+        showDefectHistory(saved, () => {
+          element('fixture-title').textContent = saved.description;
+          element('fixture-location').textContent = saved.location;
+          element('results').replaceChildren();
+          evidenceEditor(row, null, row);
+        });
       };
       pins.append(marker);
     }

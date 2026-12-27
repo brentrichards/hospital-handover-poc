@@ -3,9 +3,10 @@ import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
 import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
-import { setupInspection } from './inspection.js?v=21';
+import { drawDefects, describeDefects, defectLabel } from './defect-plan.js?v=22';
+import { setupInspection } from './inspection.js?v=22';
 import { setupRegister } from './register.js?v=21';
-import { setupRound } from './round-report.js?v=19';
+import { setupRound } from './round-report.js?v=22';
 
 const element = id => document.getElementById(id);
 const requested = new URLSearchParams(location.search).get('baseline');
@@ -178,6 +179,7 @@ new MutationObserver(() => syncMarkers()).observe(element('inspection-fields'), 
 
 function evidenceEditor(target, openField, detached) {
   const dialog = element('fixture-dialog');
+  describeDefects(element('item-defects'), detached ? [inspection.repairInfo(detached)] : inspection.planDefects(target));
   const editor = element('item-editor');
   const note = element('item-note');
   const feedback = element('item-feedback');
@@ -447,14 +449,17 @@ function setupPlacement(template, room, map, fields) {
     if (start.disabled) placing(false);
     pins.replaceChildren();
     list.replaceChildren();
+    const directPins = new Set();
     for (const { row, saved } of inspection.outstandingPins()) {
       const [pin] = saved.pins;
       if (pin.drawing !== template.drawing || pin.revision !== template.drawingRevision) continue;
       const marker = document.createElement('button');
       marker.type = 'button';
+      directPins.add(pin);
       marker.className = 'repair-pin';
-      marker.textContent = '!';
-      marker.title = 'Outstanding defect · ' + saved.location;
+      marker.textContent = saved.repairStatus === 'reported' ? '◷' : '!';
+      marker.dataset.status = saved.repairStatus || 'open';
+      marker.title = defectLabel(saved) + ' · ' + saved.location;
       marker.setAttribute('aria-label', marker.title);
       marker.style.left = pin.x + '%';
       marker.style.top = pin.y + '%';
@@ -487,7 +492,7 @@ function setupPlacement(template, room, map, fields) {
       marker.type = 'button';
       marker.textContent = number;
       marker.title = label;
-      marker.setAttribute('aria-label', 'Edit ' + label);
+      marker.setAttribute('aria-label', ['Edit ' + label, ...inspection.planDefects(row).map(defectLabel)].join(' · '));
       marker.style.left = pin.x + '%';
       marker.style.top = pin.y + '%';
       marker.classList.toggle('attached', Boolean(entry.evidence));
@@ -500,6 +505,7 @@ function setupPlacement(template, room, map, fields) {
       };
       pins.append(marker);
     }
+    return directPins;
   };
 }
 
@@ -595,7 +601,8 @@ function setupPlan(template, room) {
   for (const section of ['plan-tools', 'plan-summary', 'plan-save']) element(section).hidden = !buttons.size;
   const refreshExtras = setupPlacement(template, room, map, fields);
   syncMarkers = () => {
-    refreshExtras();
+    const directPins = refreshExtras();
+    drawDefects(element('defect-layer'), element('defect-key'), inspection.planDefects(), template.drawing, template.drawingRevision, directPins);
     if (!buttons.size) return;
     let checked = 0;
     const problems = [];
@@ -610,7 +617,7 @@ function setupPlan(template, room) {
       marker.classList.toggle('attached', Boolean(inspection.evidenceFor(id)));
       marker.dataset.result = value;
       marker.textContent = (value ? resultLabels[value][0] + ' ' : '') + id;
-      marker.setAttribute('aria-label', marker.title + ' · ' + resultLabels[value] + (inspection.evidenceFor(id) ? ' · Evidence attached' : ''));
+      marker.setAttribute('aria-label', [marker.title, resultLabels[value], ...inspection.planDefects(id).map(defectLabel)].join(' · ') + (inspection.evidenceFor(id) ? ' · Evidence attached' : ''));
     }
     element('save-from-plan').disabled = fields.disabled;
     const issues = element('plan-issues');

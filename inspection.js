@@ -44,6 +44,7 @@ export function setupInspection(reopenRoom) {
   let savedAt;
   let roomPhotoKey;
   let previousFindings = [];
+  let closedHistory = [];
   let startingVisit = false;
   const returnButton = get('return-visit');
 
@@ -143,6 +144,15 @@ export function setupInspection(reopenRoom) {
 
   function planItemKey(target) {
     return typeof target === 'string' ? 'fixture:' + target : locations.get(target)?.itemId;
+  }
+
+  function planDefects(target) {
+    const key = target && planItemKey(target);
+    const latest = new Map();
+    for (const item of [...closedHistory, ...previousFindings]) {
+      if (item.type === 'defect' && (!target || item.planItem === key)) latest.set(item.id ?? item, item);
+    }
+    return [...latest.values()];
   }
 
   function outstandingPins() {
@@ -412,6 +422,7 @@ export function setupInspection(reopenRoom) {
     for (const editor of evidenceByRow.values()) editor.releasePhotos();
     evidenceByRow = new Map();
     rows.replaceChildren();
+    previousFindings = closedHistory = [];
     findings.replaceChildren();
     inventory.replaceChildren();
     if (!room) return;
@@ -425,6 +436,7 @@ export function setupInspection(reopenRoom) {
       if (version !== revision) return;
       visit = saved?.visit ?? 1;
       savedAt = saved?.savedAt;
+      closedHistory = (saved?.history ?? []).flatMap(v => v.findings ?? []).filter(f => f.repairStatus === 'verified');
       previousFindings = saved?.findings ?? [];
       get('visit-label').textContent = `Visit ${visit}${saved?.startedAt ? ' · Started ' + new Date(saved.startedAt).toLocaleDateString() : ''}`;
       const current = saved?.draft ?? saved;
@@ -637,5 +649,5 @@ export function setupInspection(reopenRoom) {
     return !saving && !startingVisit && (!draftFailed || window.confirm('The recovery draft could not be saved. Leave this room anyway?'));
   }
 
-  return { selectRoom, outstandingPins, repairInfo, saveRepair, openDefect, raiseDefect, evidenceFor, setEvidence, placeItem, placedItems, canLeave, hasUnsavedChanges: () => dirty || saving };
+  return { selectRoom, planDefects, outstandingPins, repairInfo, saveRepair, openDefect, raiseDefect, evidenceFor, setEvidence, placeItem, placedItems, canLeave, hasUnsavedChanges: () => dirty || saving };
 }

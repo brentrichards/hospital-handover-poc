@@ -1,3 +1,4 @@
+import { drawDefects } from './defect-plan.js?v=22';
 import { readRound } from './room-photos.js?v=10';
 import { buildRound } from './round-data.js?v=19';
 import { repairLabels } from './visit-workflow.js';
@@ -75,6 +76,7 @@ function renderPlan(section, room, plan, numbers) {
   const svg = svgNode(frame, 'svg', { viewBox: '0 0 1000 800', 'aria-hidden': true,
     'font-family': 'Arial, sans-serif', 'font-size': 17, 'font-weight': 700, 'text-anchor': 'middle' });
   svgNode(svg, 'rect', { x: 0, y: 739, width: 1000, height: 61, fill: 'white' });
+  drawDefects(node('div', undefined, frame), node('div', undefined, figure), room.findings, room.drawing, room.drawingRevision);
   const occupied = [];
   for (const { id, point: [x,y], result } of fixtures) {
     occupied.push({ x, y, gap: 58 });

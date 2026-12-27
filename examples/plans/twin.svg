@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="800" viewBox="0 0 1000 800" font-family="Arial,sans-serif"><title>Twin bedroom · Fixture plan</title><defs><pattern id="tile" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#e3ecef" stroke-width="1.5"/></pattern></defs>
+<rect x="0" y="0" width="1000" height="800" rx="0" fill="white" stroke="none" stroke-width="2"/>
+<text x="40" y="49" text-anchor="start" font-size="29" fill="#203c50" font-weight="700">Twin bedroom</text>
+<text x="882" y="47" text-anchor="end" font-size="18" fill="#203c50" font-weight="600">RLS-TW-01   /   REV 02</text>
+<text x="932" y="30" text-anchor="middle" font-size="15" fill="#203c50" font-weight="700">N</text>
+<path d="M932 34l-11 26 11-5 11 5z" fill="#203c50"/>
+<rect x="50" y="90" width="900" height="610" rx="0" fill="#f8fbfc" stroke="none" stroke-width="2"/>
+<rect x="50" y="90" width="900" height="610" rx="0" fill="url(#tile)" stroke="none" stroke-width="2"/>
+<path d="M683 700H50V90H950V700H853" fill="none" stroke="#203c50" stroke-width="18" stroke-dasharray="none"/>
+<path d="M683 700A170 170 0 0 1 853 530" fill="none" stroke="#859ba8" stroke-width="2" stroke-dasharray="none"/>
+<path d="M853 700V530" fill="none" stroke="#203c50" stroke-width="7" stroke-dasharray="none"/>
+<text x="768" y="727" text-anchor="middle" font-size="17" fill="#203c50" font-weight="700">ENTRY</text>
+<path d="M950 190V430" fill="none" stroke="#c3e2e9" stroke-width="18" stroke-dasharray="none"/>
+<path d="M944 190V430M956 190V430M940 310h20" fill="none" stroke="#203c50" stroke-width="2" stroke-dasharray="none"/>
+<rect x="75" y="146" width="408" height="19" rx="3" fill="#abc7cf" stroke="#627e8d" stroke-width="2"/>
+<path d="M75 155h408" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<path d="M99.0 135v17" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="99.0" cy="155" r="6" fill="#203c50"/>
+<path d="M171.0 135v17" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="171.0" cy="155" r="6" fill="#203c50"/>
+<path d="M243.0 135v17" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="243.0" cy="155" r="6" fill="#203c50"/>
+<path d="M315.0 135v17" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="315.0" cy="155" r="6" fill="#203c50"/>
+<path d="M387.0 135v17" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="387.0" cy="155" r="6" fill="#203c50"/>
+<path d="M459.0 135v17" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="459.0" cy="155" r="6" fill="#203c50"/>
+<rect x="89" y="209" width="79" height="96" rx="2" fill="#f4ebda" stroke="#907f69" stroke-width="2"/>
+<path d="M108.75 209v96" fill="none" stroke="#cbbda5" stroke-width="1" stroke-dasharray="none"/>
+<path d="M128.5 209v96" fill="none" stroke="#cbbda5" stroke-width="1" stroke-dasharray="none"/>
+<path d="M148.25 209v96" fill="none" stroke="#cbbda5" stroke-width="1" stroke-dasharray="none"/>
+<path d="M89 297h79" fill="none" stroke="#907f69" stroke-width="2" stroke-dasharray="none"/>
+<rect x="189" y="212" width="180" height="300" rx="18" fill="#d3e4ea" stroke="#627e8d" stroke-width="2"/>
+<rect x="200" y="222" width="158" height="277" rx="13" fill="#fff" stroke="#627e8d" stroke-width="2"/>
+<rect x="218" y="229" width="122" height="53" rx="15" fill="#f6fbfc" stroke="#627e8d" stroke-width="2"/>
+<rect x="201" y="294" width="156" height="193" rx="9" fill="#e1f0f2" stroke="#627e8d" stroke-width="2"/>
+<path d="M202 315h154M209 474h140" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<rect x="187" y="254" width="10" height="79" rx="4" fill="#b1c6cd" stroke="#627e8d" stroke-width="2"/>
+<rect x="187" y="392" width="10" height="79" rx="4" fill="#b1c6cd" stroke="#627e8d" stroke-width="2"/>
+<rect x="361" y="254" width="10" height="79" rx="4" fill="#b1c6cd" stroke="#627e8d" stroke-width="2"/>
+<rect x="361" y="392" width="10" height="79" rx="4" fill="#b1c6cd" stroke="#627e8d" stroke-width="2"/>
+<text x="279" y="412" text-anchor="middle" font-size="19" fill="#203c50" font-weight="700">Bed A</text>
+<path d="M74 178v337q0 22 22 22h366q22 0 22 -22V178" fill="none" stroke="#b97c33" stroke-width="4" stroke-dasharray="11 7"/>
+<rect x="517" y="146" width="408" height="19" rx="3" fill="#abc7cf" stroke="#627e8d" stroke-width="2"/>
+<path d="M517 155h408" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<path d="M541.0 135v17" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="541.0" cy="155" r="6" fill="#203c50"/>
+<path d="M613.0 135v17" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="613.0" cy="155" r="6" fill="#203c50"/>
+<path d="M685.0 135v17" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="685.0" cy="155" r="6" fill="#203c50"/>
+<path d="M757.0 135v17" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="757.0" cy="155" r="6" fill="#203c50"/>
+<path d="M829.0 135v17" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="829.0" cy="155" r="6" fill="#203c50"/>
+<path d="M901.0 135v17" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="901.0" cy="155" r="6" fill="#203c50"/>
+<rect x="531" y="209" width="79" height="96" rx="2" fill="#f4ebda" stroke="#907f69" stroke-width="2"/>
+<path d="M550.75 209v96" fill="none" stroke="#cbbda5" stroke-width="1" stroke-dasharray="none"/>
+<path d="M570.5 209v96" fill="none" stroke="#cbbda5" stroke-width="1" stroke-dasharray="none"/>
+<path d="M590.25 209v96" fill="none" stroke="#cbbda5" stroke-width="1" stroke-dasharray="none"/>
+<path d="M531 297h79" fill="none" stroke="#907f69" stroke-width="2" stroke-dasharray="none"/>
+<rect x="631" y="212" width="180" height="300" rx="18" fill="#d3e4ea" stroke="#627e8d" stroke-width="2"/>
+<rect x="642" y="222" width="158" height="277" rx="13" fill="#fff" stroke="#627e8d" stroke-width="2"/>
+<rect x="660" y="229" width="122" height="53" rx="15" fill="#f6fbfc" stroke="#627e8d" stroke-width="2"/>
+<rect x="643" y="294" width="156" height="193" rx="9" fill="#e1f0f2" stroke="#627e8d" stroke-width="2"/>
+<path d="M644 315h154M651 474h140" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<rect x="629" y="254" width="10" height="79" rx="4" fill="#b1c6cd" stroke="#627e8d" stroke-width="2"/>
+<rect x="629" y="392" width="10" height="79" rx="4" fill="#b1c6cd" stroke="#627e8d" stroke-width="2"/>
+<rect x="803" y="254" width="10" height="79" rx="4" fill="#b1c6cd" stroke="#627e8d" stroke-width="2"/>
+<rect x="803" y="392" width="10" height="79" rx="4" fill="#b1c6cd" stroke="#627e8d" stroke-width="2"/>
+<text x="721" y="412" text-anchor="middle" font-size="19" fill="#203c50" font-weight="700">Bed B</text>
+<path d="M516 178v337q0 22 22 22h366q22 0 22 -22V178" fill="none" stroke="#b97c33" stroke-width="4" stroke-dasharray="11 7"/>
+<rect x="61" y="561" width="140" height="124" rx="6" fill="#dee8eb" stroke="#627e8d" stroke-width="2"/>
+<rect x="82" y="573" width="106" height="100" rx="32" fill="white" stroke="#627e8d" stroke-width="2"/>
+<circle cx="125" cy="623" r="6" fill="#203c50"/>
+<path d="M70 623h37" fill="none" stroke="#364e5c" stroke-width="8" stroke-dasharray="none"/>
+<path d="M190 623h26" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<rect x="65.0" y="102" width="68" height="34" rx="7" fill="#1a61b0" stroke="white" stroke-width="2"/>
+<text x="99.0" y="125" text-anchor="middle" font-size="19" fill="white" font-weight="700">G01</text>
+<rect x="137.0" y="102" width="68" height="34" rx="7" fill="#007569" stroke="white" stroke-width="2"/>
+<text x="171.0" y="125" text-anchor="middle" font-size="19" fill="white" font-weight="700">OX01</text>
+<rect x="209.0" y="102" width="68" height="34" rx="7" fill="#973e79" stroke="white" stroke-width="2"/>
+<text x="243.0" y="125" text-anchor="middle" font-size="19" fill="white" font-weight="700">SU01</text>
+<rect x="281.0" y="102" width="68" height="34" rx="7" fill="#915612" stroke="white" stroke-width="2"/>
+<text x="315.0" y="125" text-anchor="middle" font-size="19" fill="white" font-weight="700">NC01</text>
+<rect x="353.0" y="102" width="68" height="34" rx="7" fill="#007569" stroke="white" stroke-width="2"/>
+<text x="387.0" y="125" text-anchor="middle" font-size="19" fill="white" font-weight="700">OX02</text>
+<rect x="425.0" y="102" width="68" height="34" rx="7" fill="#1a61b0" stroke="white" stroke-width="2"/>
+<text x="459.0" y="125" text-anchor="middle" font-size="19" fill="white" font-weight="700">G02</text>
+<rect x="245" y="169" width="68" height="34" rx="7" fill="#915612" stroke="white" stroke-width="2"/>
+<text x="279" y="192" text-anchor="middle" font-size="19" fill="white" font-weight="700">L01</text>
+<rect x="94" y="238" width="68" height="34" rx="7" fill="#315977" stroke="white" stroke-width="2"/>
+<text x="128" y="261" text-anchor="middle" font-size="19" fill="white" font-weight="700">WR01</text>
+<rect x="385" y="520" width="68" height="34" rx="7" fill="#915612" stroke="white" stroke-width="2"/>
+<text x="419" y="543" text-anchor="middle" font-size="19" fill="white" font-weight="700">CT01</text>
+<rect x="507.0" y="102" width="68" height="34" rx="7" fill="#1a61b0" stroke="white" stroke-width="2"/>
+<text x="541.0" y="125" text-anchor="middle" font-size="19" fill="white" font-weight="700">G03</text>
+<rect x="579.0" y="102" width="68" height="34" rx="7" fill="#007569" stroke="white" stroke-width="2"/>
+<text x="613.0" y="125" text-anchor="middle" font-size="19" fill="white" font-weight="700">OX03</text>
+<rect x="651.0" y="102" width="68" height="34" rx="7" fill="#973e79" stroke="white" stroke-width="2"/>
+<text x="685.0" y="125" text-anchor="middle" font-size="19" fill="white" font-weight="700">SU02</text>
+<rect x="723.0" y="102" width="68" height="34" rx="7" fill="#915612" stroke="white" stroke-width="2"/>
+<text x="757.0" y="125" text-anchor="middle" font-size="19" fill="white" font-weight="700">NC02</text>
+<rect x="795.0" y="102" width="68" height="34" rx="7" fill="#007569" stroke="white" stroke-width="2"/>
+<text x="829.0" y="125" text-anchor="middle" font-size="19" fill="white" font-weight="700">OX04</text>
+<rect x="867.0" y="102" width="68" height="34" rx="7" fill="#1a61b0" stroke="white" stroke-width="2"/>
+<text x="901.0" y="125" text-anchor="middle" font-size="19" fill="white" font-weight="700">G04</text>
+<rect x="687" y="169" width="68" height="34" rx="7" fill="#915612" stroke="white" stroke-width="2"/>
+<text x="721" y="192" text-anchor="middle" font-size="19" fill="white" font-weight="700">L02</text>
+<rect x="536" y="238" width="68" height="34" rx="7" fill="#315977" stroke="white" stroke-width="2"/>
+<text x="570" y="261" text-anchor="middle" font-size="19" fill="white" font-weight="700">WR02</text>
+<rect x="827" y="520" width="68" height="34" rx="7" fill="#915612" stroke="white" stroke-width="2"/>
+<text x="861" y="543" text-anchor="middle" font-size="19" fill="white" font-weight="700">CT02</text>
+<rect x="203" y="606" width="68" height="34" rx="7" fill="#315977" stroke="white" stroke-width="2"/>
+<text x="237" y="629" text-anchor="middle" font-size="19" fill="white" font-weight="700">HB01</text>
+<rect x="247" y="645" width="68" height="34" rx="7" fill="#315977" stroke="white" stroke-width="2"/>
+<text x="281" y="668" text-anchor="middle" font-size="19" fill="white" font-weight="700">SD01</text>
+<circle cx="43" cy="766" r="9" fill="#315977"/>
+<text x="60" y="772" text-anchor="start" font-size="17" fill="#203c50" font-weight="600">Equipment</text>
+<circle cx="222" cy="766" r="9" fill="#1a61b0"/>
+<text x="239" y="772" text-anchor="start" font-size="17" fill="#203c50" font-weight="600">Power / data</text>
+<circle cx="403" cy="766" r="9" fill="#007569"/>
+<text x="420" y="772" text-anchor="start" font-size="17" fill="#203c50" font-weight="600">Oxygen / air</text>
+<circle cx="581" cy="766" r="9" fill="#973e79"/>
+<text x="598" y="772" text-anchor="start" font-size="17" fill="#203c50" font-weight="600">Suction</text>
+<circle cx="718" cy="766" r="9" fill="#915612"/>
+<text x="735" y="772" text-anchor="start" font-size="17" fill="#203c50" font-weight="600">Call / lighting / track</text>
+<text x="40" y="727" text-anchor="start" font-size="15" fill="#203c50" font-weight="600">INDICATIVE ONLY   /   NOT TO SCALE</text>
+</svg>

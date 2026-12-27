@@ -264,3 +264,20 @@ main:has(#register:not([hidden])) > :not(#register) { display: none; }
   .room-card { padding-inline: 16px; }
   .badge { right: 14px; }
 }
+.documents:has(#plan-tools:not([hidden])) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+#plan-scroll { overflow: auto; max-height: 58vh; border: 1px solid var(--border); border-radius: 10px; }
+#plan-map { position: relative; }
+#plan-map.enlarged { min-width: 1080px; }
+#markers button { position: absolute; transform: translate(-50%,-50%); width: 6.8%; height: 4.25%; min-height: 0; padding: 0; border: 0; background: transparent; }
+#markers button:is(:hover,:focus,.selected) { outline: 4px solid #e86b0b; outline-offset: 1px; box-shadow: 0 0 0 9px #ffaf3444; z-index: 1; }
+#plan-map:has(img[hidden]) #markers { display: none; }
+#plan-tools .actions { gap: 8px; }
+#locate { flex: 1 1 280px; }
+#open-plan { display: inline-block; margin-top: 14px; }
+.show-position { float: right; min-height: 30px; margin: -5px 0 4px 5px; padding: 3px 9px; font-size: 13px; color: var(--accent); }
+.check-row select { clear: both; }
+.check-row select:focus { outline: 3px solid #168c88; outline-offset: 2px; }
+@media(max-width: 960px) { .documents:has(#plan-tools:not([hidden])) { grid-template-columns: minmax(0,1fr); } }
+@media print { #plan-scroll { max-height: none; overflow: visible; } #plan-map.enlarged { min-width: 0; } #plan-tools,.show-position { display:none; } }
+#plan-scroll:not(:has(.enlarged)) { max-height: none; }
+#markers button.selected { outline-color: #f97316; box-shadow: 0 0 0 7px white, 0 0 0 10px #f97316; }

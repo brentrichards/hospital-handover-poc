@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="800" viewBox="0 0 1000 800" font-family="Arial,sans-serif"><title>Consultation room · Fixture plan</title><defs><pattern id="tile" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#e3ecef" stroke-width="1.5"/></pattern></defs>
+<rect x="0" y="0" width="1000" height="800" rx="0" fill="white" stroke="none" stroke-width="2"/>
+<text x="40" y="49" text-anchor="start" font-size="29" fill="#203c50" font-weight="700">Consultation room</text>
+<text x="882" y="47" text-anchor="end" font-size="18" fill="#203c50" font-weight="600">RLS-CO-01   /   REV 02</text>
+<text x="932" y="30" text-anchor="middle" font-size="15" fill="#203c50" font-weight="700">N</text>
+<path d="M932 34l-11 26 11-5 11 5z" fill="#203c50"/>
+<rect x="50" y="90" width="900" height="610" rx="0" fill="#f8fbfc" stroke="none" stroke-width="2"/>
+<rect x="50" y="90" width="900" height="610" rx="0" fill="url(#tile)" stroke="none" stroke-width="2"/>
+<path d="M683 700H50V90H950V700H853" fill="none" stroke="#203c50" stroke-width="18" stroke-dasharray="none"/>
+<path d="M683 700A170 170 0 0 1 853 530" fill="none" stroke="#859ba8" stroke-width="2" stroke-dasharray="none"/>
+<path d="M853 700V530" fill="none" stroke="#203c50" stroke-width="7" stroke-dasharray="none"/>
+<text x="768" y="727" text-anchor="middle" font-size="17" fill="#203c50" font-weight="700">ENTRY</text>
+<path d="M950 190V430" fill="none" stroke="#c3e2e9" stroke-width="18" stroke-dasharray="none"/>
+<path d="M944 190V430M956 190V430M940 310h20" fill="none" stroke="#203c50" stroke-width="2" stroke-dasharray="none"/>
+<rect x="129" y="188" width="180" height="300" rx="18" fill="#d3e4ea" stroke="#627e8d" stroke-width="2"/>
+<rect x="140" y="198" width="158" height="277" rx="13" fill="#fff" stroke="#627e8d" stroke-width="2"/>
+<rect x="158" y="205" width="122" height="53" rx="15" fill="#f6fbfc" stroke="#627e8d" stroke-width="2"/>
+<rect x="141" y="270" width="156" height="193" rx="9" fill="#e1f0f2" stroke="#627e8d" stroke-width="2"/>
+<path d="M142 291h154M149 450h140" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<rect x="127" y="230" width="10" height="79" rx="4" fill="#b1c6cd" stroke="#627e8d" stroke-width="2"/>
+<rect x="127" y="368" width="10" height="79" rx="4" fill="#b1c6cd" stroke="#627e8d" stroke-width="2"/>
+<rect x="301" y="230" width="10" height="79" rx="4" fill="#b1c6cd" stroke="#627e8d" stroke-width="2"/>
+<rect x="301" y="368" width="10" height="79" rx="4" fill="#b1c6cd" stroke="#627e8d" stroke-width="2"/>
+<text x="219" y="388" text-anchor="middle" font-size="19" fill="#203c50" font-weight="700"></text>
+<path d="M93 155v341q0 22 22 22h231q22 0 22 -22V155" fill="none" stroke="#b97c33" stroke-width="4" stroke-dasharray="11 7"/>
+<rect x="578" y="146" width="250" height="120" rx="2" fill="#f4ebda" stroke="#907f69" stroke-width="2"/>
+<path d="M640.5 146v120" fill="none" stroke="#cbbda5" stroke-width="1" stroke-dasharray="none"/>
+<path d="M703.0 146v120" fill="none" stroke="#cbbda5" stroke-width="1" stroke-dasharray="none"/>
+<path d="M765.5 146v120" fill="none" stroke="#cbbda5" stroke-width="1" stroke-dasharray="none"/>
+<path d="M578 258h250" fill="none" stroke="#907f69" stroke-width="2" stroke-dasharray="none"/>
+<rect x="645" y="167" width="116" height="12" rx="4" fill="#203c50" stroke="#627e8d" stroke-width="2"/>
+<rect x="659" y="204" width="88" height="25" rx="4" fill="white" stroke="#627e8d" stroke-width="2"/>
+<path d="M664 211h78" fill="none" stroke="#98adb3" stroke-width="2" stroke-dasharray="3 2"/>
+<path d="M664 217h78" fill="none" stroke="#98adb3" stroke-width="2" stroke-dasharray="3 2"/>
+<path d="M664 223h78" fill="none" stroke="#98adb3" stroke-width="2" stroke-dasharray="3 2"/>
+<rect x="661" y="292" width="84" height="88" rx="19" fill="#e0e9ed" stroke="#627e8d" stroke-width="2"/>
+<rect x="668" y="300" width="70" height="57" rx="12" fill="white" stroke="#627e8d" stroke-width="2"/>
+<rect x="664" y="360" width="78" height="15" rx="7" fill="#b4cbd3" stroke="#627e8d" stroke-width="2"/>
+<text x="703" y="252" text-anchor="middle" font-size="16" fill="#203c50" font-weight="500">Desk </text>
+<rect x="518" y="369" width="84" height="88" rx="19" fill="#e0e9ed" stroke="#627e8d" stroke-width="2"/>
+<rect x="525" y="377" width="70" height="57" rx="12" fill="white" stroke="#627e8d" stroke-width="2"/>
+<rect x="521" y="437" width="78" height="15" rx="7" fill="#b4cbd3" stroke="#627e8d" stroke-width="2"/>
+<rect x="803" y="369" width="84" height="88" rx="19" fill="#e0e9ed" stroke="#627e8d" stroke-width="2"/>
+<rect x="810" y="377" width="70" height="57" rx="12" fill="white" stroke="#627e8d" stroke-width="2"/>
+<rect x="806" y="437" width="78" height="15" rx="7" fill="#b4cbd3" stroke="#627e8d" stroke-width="2"/>
+<rect x="61" y="562" width="140" height="124" rx="6" fill="#dee8eb" stroke="#627e8d" stroke-width="2"/>
+<rect x="82" y="574" width="106" height="100" rx="32" fill="white" stroke="#627e8d" stroke-width="2"/>
+<circle cx="125" cy="624" r="6" fill="#203c50"/>
+<path d="M70 624h37" fill="none" stroke="#364e5c" stroke-width="8" stroke-dasharray="none"/>
+<path d="M190 624h26" fill="none" stroke="#627e8d" stroke-width="2" stroke-dasharray="none"/>
+<rect x="185" y="377" width="68" height="34" rx="7" fill="#315977" stroke="white" stroke-width="2"/>
+<text x="219" y="400" text-anchor="middle" font-size="19" fill="white" font-weight="700">EC01</text>
+<rect x="185" y="192" width="68" height="34" rx="7" fill="#915612" stroke="white" stroke-width="2"/>
+<text x="219" y="215" text-anchor="middle" font-size="19" fill="white" font-weight="700">EX01</text>
+<rect x="87" y="110" width="68" height="34" rx="7" fill="#915612" stroke="white" stroke-width="2"/>
+<text x="121" y="133" text-anchor="middle" font-size="19" fill="white" font-weight="700">NC01</text>
+<rect x="196" y="110" width="68" height="34" rx="7" fill="#1a61b0" stroke="white" stroke-width="2"/>
+<text x="230" y="133" text-anchor="middle" font-size="19" fill="white" font-weight="700">G02</text>
+<rect x="269" y="501" width="68" height="34" rx="7" fill="#915612" stroke="white" stroke-width="2"/>
+<text x="303" y="524" text-anchor="middle" font-size="19" fill="white" font-weight="700">CT01</text>
+<rect x="576" y="101" width="68" height="34" rx="7" fill="#1a61b0" stroke="white" stroke-width="2"/>
+<text x="610" y="124" text-anchor="middle" font-size="19" fill="white" font-weight="700">G01</text>
+<rect x="753" y="101" width="68" height="34" rx="7" fill="#1a61b0" stroke="white" stroke-width="2"/>
+<text x="787" y="124" text-anchor="middle" font-size="19" fill="white" font-weight="700">DT01</text>
+<rect x="526" y="388" width="68" height="34" rx="7" fill="#315977" stroke="white" stroke-width="2"/>
+<text x="560" y="411" text-anchor="middle" font-size="19" fill="white" font-weight="700">CH01</text>
+<rect x="811" y="388" width="68" height="34" rx="7" fill="#315977" stroke="white" stroke-width="2"/>
+<text x="845" y="411" text-anchor="middle" font-size="19" fill="white" font-weight="700">CH02</text>
+<rect x="203" y="607" width="68" height="34" rx="7" fill="#315977" stroke="white" stroke-width="2"/>
+<text x="237" y="630" text-anchor="middle" font-size="19" fill="white" font-weight="700">HB01</text>
+<rect x="252" y="646" width="68" height="34" rx="7" fill="#315977" stroke="white" stroke-width="2"/>
+<text x="286" y="669" text-anchor="middle" font-size="19" fill="white" font-weight="700">SD01</text>
+<circle cx="43" cy="766" r="9" fill="#315977"/>
+<text x="60" y="772" text-anchor="start" font-size="17" fill="#203c50" font-weight="600">Equipment</text>
+<circle cx="222" cy="766" r="9" fill="#1a61b0"/>
+<text x="239" y="772" text-anchor="start" font-size="17" fill="#203c50" font-weight="600">Power / data</text>
+<circle cx="403" cy="766" r="9" fill="#007569"/>
+<text x="420" y="772" text-anchor="start" font-size="17" fill="#203c50" font-weight="600">Oxygen / air</text>
+<circle cx="581" cy="766" r="9" fill="#973e79"/>
+<text x="598" y="772" text-anchor="start" font-size="17" fill="#203c50" font-weight="600">Suction</text>
+<circle cx="718" cy="766" r="9" fill="#915612"/>
+<text x="735" y="772" text-anchor="start" font-size="17" fill="#203c50" font-weight="600">Call / lighting / track</text>
+<text x="40" y="727" text-anchor="start" font-size="15" fill="#203c50" font-weight="600">INDICATIVE ONLY   /   NOT TO SCALE</text>
+</svg>

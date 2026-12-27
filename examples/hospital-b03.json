@@ -177,8 +177,8 @@
       "sheet": "RDS-W-01",
       "sheetRevision": "C",
       "drawing": "RLS-W-01",
-      "drawingRevision": "04",
-      "plan": "ward-b03.svg",
+      "drawingRevision": "05",
+      "plan": "plans/ward.svg",
       "checks": [
         {
           "id": "W1",
@@ -191,11 +191,19 @@
           "fixtures": [
             {
               "id": "L01",
-              "location": "Bedhead left"
+              "location": "Bedhead left",
+              "point": [
+                355,
+                193
+              ]
             },
             {
               "id": "L02",
-              "location": "Bedhead right"
+              "location": "Bedhead right",
+              "point": [
+                638,
+                193
+              ]
             }
           ]
         },
@@ -210,7 +218,11 @@
           "fixtures": [
             {
               "id": "NC01",
-              "location": "Bedhead"
+              "location": "Bedhead",
+              "point": [
+                533.0,
+                119
+              ]
             }
           ]
         },
@@ -225,7 +237,11 @@
           "fixtures": [
             {
               "id": "CT01",
-              "location": "Ceiling around bed"
+              "location": "Ceiling around bed",
+              "point": [
+                630,
+                560
+              ]
             }
           ]
         },
@@ -256,11 +272,19 @@
           "fixtures": [
             {
               "id": "G01",
-              "location": "Bedhead left"
+              "location": "Bedhead left",
+              "point": [
+                317.0,
+                119
+              ]
             },
             {
               "id": "G02",
-              "location": "Bedhead right"
+              "location": "Bedhead right",
+              "point": [
+                677.0,
+                119
+              ]
             }
           ]
         },
@@ -275,7 +299,11 @@
           "fixtures": [
             {
               "id": "SG01",
-              "location": "Entry wall"
+              "location": "Entry wall",
+              "point": [
+                628,
+                669
+              ]
             }
           ]
         },
@@ -288,11 +316,19 @@
           "fixtures": [
             {
               "id": "OX01",
-              "location": "Bedhead · left"
+              "location": "Bedhead · left",
+              "point": [
+                389.0,
+                119
+              ]
             },
             {
               "id": "OX02",
-              "location": "Bedhead · right"
+              "location": "Bedhead · right",
+              "point": [
+                605.0,
+                119
+              ]
             }
           ],
           "id": "W9",
@@ -307,7 +343,11 @@
           "fixtures": [
             {
               "id": "SU01",
-              "location": "Bedhead"
+              "location": "Bedhead",
+              "point": [
+                461.0,
+                119
+              ]
             }
           ],
           "id": "W10",
@@ -328,7 +368,11 @@
           "fixtures": [
             {
               "id": "HB01",
-              "location": "Entry left"
+              "location": "Entry left",
+              "point": [
+                237,
+                596
+              ]
             }
           ],
           "id": "W12",
@@ -343,7 +387,11 @@
           "fixtures": [
             {
               "id": "CH01",
-              "location": "Window wall"
+              "location": "Window wall",
+              "point": [
+                845,
+                315
+              ]
             }
           ],
           "id": "W13",
@@ -358,7 +406,11 @@
           "fixtures": [
             {
               "id": "DT01",
-              "location": "Bedhead right"
+              "location": "Bedhead right",
+              "point": [
+                760,
+                120
+              ]
             }
           ],
           "id": "W14",
@@ -373,7 +425,11 @@
           "fixtures": [
             {
               "id": "SD01",
-              "location": "Beside basin"
+              "location": "Beside basin",
+              "point": [
+                106,
+                507
+              ]
             }
           ],
           "id": "W15",
@@ -385,8 +441,8 @@
       "sheet": "RDS-A-01",
       "sheetRevision": "B",
       "drawing": "RLS-A-01",
-      "drawingRevision": "03",
-      "plan": "office.svg",
+      "drawingRevision": "04",
+      "plan": "plans/office.svg",
       "checks": [
         {
           "id": "A1",
@@ -432,27 +488,51 @@
           "fixtures": [
             {
               "id": "G01",
-              "location": "Desk 1 left"
+              "location": "Desk 1 left",
+              "point": [
+                178,
+                119
+              ]
             },
             {
               "id": "G02",
-              "location": "Desk 1 right"
+              "location": "Desk 1 right",
+              "point": [
+                368,
+                119
+              ]
             },
             {
               "id": "G03",
-              "location": "Desk 2 left"
+              "location": "Desk 2 left",
+              "point": [
+                625,
+                119
+              ]
             },
             {
               "id": "G04",
-              "location": "Desk 2 right"
+              "location": "Desk 2 right",
+              "point": [
+                815,
+                119
+              ]
             },
             {
               "id": "G05",
-              "location": "North wall"
+              "location": "North wall",
+              "point": [
+                500,
+                119
+              ]
             },
             {
               "id": "G06",
-              "location": "Entry"
+              "location": "Entry",
+              "point": [
+                626,
+                664
+              ]
             }
           ]
         },
@@ -467,11 +547,19 @@
           "fixtures": [
             {
               "id": "DA01",
-              "location": "Desk 1"
+              "location": "Desk 1",
+              "point": [
+                273,
+                119
+              ]
             },
             {
               "id": "DA02",
-              "location": "Desk 2"
+              "location": "Desk 2",
+              "point": [
+                720,
+                119
+              ]
             }
           ]
         },
@@ -486,19 +574,35 @@
           "fixtures": [
             {
               "id": "L01",
-              "location": "Ceiling northwest"
+              "location": "Ceiling northwest",
+              "point": [
+                141,
+                296
+              ]
             },
             {
               "id": "L02",
-              "location": "Ceiling northeast"
+              "location": "Ceiling northeast",
+              "point": [
+                852,
+                296
+              ]
             },
             {
               "id": "L03",
-              "location": "Ceiling southwest"
+              "location": "Ceiling southwest",
+              "point": [
+                141,
+                510
+              ]
             },
             {
               "id": "L04",
-              "location": "Ceiling southeast"
+              "location": "Ceiling southeast",
+              "point": [
+                852,
+                510
+              ]
             }
           ]
         },
@@ -513,11 +617,19 @@
           "fixtures": [
             {
               "id": "D01",
-              "location": "Ceiling west"
+              "location": "Ceiling west",
+              "point": [
+                273,
+                448
+              ]
             },
             {
               "id": "D02",
-              "location": "Ceiling east"
+              "location": "Ceiling east",
+              "point": [
+                720,
+                448
+              ]
             }
           ]
         }
@@ -527,8 +639,8 @@
       "sheet": "RDS-S-01",
       "sheetRevision": "B",
       "drawing": "RLS-S-01",
-      "drawingRevision": "03",
-      "plan": "store.svg",
+      "drawingRevision": "04",
+      "plan": "plans/store.svg",
       "checks": [
         {
           "id": "S1",
@@ -541,19 +653,35 @@
           "fixtures": [
             {
               "id": "B01",
-              "location": "Bay 1"
+              "location": "Bay 1",
+              "point": [
+                182,
+                181
+              ]
             },
             {
               "id": "B02",
-              "location": "Bay 2"
+              "location": "Bay 2",
+              "point": [
+                395,
+                181
+              ]
             },
             {
               "id": "B03",
-              "location": "Bay 3"
+              "location": "Bay 3",
+              "point": [
+                608,
+                181
+              ]
             },
             {
               "id": "B04",
-              "location": "Bay 4"
+              "location": "Bay 4",
+              "point": [
+                821,
+                181
+              ]
             }
           ]
         },
@@ -595,7 +723,11 @@
           "fixtures": [
             {
               "id": "G01",
-              "location": "Inside entry, right wall"
+              "location": "Inside entry, right wall",
+              "point": [
+                902,
+                488
+              ]
             }
           ]
         },
@@ -610,7 +742,11 @@
           "fixtures": [
             {
               "id": "DC01",
-              "location": "Top of entry door"
+              "location": "Top of entry door",
+              "point": [
+                766,
+                675
+              ]
             }
           ]
         },
@@ -625,7 +761,11 @@
           "fixtures": [
             {
               "id": "SW01",
-              "location": "Inside entry, latch side"
+              "location": "Inside entry, latch side",
+              "point": [
+                627,
+                668
+              ]
             }
           ]
         }
@@ -635,9 +775,9 @@
       "sheet": "RDS-TW-01",
       "sheetRevision": "A",
       "drawing": "RLS-TW-01",
-      "drawingRevision": "01",
+      "drawingRevision": "02",
       "icon": "ward",
-      "plan": "twin.svg",
+      "plan": "plans/twin.svg",
       "checks": [
         {
           "criterion": "Oxygen outlets",
@@ -648,19 +788,35 @@
           "fixtures": [
             {
               "id": "OX01",
-              "location": "Bed A headwall · left"
+              "location": "Bed A headwall · left",
+              "point": [
+                171.0,
+                119
+              ]
             },
             {
               "id": "OX02",
-              "location": "Bed A headwall · right"
+              "location": "Bed A headwall · right",
+              "point": [
+                387.0,
+                119
+              ]
             },
             {
               "id": "OX03",
-              "location": "Bed B headwall · left"
+              "location": "Bed B headwall · left",
+              "point": [
+                613.0,
+                119
+              ]
             },
             {
               "id": "OX04",
-              "location": "Bed B headwall · right"
+              "location": "Bed B headwall · right",
+              "point": [
+                829.0,
+                119
+              ]
             }
           ],
           "id": "TW1",
@@ -675,11 +831,19 @@
           "fixtures": [
             {
               "id": "SU01",
-              "location": "Bed A headwall"
+              "location": "Bed A headwall",
+              "point": [
+                243.0,
+                119
+              ]
             },
             {
               "id": "SU02",
-              "location": "Bed B headwall"
+              "location": "Bed B headwall",
+              "point": [
+                685.0,
+                119
+              ]
             }
           ],
           "id": "TW2",
@@ -700,11 +864,19 @@
           "fixtures": [
             {
               "id": "NC01",
-              "location": "Bed A headwall"
+              "location": "Bed A headwall",
+              "point": [
+                315.0,
+                119
+              ]
             },
             {
               "id": "NC02",
-              "location": "Bed B headwall"
+              "location": "Bed B headwall",
+              "point": [
+                757.0,
+                119
+              ]
             }
           ],
           "id": "TW4",
@@ -719,19 +891,35 @@
           "fixtures": [
             {
               "id": "G01",
-              "location": "Bed A headwall · left"
+              "location": "Bed A headwall · left",
+              "point": [
+                99.0,
+                119
+              ]
             },
             {
               "id": "G02",
-              "location": "Bed A headwall · right"
+              "location": "Bed A headwall · right",
+              "point": [
+                459.0,
+                119
+              ]
             },
             {
               "id": "G03",
-              "location": "Bed B headwall · left"
+              "location": "Bed B headwall · left",
+              "point": [
+                541.0,
+                119
+              ]
             },
             {
               "id": "G04",
-              "location": "Bed B headwall · right"
+              "location": "Bed B headwall · right",
+              "point": [
+                901.0,
+                119
+              ]
             }
           ],
           "id": "TW5",
@@ -746,11 +934,19 @@
           "fixtures": [
             {
               "id": "L01",
-              "location": "Bed A headwall"
+              "location": "Bed A headwall",
+              "point": [
+                279,
+                186
+              ]
             },
             {
               "id": "L02",
-              "location": "Bed B headwall"
+              "location": "Bed B headwall",
+              "point": [
+                721,
+                186
+              ]
             }
           ],
           "id": "TW6",
@@ -765,11 +961,19 @@
           "fixtures": [
             {
               "id": "CT01",
-              "location": "Around bed A"
+              "location": "Around bed A",
+              "point": [
+                419,
+                537
+              ]
             },
             {
               "id": "CT02",
-              "location": "Around bed B"
+              "location": "Around bed B",
+              "point": [
+                861,
+                537
+              ]
             }
           ],
           "id": "TW7",
@@ -784,11 +988,19 @@
           "fixtures": [
             {
               "id": "WR01",
-              "location": "Bed A locker"
+              "location": "Bed A locker",
+              "point": [
+                128,
+                255
+              ]
             },
             {
               "id": "WR02",
-              "location": "Bed B locker"
+              "location": "Bed B locker",
+              "point": [
+                570,
+                255
+              ]
             }
           ],
           "id": "TW8",
@@ -803,7 +1015,11 @@
           "fixtures": [
             {
               "id": "HB01",
-              "location": "Entry left"
+              "location": "Entry left",
+              "point": [
+                237,
+                623
+              ]
             }
           ],
           "id": "TW9",
@@ -818,7 +1034,11 @@
           "fixtures": [
             {
               "id": "SD01",
-              "location": "Entry left · basin wall"
+              "location": "Entry left · basin wall",
+              "point": [
+                281,
+                662
+              ]
             }
           ],
           "id": "TW10",
@@ -846,9 +1066,9 @@
       "sheet": "RDS-ISO-01",
       "sheetRevision": "A",
       "drawing": "RLS-ISO-01",
-      "drawingRevision": "01",
+      "drawingRevision": "02",
       "icon": "ward",
-      "plan": "isolation.svg",
+      "plan": "plans/isolation.svg",
       "checks": [
         {
           "criterion": "Oxygen outlets",
@@ -859,11 +1079,19 @@
           "fixtures": [
             {
               "id": "OX01",
-              "location": "Headwall · left"
+              "location": "Headwall · left",
+              "point": [
+                389.0,
+                119
+              ]
             },
             {
               "id": "OX02",
-              "location": "Headwall · right"
+              "location": "Headwall · right",
+              "point": [
+                605.0,
+                119
+              ]
             }
           ],
           "id": "ISO1",
@@ -878,7 +1106,11 @@
           "fixtures": [
             {
               "id": "SU01",
-              "location": "Headwall"
+              "location": "Headwall",
+              "point": [
+                461.0,
+                119
+              ]
             }
           ],
           "id": "ISO2",
@@ -899,7 +1131,11 @@
           "fixtures": [
             {
               "id": "NC01",
-              "location": "Headwall"
+              "location": "Headwall",
+              "point": [
+                533.0,
+                119
+              ]
             }
           ],
           "id": "ISO4",
@@ -914,15 +1150,27 @@
           "fixtures": [
             {
               "id": "G01",
-              "location": "Headwall left"
+              "location": "Headwall left",
+              "point": [
+                317.0,
+                119
+              ]
             },
             {
               "id": "G02",
-              "location": "Headwall right"
+              "location": "Headwall right",
+              "point": [
+                677.0,
+                119
+              ]
             },
             {
               "id": "G03",
-              "location": "Worktop"
+              "location": "Worktop",
+              "point": [
+                126,
+                664
+              ]
             }
           ],
           "id": "ISO5",
@@ -937,7 +1185,11 @@
           "fixtures": [
             {
               "id": "CT01",
-              "location": "Ceiling around patient position"
+              "location": "Ceiling around patient position",
+              "point": [
+                630,
+                560
+              ]
             }
           ],
           "id": "ISO6",
@@ -952,7 +1204,11 @@
           "fixtures": [
             {
               "id": "HB01",
-              "location": "Left wall"
+              "location": "Left wall",
+              "point": [
+                237,
+                361
+              ]
             }
           ],
           "id": "ISO7",
@@ -967,7 +1223,11 @@
           "fixtures": [
             {
               "id": "SD01",
-              "location": "Left wall · basin wall"
+              "location": "Left wall · basin wall",
+              "point": [
+                106,
+                272
+              ]
             }
           ],
           "id": "ISO8",
@@ -982,7 +1242,11 @@
           "fixtures": [
             {
               "id": "DP01",
-              "location": "Beside door"
+              "location": "Beside door",
+              "point": [
+                898,
+                644
+              ]
             }
           ],
           "id": "ISO9",
@@ -997,7 +1261,11 @@
           "fixtures": [
             {
               "id": "PPE01",
-              "location": "Entry wall"
+              "location": "Entry wall",
+              "point": [
+                607,
+                664
+              ]
             }
           ],
           "id": "ISO10",
@@ -1031,9 +1299,9 @@
       "sheet": "RDS-ICU-01",
       "sheetRevision": "A",
       "drawing": "RLS-ICU-01",
-      "drawingRevision": "01",
+      "drawingRevision": "02",
       "icon": "ward",
-      "plan": "icu.svg",
+      "plan": "plans/icu.svg",
       "checks": [
         {
           "criterion": "Oxygen outlets",
@@ -1044,11 +1312,19 @@
           "fixtures": [
             {
               "id": "OX01",
-              "location": "Headwall · left"
+              "location": "Headwall · left",
+              "point": [
+                389.0,
+                119
+              ]
             },
             {
               "id": "OX02",
-              "location": "Headwall · right"
+              "location": "Headwall · right",
+              "point": [
+                605.0,
+                119
+              ]
             }
           ],
           "id": "ICU1",
@@ -1063,7 +1339,11 @@
           "fixtures": [
             {
               "id": "SU01",
-              "location": "Headwall"
+              "location": "Headwall",
+              "point": [
+                461.0,
+                119
+              ]
             }
           ],
           "id": "ICU2",
@@ -1084,7 +1364,11 @@
           "fixtures": [
             {
               "id": "NC01",
-              "location": "Headwall"
+              "location": "Headwall",
+              "point": [
+                533.0,
+                119
+              ]
             }
           ],
           "id": "ICU4",
@@ -1099,15 +1383,27 @@
           "fixtures": [
             {
               "id": "G01",
-              "location": "Headwall left"
+              "location": "Headwall left",
+              "point": [
+                317.0,
+                119
+              ]
             },
             {
               "id": "G02",
-              "location": "Headwall right"
+              "location": "Headwall right",
+              "point": [
+                677.0,
+                119
+              ]
             },
             {
               "id": "G03",
-              "location": "Worktop"
+              "location": "Worktop",
+              "point": [
+                126,
+                664
+              ]
             }
           ],
           "id": "ICU5",
@@ -1122,7 +1418,11 @@
           "fixtures": [
             {
               "id": "CT01",
-              "location": "Ceiling around patient position"
+              "location": "Ceiling around patient position",
+              "point": [
+                630,
+                560
+              ]
             }
           ],
           "id": "ICU6",
@@ -1137,7 +1437,11 @@
           "fixtures": [
             {
               "id": "HB01",
-              "location": "Left wall"
+              "location": "Left wall",
+              "point": [
+                237,
+                361
+              ]
             }
           ],
           "id": "ICU7",
@@ -1152,7 +1456,11 @@
           "fixtures": [
             {
               "id": "SD01",
-              "location": "Left wall · basin wall"
+              "location": "Left wall · basin wall",
+              "point": [
+                106,
+                272
+              ]
             }
           ],
           "id": "ICU8",
@@ -1167,11 +1475,19 @@
           "fixtures": [
             {
               "id": "MA01",
-              "location": "Pendant left"
+              "location": "Pendant left",
+              "point": [
+                774,
+                403
+              ]
             },
             {
               "id": "MA02",
-              "location": "Pendant right"
+              "location": "Pendant right",
+              "point": [
+                861,
+                403
+              ]
             }
           ],
           "id": "ICU9",
@@ -1186,7 +1502,11 @@
           "fixtures": [
             {
               "id": "MR01",
-              "location": "Headwall rail"
+              "location": "Headwall rail",
+              "point": [
+                761,
+                183
+              ]
             }
           ],
           "id": "ICU10",
@@ -1201,7 +1521,11 @@
           "fixtures": [
             {
               "id": "PN01",
-              "location": "Above bed"
+              "location": "Above bed",
+              "point": [
+                498,
+                324
+              ]
             }
           ],
           "id": "ICU11",
@@ -1216,11 +1540,19 @@
           "fixtures": [
             {
               "id": "DT01",
-              "location": "Monitor"
+              "location": "Monitor",
+              "point": [
+                858,
+                183
+              ]
             },
             {
               "id": "DT02",
-              "location": "Workstation"
+              "location": "Workstation",
+              "point": [
+                394,
+                665
+              ]
             }
           ],
           "id": "ICU12",
@@ -1248,9 +1580,9 @@
       "sheet": "RDS-RES-01",
       "sheetRevision": "A",
       "drawing": "RLS-RES-01",
-      "drawingRevision": "01",
+      "drawingRevision": "02",
       "icon": "ward",
-      "plan": "resus.svg",
+      "plan": "plans/resus.svg",
       "checks": [
         {
           "criterion": "Oxygen outlets",
@@ -1261,11 +1593,19 @@
           "fixtures": [
             {
               "id": "OX01",
-              "location": "Headwall · left"
+              "location": "Headwall · left",
+              "point": [
+                389.0,
+                119
+              ]
             },
             {
               "id": "OX02",
-              "location": "Headwall · right"
+              "location": "Headwall · right",
+              "point": [
+                605.0,
+                119
+              ]
             }
           ],
           "id": "RES1",
@@ -1280,7 +1620,11 @@
           "fixtures": [
             {
               "id": "SU01",
-              "location": "Headwall"
+              "location": "Headwall",
+              "point": [
+                461.0,
+                119
+              ]
             }
           ],
           "id": "RES2",
@@ -1301,7 +1645,11 @@
           "fixtures": [
             {
               "id": "NC01",
-              "location": "Headwall"
+              "location": "Headwall",
+              "point": [
+                533.0,
+                119
+              ]
             }
           ],
           "id": "RES4",
@@ -1316,15 +1664,27 @@
           "fixtures": [
             {
               "id": "G01",
-              "location": "Headwall left"
+              "location": "Headwall left",
+              "point": [
+                317.0,
+                119
+              ]
             },
             {
               "id": "G02",
-              "location": "Headwall right"
+              "location": "Headwall right",
+              "point": [
+                677.0,
+                119
+              ]
             },
             {
               "id": "G03",
-              "location": "Worktop"
+              "location": "Worktop",
+              "point": [
+                126,
+                664
+              ]
             }
           ],
           "id": "RES5",
@@ -1339,7 +1699,11 @@
           "fixtures": [
             {
               "id": "CT01",
-              "location": "Ceiling around patient position"
+              "location": "Ceiling around patient position",
+              "point": [
+                630,
+                560
+              ]
             }
           ],
           "id": "RES6",
@@ -1354,7 +1718,11 @@
           "fixtures": [
             {
               "id": "HB01",
-              "location": "Left wall"
+              "location": "Left wall",
+              "point": [
+                237,
+                361
+              ]
             }
           ],
           "id": "RES7",
@@ -1369,7 +1737,11 @@
           "fixtures": [
             {
               "id": "SD01",
-              "location": "Left wall · basin wall"
+              "location": "Left wall · basin wall",
+              "point": [
+                106,
+                272
+              ]
             }
           ],
           "id": "RES8",
@@ -1384,7 +1756,11 @@
           "fixtures": [
             {
               "id": "MA01",
-              "location": "Headwall"
+              "location": "Headwall",
+              "point": [
+                765,
+                119
+              ]
             }
           ],
           "id": "RES9",
@@ -1399,7 +1775,11 @@
           "fixtures": [
             {
               "id": "TR01",
-              "location": "Right wall"
+              "location": "Right wall",
+              "point": [
+                835,
+                339
+              ]
             }
           ],
           "id": "RES10",
@@ -1414,7 +1794,11 @@
           "fixtures": [
             {
               "id": "EX01",
-              "location": "Ceiling above bed"
+              "location": "Ceiling above bed",
+              "point": [
+                500,
+                339
+              ]
             }
           ],
           "id": "RES11",
@@ -1429,7 +1813,11 @@
           "fixtures": [
             {
               "id": "MR01",
-              "location": "Headwall"
+              "location": "Headwall",
+              "point": [
+                765,
+                175
+              ]
             }
           ],
           "id": "RES12",
@@ -1457,9 +1845,9 @@
       "sheet": "RDS-TRE-01",
       "sheetRevision": "A",
       "drawing": "RLS-TRE-01",
-      "drawingRevision": "01",
+      "drawingRevision": "02",
       "icon": "ward",
-      "plan": "treatment.svg",
+      "plan": "plans/treatment.svg",
       "checks": [
         {
           "criterion": "Oxygen outlets",
@@ -1470,11 +1858,19 @@
           "fixtures": [
             {
               "id": "OX01",
-              "location": "Headwall · left"
+              "location": "Headwall · left",
+              "point": [
+                389.0,
+                119
+              ]
             },
             {
               "id": "OX02",
-              "location": "Headwall · right"
+              "location": "Headwall · right",
+              "point": [
+                605.0,
+                119
+              ]
             }
           ],
           "id": "TRE1",
@@ -1489,7 +1885,11 @@
           "fixtures": [
             {
               "id": "SU01",
-              "location": "Headwall"
+              "location": "Headwall",
+              "point": [
+                461.0,
+                119
+              ]
             }
           ],
           "id": "TRE2",
@@ -1510,7 +1910,11 @@
           "fixtures": [
             {
               "id": "NC01",
-              "location": "Headwall"
+              "location": "Headwall",
+              "point": [
+                533.0,
+                119
+              ]
             }
           ],
           "id": "TRE4",
@@ -1525,15 +1929,27 @@
           "fixtures": [
             {
               "id": "G01",
-              "location": "Headwall left"
+              "location": "Headwall left",
+              "point": [
+                317.0,
+                119
+              ]
             },
             {
               "id": "G02",
-              "location": "Headwall right"
+              "location": "Headwall right",
+              "point": [
+                677.0,
+                119
+              ]
             },
             {
               "id": "G03",
-              "location": "Worktop"
+              "location": "Worktop",
+              "point": [
+                126,
+                664
+              ]
             }
           ],
           "id": "TRE5",
@@ -1548,7 +1964,11 @@
           "fixtures": [
             {
               "id": "CT01",
-              "location": "Ceiling around patient position"
+              "location": "Ceiling around patient position",
+              "point": [
+                630,
+                560
+              ]
             }
           ],
           "id": "TRE6",
@@ -1563,7 +1983,11 @@
           "fixtures": [
             {
               "id": "HB01",
-              "location": "Left wall"
+              "location": "Left wall",
+              "point": [
+                237,
+                361
+              ]
             }
           ],
           "id": "TRE7",
@@ -1578,7 +2002,11 @@
           "fixtures": [
             {
               "id": "SD01",
-              "location": "Left wall · basin wall"
+              "location": "Left wall · basin wall",
+              "point": [
+                106,
+                272
+              ]
             }
           ],
           "id": "TRE8",
@@ -1593,7 +2021,11 @@
           "fixtures": [
             {
               "id": "TR01",
-              "location": "Right wall"
+              "location": "Right wall",
+              "point": [
+                835,
+                339
+              ]
             }
           ],
           "id": "TRE9",
@@ -1608,7 +2040,11 @@
           "fixtures": [
             {
               "id": "EX01",
-              "location": "Above couch"
+              "location": "Above couch",
+              "point": [
+                500,
+                339
+              ]
             }
           ],
           "id": "TRE10",
@@ -1623,7 +2059,11 @@
           "fixtures": [
             {
               "id": "SH01",
-              "location": "Beside worktop"
+              "location": "Beside worktop",
+              "point": [
+                505,
+                635
+              ]
             }
           ],
           "id": "TRE11",
@@ -1651,9 +2091,9 @@
       "sheet": "RDS-EN-01",
       "sheetRevision": "A",
       "drawing": "RLS-EN-01",
-      "drawingRevision": "01",
+      "drawingRevision": "02",
       "icon": "wash",
-      "plan": "ensuite.svg",
+      "plan": "plans/ensuite.svg",
       "checks": [
         {
           "criterion": "Toilet suite",
@@ -1664,7 +2104,11 @@
           "fixtures": [
             {
               "id": "WC01",
-              "location": "Rear right"
+              "location": "Rear right",
+              "point": [
+                801,
+                240
+              ]
             }
           ],
           "id": "EN1",
@@ -1679,15 +2123,27 @@
           "fixtures": [
             {
               "id": "GR01",
-              "location": "WC side"
+              "location": "WC side",
+              "point": [
+                903,
+                247
+              ]
             },
             {
               "id": "GR02",
-              "location": "WC rear"
+              "location": "WC rear",
+              "point": [
+                801,
+                119
+              ]
             },
             {
               "id": "GR03",
-              "location": "Shower wall"
+              "location": "Shower wall",
+              "point": [
+                280,
+                120
+              ]
             }
           ],
           "id": "EN2",
@@ -1702,7 +2158,11 @@
           "fixtures": [
             {
               "id": "SE01",
-              "location": "Shower wall"
+              "location": "Shower wall",
+              "point": [
+                131,
+                215
+              ]
             }
           ],
           "id": "EN3",
@@ -1717,7 +2177,11 @@
           "fixtures": [
             {
               "id": "DR01",
-              "location": "Shower exit"
+              "location": "Shower exit",
+              "point": [
+                366,
+                370
+              ]
             }
           ],
           "id": "EN4",
@@ -1732,11 +2196,19 @@
           "fixtures": [
             {
               "id": "NC01",
-              "location": "Beside toilet"
+              "location": "Beside toilet",
+              "point": [
+                901,
+                393
+              ]
             },
             {
               "id": "NC02",
-              "location": "Shower"
+              "location": "Shower",
+              "point": [
+                119,
+                337
+              ]
             }
           ],
           "id": "EN5",
@@ -1751,7 +2223,11 @@
           "fixtures": [
             {
               "id": "MI01",
-              "location": "Over basin"
+              "location": "Over basin",
+              "point": [
+                105,
+                659
+              ]
             }
           ],
           "id": "EN6",
@@ -1766,7 +2242,11 @@
           "fixtures": [
             {
               "id": "HB01",
-              "location": "Left wall"
+              "location": "Left wall",
+              "point": [
+                237,
+                580
+              ]
             }
           ],
           "id": "EN7",
@@ -1781,7 +2261,11 @@
           "fixtures": [
             {
               "id": "SD01",
-              "location": "Left wall · basin wall"
+              "location": "Left wall · basin wall",
+              "point": [
+                106,
+                491
+              ]
             }
           ],
           "id": "EN8",
@@ -1809,9 +2293,9 @@
       "sheet": "RDS-CO-01",
       "sheetRevision": "A",
       "drawing": "RLS-CO-01",
-      "drawingRevision": "01",
+      "drawingRevision": "02",
       "icon": "office",
-      "plan": "consult.svg",
+      "plan": "plans/consult.svg",
       "checks": [
         {
           "criterion": "Examination couch",
@@ -1822,7 +2306,11 @@
           "fixtures": [
             {
               "id": "EC01",
-              "location": "Left wall"
+              "location": "Left wall",
+              "point": [
+                219,
+                394
+              ]
             }
           ],
           "id": "CO1",
@@ -1837,11 +2325,19 @@
           "fixtures": [
             {
               "id": "CH01",
-              "location": "Desk left"
+              "location": "Desk left",
+              "point": [
+                560,
+                405
+              ]
             },
             {
               "id": "CH02",
-              "location": "Desk right"
+              "location": "Desk right",
+              "point": [
+                845,
+                405
+              ]
             }
           ],
           "id": "CO2",
@@ -1856,7 +2352,11 @@
           "fixtures": [
             {
               "id": "EX01",
-              "location": "Couch head"
+              "location": "Couch head",
+              "point": [
+                219,
+                209
+              ]
             }
           ],
           "id": "CO3",
@@ -1871,7 +2371,11 @@
           "fixtures": [
             {
               "id": "CT01",
-              "location": "Around couch"
+              "location": "Around couch",
+              "point": [
+                303,
+                518
+              ]
             }
           ],
           "id": "CO4",
@@ -1886,11 +2390,19 @@
           "fixtures": [
             {
               "id": "G01",
-              "location": "Desk"
+              "location": "Desk",
+              "point": [
+                610,
+                118
+              ]
             },
             {
               "id": "G02",
-              "location": "Couch"
+              "location": "Couch",
+              "point": [
+                230,
+                127
+              ]
             }
           ],
           "id": "CO5",
@@ -1905,7 +2417,11 @@
           "fixtures": [
             {
               "id": "DT01",
-              "location": "Desk"
+              "location": "Desk",
+              "point": [
+                787,
+                118
+              ]
             }
           ],
           "id": "CO6",
@@ -1920,7 +2436,11 @@
           "fixtures": [
             {
               "id": "NC01",
-              "location": "Couch"
+              "location": "Couch",
+              "point": [
+                121,
+                127
+              ]
             }
           ],
           "id": "CO7",
@@ -1935,7 +2455,11 @@
           "fixtures": [
             {
               "id": "HB01",
-              "location": "Entry left"
+              "location": "Entry left",
+              "point": [
+                237,
+                624
+              ]
             }
           ],
           "id": "CO8",
@@ -1950,7 +2474,11 @@
           "fixtures": [
             {
               "id": "SD01",
-              "location": "Entry left · basin wall"
+              "location": "Entry left · basin wall",
+              "point": [
+                286,
+                663
+              ]
             }
           ],
           "id": "CO9",
@@ -1972,9 +2500,9 @@
       "sheet": "RDS-NS-01",
       "sheetRevision": "A",
       "drawing": "RLS-NS-01",
-      "drawingRevision": "01",
+      "drawingRevision": "02",
       "icon": "office",
-      "plan": "station.svg",
+      "plan": "plans/station.svg",
       "checks": [
         {
           "criterion": "Monitor bracket",
@@ -1985,15 +2513,27 @@
           "fixtures": [
             {
               "id": "PC01",
-              "location": "Desk A"
+              "location": "Desk A",
+              "point": [
+                209,
+                175
+              ]
             },
             {
               "id": "PC02",
-              "location": "Desk B"
+              "location": "Desk B",
+              "point": [
+                500,
+                175
+              ]
             },
             {
               "id": "PC03",
-              "location": "Desk C"
+              "location": "Desk C",
+              "point": [
+                791,
+                175
+              ]
             }
           ],
           "id": "NS1",
@@ -2008,19 +2548,35 @@
           "fixtures": [
             {
               "id": "DT01",
-              "location": "Desk A"
+              "location": "Desk A",
+              "point": [
+                298,
+                118
+              ]
             },
             {
               "id": "DT02",
-              "location": "Desk B"
+              "location": "Desk B",
+              "point": [
+                589,
+                118
+              ]
             },
             {
               "id": "DT03",
-              "location": "Desk C"
+              "location": "Desk C",
+              "point": [
+                880,
+                118
+              ]
             },
             {
               "id": "DT04",
-              "location": "Printer"
+              "location": "Printer",
+              "point": [
+                243,
+                660
+              ]
             }
           ],
           "id": "NS2",
@@ -2035,19 +2591,35 @@
           "fixtures": [
             {
               "id": "G01",
-              "location": "Desk A"
+              "location": "Desk A",
+              "point": [
+                120,
+                118
+              ]
             },
             {
               "id": "G02",
-              "location": "Desk B"
+              "location": "Desk B",
+              "point": [
+                411,
+                118
+              ]
             },
             {
               "id": "G03",
-              "location": "Desk C"
+              "location": "Desk C",
+              "point": [
+                702,
+                118
+              ]
             },
             {
               "id": "G04",
-              "location": "Printer"
+              "location": "Printer",
+              "point": [
+                131,
+                660
+              ]
             }
           ],
           "id": "NS3",
@@ -2062,7 +2634,11 @@
           "fixtures": [
             {
               "id": "CA01",
-              "location": "Left wall"
+              "location": "Left wall",
+              "point": [
+                109,
+                436
+              ]
             }
           ],
           "id": "NS4",
@@ -2077,7 +2653,11 @@
           "fixtures": [
             {
               "id": "PH01",
-              "location": "Desk B"
+              "location": "Desk B",
+              "point": [
+                588,
+                218
+              ]
             }
           ],
           "id": "NS5",
@@ -2105,9 +2685,9 @@
       "sheet": "RDS-CLE-01",
       "sheetRevision": "A",
       "drawing": "RLS-CLE-01",
-      "drawingRevision": "01",
+      "drawingRevision": "02",
       "icon": "store",
-      "plan": "clean.svg",
+      "plan": "plans/clean.svg",
       "checks": [
         {
           "criterion": "Closed supply cabinet",
@@ -2118,11 +2698,19 @@
           "fixtures": [
             {
               "id": "CB01",
-              "location": "Left wall A"
+              "location": "Left wall A",
+              "point": [
+                139,
+                310
+              ]
             },
             {
               "id": "CB02",
-              "location": "Left wall B"
+              "location": "Left wall B",
+              "point": [
+                139,
+                456
+              ]
             }
           ],
           "id": "CLE1",
@@ -2137,7 +2725,11 @@
           "fixtures": [
             {
               "id": "TR01",
-              "location": "Right wall"
+              "location": "Right wall",
+              "point": [
+                840,
+                382
+              ]
             }
           ],
           "id": "CLE2",
@@ -2152,11 +2744,19 @@
           "fixtures": [
             {
               "id": "SH01",
-              "location": "Rear left"
+              "location": "Rear left",
+              "point": [
+                328,
+                128
+              ]
             },
             {
               "id": "SH02",
-              "location": "Rear right"
+              "location": "Rear right",
+              "point": [
+                668,
+                128
+              ]
             }
           ],
           "id": "CLE3",
@@ -2171,7 +2771,11 @@
           "fixtures": [
             {
               "id": "HB01",
-              "location": "Entry left"
+              "location": "Entry left",
+              "point": [
+                237,
+                620
+              ]
             }
           ],
           "id": "CLE4",
@@ -2186,7 +2790,11 @@
           "fixtures": [
             {
               "id": "SD01",
-              "location": "Entry left · basin wall"
+              "location": "Entry left · basin wall",
+              "point": [
+                273,
+                666
+              ]
             }
           ],
           "id": "CLE5",
@@ -2201,11 +2809,19 @@
           "fixtures": [
             {
               "id": "G01",
-              "location": "Bench left"
+              "location": "Bench left",
+              "point": [
+                232,
+                130
+              ]
             },
             {
               "id": "G02",
-              "location": "Bench right"
+              "location": "Bench right",
+              "point": [
+                762,
+                130
+              ]
             }
           ],
           "id": "CLE6",
@@ -2220,7 +2836,11 @@
           "fixtures": [
             {
               "id": "TL01",
-              "location": "Over bench"
+              "location": "Over bench",
+              "point": [
+                500,
+                252
+              ]
             }
           ],
           "id": "CLE7",
@@ -2247,9 +2867,9 @@
       "sheet": "RDS-DIR-01",
       "sheetRevision": "A",
       "drawing": "RLS-DIR-01",
-      "drawingRevision": "01",
+      "drawingRevision": "02",
       "icon": "store",
-      "plan": "dirty.svg",
+      "plan": "plans/dirty.svg",
       "checks": [
         {
           "criterion": "Disposal sink",
@@ -2260,7 +2880,11 @@
           "fixtures": [
             {
               "id": "DS01",
-              "location": "Left wall"
+              "location": "Left wall",
+              "point": [
+                143,
+                337
+              ]
             }
           ],
           "id": "DIR1",
@@ -2275,7 +2899,11 @@
           "fixtures": [
             {
               "id": "WD01",
-              "location": "Right wall"
+              "location": "Right wall",
+              "point": [
+                840,
+                353
+              ]
             }
           ],
           "id": "DIR2",
@@ -2290,11 +2918,19 @@
           "fixtures": [
             {
               "id": "BN01",
-              "location": "Disposal sink"
+              "location": "Disposal sink",
+              "point": [
+                145,
+                431
+              ]
             },
             {
               "id": "BN02",
-              "location": "Washer"
+              "location": "Washer",
+              "point": [
+                838,
+                472
+              ]
             }
           ],
           "id": "DIR3",
@@ -2315,7 +2951,11 @@
           "fixtures": [
             {
               "id": "HB01",
-              "location": "Entry left"
+              "location": "Entry left",
+              "point": [
+                237,
+                620
+              ]
             }
           ],
           "id": "DIR5",
@@ -2330,7 +2970,11 @@
           "fixtures": [
             {
               "id": "SD01",
-              "location": "Entry left · basin wall"
+              "location": "Entry left · basin wall",
+              "point": [
+                273,
+                666
+              ]
             }
           ],
           "id": "DIR6",
@@ -2345,11 +2989,19 @@
           "fixtures": [
             {
               "id": "G01",
-              "location": "Bench left"
+              "location": "Bench left",
+              "point": [
+                232,
+                130
+              ]
             },
             {
               "id": "G02",
-              "location": "Bench right"
+              "location": "Bench right",
+              "point": [
+                762,
+                130
+              ]
             }
           ],
           "id": "DIR7",
@@ -2364,7 +3016,11 @@
           "fixtures": [
             {
               "id": "TL01",
-              "location": "Over bench"
+              "location": "Over bench",
+              "point": [
+                500,
+                252
+              ]
             }
           ],
           "id": "DIR8",
@@ -2391,9 +3047,9 @@
       "sheet": "RDS-MED-01",
       "sheetRevision": "A",
       "drawing": "RLS-MED-01",
-      "drawingRevision": "01",
+      "drawingRevision": "02",
       "icon": "store",
-      "plan": "medication.svg",
+      "plan": "plans/medication.svg",
       "checks": [
         {
           "criterion": "Lockable medicine cabinet",
@@ -2404,11 +3060,19 @@
           "fixtures": [
             {
               "id": "CB01",
-              "location": "Left wall A"
+              "location": "Left wall A",
+              "point": [
+                139,
+                310
+              ]
             },
             {
               "id": "CB02",
-              "location": "Left wall B"
+              "location": "Left wall B",
+              "point": [
+                139,
+                456
+              ]
             }
           ],
           "id": "MED1",
@@ -2423,7 +3087,11 @@
           "fixtures": [
             {
               "id": "FR01",
-              "location": "Right wall"
+              "location": "Right wall",
+              "point": [
+                846,
+                381
+              ]
             }
           ],
           "id": "MED2",
@@ -2438,7 +3106,11 @@
           "fixtures": [
             {
               "id": "TM01",
-              "location": "Fridge"
+              "location": "Fridge",
+              "point": [
+                845,
+                301
+              ]
             }
           ],
           "id": "MED3",
@@ -2453,7 +3125,11 @@
           "fixtures": [
             {
               "id": "AC01",
-              "location": "Entry door"
+              "location": "Entry door",
+              "point": [
+                624,
+                664
+              ]
             }
           ],
           "id": "MED4",
@@ -2468,7 +3144,11 @@
           "fixtures": [
             {
               "id": "DT01",
-              "location": "Preparation bench"
+              "location": "Preparation bench",
+              "point": [
+                500,
+                128
+              ]
             }
           ],
           "id": "MED5",
@@ -2489,7 +3169,11 @@
           "fixtures": [
             {
               "id": "HB01",
-              "location": "Entry left"
+              "location": "Entry left",
+              "point": [
+                237,
+                620
+              ]
             }
           ],
           "id": "MED7",
@@ -2504,7 +3188,11 @@
           "fixtures": [
             {
               "id": "SD01",
-              "location": "Entry left · basin wall"
+              "location": "Entry left · basin wall",
+              "point": [
+                273,
+                666
+              ]
             }
           ],
           "id": "MED8",
@@ -2519,11 +3207,19 @@
           "fixtures": [
             {
               "id": "G01",
-              "location": "Bench left"
+              "location": "Bench left",
+              "point": [
+                232,
+                130
+              ]
             },
             {
               "id": "G02",
-              "location": "Bench right"
+              "location": "Bench right",
+              "point": [
+                762,
+                130
+              ]
             }
           ],
           "id": "MED9",
@@ -2538,7 +3234,11 @@
           "fixtures": [
             {
               "id": "TL01",
-              "location": "Over bench"
+              "location": "Over bench",
+              "point": [
+                500,
+                252
+              ]
             }
           ],
           "id": "MED10",

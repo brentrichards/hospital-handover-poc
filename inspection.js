@@ -182,8 +182,24 @@ export function setupInspection(reopenRoom) {
       row.append(title, reference);
       row.classList.add('fixture');
       for (const fixture of check.fixtures) {
-        field(row, `${fixture.id} · ${fixture.location}`, `position-${fixture.id}`, value.positions?.[fixture.id],
+        const position = field(row, `${fixture.id} · ${fixture.location}`, `position-${fixture.id}`, value.positions?.[fixture.id],
           [['', 'Untouched'], ['present', 'Correct fixture present'], ['missing', 'Confirmed missing'], ['wrong', 'Wrong type'], ['unknown', 'Unable to verify']]);
+        if (fixture.point) {
+          const locate = document.createElement('button');
+          locate.type = 'button';
+          locate.className = 'show-position';
+          locate.textContent = 'On plan';
+          locate.setAttribute('aria-label', 'Show ' + fixture.id + ' on plan');
+          locate.onclick = () => {
+            const selector = get('locate');
+            selector.value = fixture.id;
+            if (get('zoom-plan').getAttribute('aria-pressed') === 'false') get('zoom-plan').click();
+            else selector.onchange();
+            get('plan-title').scrollIntoView();
+            selector.focus({ preventScroll: true });
+          };
+          position.before(locate);
+        }
       }
       const extra = field(row, 'Extra units observed', 'extra', value.extra ?? '0', null, { numeric: true });
       const summary = document.createElement('output');

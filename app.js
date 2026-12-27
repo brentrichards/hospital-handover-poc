@@ -2,13 +2,13 @@ import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
 import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
-import { setupInspection } from './inspection.js?v=13';
+import { setupInspection } from './inspection.js?v=15';
 import { setupRegister } from './register.js?v=11';
 import { setupRound } from './round-report.js?v=12';
 
 const element = id => document.getElementById(id);
 const requested = new URLSearchParams(location.search).get('baseline');
-const scheduleUrl = new URL(requested === 'B01' ? './examples/hospital.json' : requested === 'B02' ? './examples/hospital-b02.json' : './examples/hospital-b03.json', import.meta.url);
+const scheduleUrl = new URL(requested === 'B01' ? './examples/hospital.json' : requested === 'B02' ? './examples/hospital-b02.json' : './examples/hospital-b03.json?v=15', import.meta.url);
 const form = element('lookup');
 const input = element('number');
 const status = element('status');
@@ -150,7 +150,7 @@ function offer(matches) {
   const plan = document.createElement('img');
   plan.id = 'plan';
   plan.hidden = true;
-  element('plan-status').before(plan);
+  element('plan-map').prepend(plan);
   selection.replaceChildren();
   selection.hidden = !matches.length;
   if (!matches.length) {
@@ -161,6 +161,66 @@ function offer(matches) {
   selection.append(...matches.map(room => choice(room, showRoom, 'Confirm ')));
   selection.querySelector('button').focus({ preventScroll: true });
   status.scrollIntoView({ block: 'center' });
+}
+
+function setupPlan(template, room) {
+  const markers = element('markers');
+  const locate = element('locate');
+  const zoom = element('zoom-plan');
+  const go = element('go-check');
+  const viewport = element('plan-scroll');
+  const map = element('plan-map');
+  markers.replaceChildren();
+  locate.replaceChildren(new Option('Locate a fixture…', ''));
+  go.disabled = true;
+  const buttons = new Map();
+  function enlarge(active) {
+    map.classList.toggle('enlarged', active);
+    zoom.textContent = active ? 'Fit plan' : 'Enlarge plan';
+    zoom.setAttribute('aria-pressed', String(active));
+  }
+  enlarge(false);
+  function highlight() {
+    const selected = buttons.get(locate.value);
+    if (selected && map.clientWidth < 650) enlarge(true);
+    go.disabled = !selected;
+    for (const marker of buttons.values()) marker.classList.toggle('selected', marker === selected);
+    if (selected) {
+      viewport.scrollLeft = selected.offsetLeft - viewport.clientWidth / 2;
+      viewport.scrollTop = selected.offsetTop - viewport.clientHeight / 2;
+    }
+  }
+  locate.onchange = highlight;
+  zoom.onclick = () => {
+    if (map.classList.contains('enlarged')) locate.value = '';
+    enlarge(!map.classList.contains('enlarged'));
+    highlight();
+  };
+  go.onclick = () => buttons.get(locate.value)?.click();
+  for (const check of template.checks) {
+    if (room.exclusions?.[check.id]) continue;
+    for (const fixture of check.fixtures ?? []) {
+      if (!fixture.point) continue;
+      const { id, point: [x, y] } = fixture;
+      const label = [id, check.criterion, fixture.location].join(' · ');
+      locate.add(new Option(label, id));
+      const marker = document.createElement('button');
+      marker.type = 'button';
+      marker.title = label;
+      marker.setAttribute('aria-label', label);
+      marker.style.left = x / 10 + '%';
+      marker.style.top = y / 8 + '%';
+      marker.onclick = () => {
+        const field = document.querySelector('[data-id="' + check.id + '"] [name="position-' + id + '"]');
+        if (!field) return;
+        field.scrollIntoView({ block: 'center' });
+        field.focus({ preventScroll: true });
+      };
+      markers.append(marker);
+      buttons.set(id, marker);
+    }
+  }
+  element('plan-tools').hidden = !buttons.size;
 }
 
 function showRoom(room) {
@@ -188,11 +248,19 @@ function showRoom(room) {
       check.hold ? 'Hold point' : '',
     ].filter(Boolean).join(' · ');
     item.append(detail);
+    if (check.fixtures && !exclusion) {
+      const ids = document.createElement('small');
+      ids.textContent = check.fixtures.map(f => f.id + ' · ' + f.location).join(' / ');
+      item.append(ids);
+    }
     return item;
   }));
 
+  setupPlan(template, room);
   const plan = element('plan');
   const planLink = element('open-plan');
+  planLink.target = '_blank';
+  planLink.rel = 'noopener';
   const planStatus = element('plan-status');
   plan.alt = `Schematic layout for ${room.name}. Inspection criteria and quantities are in the room data sheet.`;
   planLink.hidden = true;

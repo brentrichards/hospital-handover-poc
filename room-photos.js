@@ -48,6 +48,24 @@ export function updateInspection(key, changes) {
   }, 'inspections');
 }
 
+export async function readRound(baseline, rooms) {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(['inspections', storeName], 'readonly');
+    const inspections = transaction.objectStore('inspections');
+    const photos = transaction.objectStore(storeName);
+    const requests = rooms.map(room => ({
+      inspection: inspections.get(`${baseline}:${room.id}`),
+      photo: photos.get(room.number),
+    }));
+    transaction.oncomplete = () => resolve(requests.map(({ inspection, photo }) => ({
+      inspection: inspection.result,
+      photo: photo.result,
+    })));
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
 export function setupRoomPhotos() {
   const status = document.getElementById('stored-photo-status');
   const image = document.getElementById('stored-photo');

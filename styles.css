@@ -36,6 +36,26 @@ a { color: var(--accent); }
 .inspection { margin-bottom: 1rem; }
 .inspection fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 .inspection legend { font-weight: 650; }
+#round-view { padding-bottom: 2rem; }
+.score-scroll { overflow-x: auto; }
+#round-report table { border-collapse: collapse; width: 100%; text-align: left; }
+#round-report th, #round-report td { padding: .55rem; border: 1px solid var(--border); }
+#round-report thead { background: #e4eff1; }
+.report-room { border-top: 1px solid var(--border); margin-top: 1.5rem; padding-top: .5rem; overflow-wrap: anywhere; }
+.report-room figure { margin: .75rem 0; }
+.report-room img { display: block; max-width: 100%; max-height: 22rem; object-fit: contain; }
+.report-note { white-space: pre-wrap; }
+@media print {
+  @page { margin: 13mm; }
+  body { background: white; color: black; font-size: 10pt; }
+  .site-header, .report-actions { display: none !important; }
+  #round-view { width: 100%; }
+  .score-scroll { overflow: visible; }
+  #round-report th, #round-report td { padding: .3rem; }
+  #round-report h1, #round-report h2, #round-report h3 { break-after: avoid; }
+  #round-report tr, #round-report li, #round-report figure { break-inside: avoid; }
+  .report-room img { max-height: 95mm; }
+}
 .inspection select, .inspection input, .inspection textarea { width: 100%; max-width: 36rem; font: inherit; padding: .45rem; min-height: 44px; }
 .inspection label { margin-top: .5rem; }
 .check-row, .finding-row { padding-block: .6rem; border-bottom: 1px solid var(--border); }

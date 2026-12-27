@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Find a room | Hospital handover</title>
-  <link rel="stylesheet" href="./styles.css?v=4">
-  <script src="./app.js?v=4" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=5">
+  <script src="./app.js?v=5" type="module"></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="frame header-content"><strong>Hospital handover</strong><span>Stage 4 preview</span></div>
+    <div class="frame header-content"><strong>Hospital handover</strong><span>Stage 5 preview</span></div>
   </header>
   <main class="frame">
     <p class="notice">Fictional rooms and plans only. Room searches stay on this device.</p>
@@ -24,6 +24,7 @@
     </form>
     <div class="actions">
       <button id="scan" type="button" disabled>Scan room label</button>
+      <button id="open-round" type="button" disabled>Round summary &amp; report</button>
       <a href="./examples/door-labels.svg">Printable test labels</a>
     </div>
     <section id="camera" class="panel" aria-labelledby="camera-title" hidden>
@@ -74,7 +75,10 @@
                 <button id="add-clarification" type="button">Add clarification</button>
               </div>
             </section>
-            <button type="submit">Save inspection</button>
+            <div class="actions">
+              <button type="submit">Save inspection</button>
+              <button type="submit" value="review">Save and mark reviewed</button>
+            </div>
           </fieldset>
         </form>
       </section>
@@ -125,5 +129,15 @@
       <div id="rooms" class="directory"></div>
     </section>
   </main>
+  <section id="round-view" class="frame" aria-labelledby="round-title" hidden>
+    <div class="actions report-actions">
+      <button id="close-round" type="button">Back to inspection</button>
+      <button id="refresh-round" type="button">Refresh from saved inspections</button>
+      <button id="print-round" type="button" disabled>Print / save PDF</button>
+      <button id="export-round" type="button" disabled>Download JSON</button>
+    </div>
+    <p id="round-status" class="report-actions" role="status"></p>
+    <article id="round-report"></article>
+  </section>
 </body>
 </html>

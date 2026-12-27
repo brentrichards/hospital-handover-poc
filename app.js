@@ -1,8 +1,9 @@
 import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=3.2';
 import { setupNotes } from './notes.js?v=4';
-import { setupRoomPhotos, readInspection, updateInspection } from './room-photos.js?v=4';
-import { setupInspection } from './inspection.js';
+import { setupRoomPhotos, readInspection, updateInspection } from './room-photos.js?v=5';
+import { setupInspection } from './inspection.js?v=5';
+import { setupRound } from './round-report.js';
 
 const element = id => document.getElementById(id);
 const scheduleUrl = new URL('./examples/hospital.json', import.meta.url);
@@ -13,7 +14,7 @@ let schedule;
 let confirmedRoom;
 const notes = setupNotes({
   loadNote: async key => (await readInspection(key))?.note,
-  saveNote: (key, note) => updateInspection(key, { note }),
+  saveNote: (key, note) => updateInspection(key, note.confirmed ? { note } : { note, reviewedAt: null }),
 });
 const inspection = setupInspection();
 const photos = setupRoomPhotos();
@@ -167,6 +168,10 @@ try {
   element('directory').hidden = false;
   element('find').disabled = false;
   element('scan').disabled = false;
+  setupRound(schedule, () => {
+    camera.close();
+    notes.cancel();
+  });
 } catch {
   element('facility').textContent = 'The room schedule could not be loaded. Check the connection and reload this page.';
 }

@@ -1,4 +1,4 @@
-import { readInspection, updateInspection } from './room-photos.js?v=4';
+import { readInspection, updateInspection } from './room-photos.js?v=5';
 
 const states = [['untouched', 'Untouched'], ['pass', 'Pass'], ['fail', 'Fail'], ['unknown', 'Unable to verify']];
 const ratings = {
@@ -56,6 +56,7 @@ export function setupInspection() {
         [['', 'Choose a rating'], ...ratings[type]]);
     }
     field(row, type === 'enhancement' ? 'Requester role and expected benefit' : type === 'defect' ? 'Impact and severity rationale' : 'Next step and responsible role', 'rationale', value.rationale);
+    field(row, 'Internal owner role (optional)', 'ownerRole', value.ownerRole);
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = `Remove ${names[type].toLowerCase()}`;
@@ -106,7 +107,8 @@ export function setupInspection() {
         rows.append(excluded);
       }
       for (const item of saved?.findings ?? []) addFinding(item.type, item);
-      status.textContent = saved?.savedAt ? 'Inspection loaded from this device.' : 'Start the checklist or add a finding.';
+      status.textContent = saved?.reviewedAt ? 'Reviewed inspection loaded from this device.' :
+        saved?.savedAt ? 'Inspection loaded from this device.' : 'Start the checklist or add a finding.';
       fields.disabled = false;
     } catch {
       if (version === revision) status.textContent = 'Could not open local inspection storage. Close other demo tabs and reload.';
@@ -160,6 +162,20 @@ export function setupInspection() {
     const version = revision;
     try {
       const record = collect();
+      if (event.submitter?.value === 'review') {
+        if (record.access === 'inaccessible' || Object.values(record.results).some(result => result.state === 'untouched')) {
+          throw new Error('Review requires an accessible room and a result for every applicable check.');
+        }
+        saving = true;
+        fields.disabled = true;
+        const existing = await readInspection(room);
+        if (version !== revision) return;
+        if (existing?.note?.text.trim() && !existing.note.confirmed) {
+          status.textContent = 'Confirm the room note before marking the inspection reviewed.';
+          return;
+        }
+        record.reviewedAt = new Date().toISOString();
+      } else record.reviewedAt = null;
       saving = true;
       fields.disabled = true;
       status.textContent = 'Saving inspection…';
@@ -168,7 +184,7 @@ export function setupInspection() {
       dirty = false;
       status.textContent = record.findings.some(item => item.rating === 'S1')
         ? 'Inspection saved. Critical defect recorded. Follow the site escalation process for immediate concerns.'
-        : 'Inspection saved on this device.';
+        : record.reviewedAt ? 'Inspection saved and marked reviewed.' : 'Inspection saved on this device.';
     } catch (error) {
       if (version === revision) status.textContent = saving
         ? 'Could not save the inspection. Your edits are still here. Try again.'

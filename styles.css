@@ -23,6 +23,13 @@ button { padding: .5rem 1rem; border: 1px solid var(--accent); background: var(-
 button:disabled { opacity: .65; cursor: default; }
 :focus-visible { outline: 3px solid #ae520e; outline-offset: 3px; }
 a { color: var(--accent); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: .75rem; }
+#camera { max-width: 42rem; margin-block: 1rem; }
+#camera video, #camera img { width: 100%; max-height: 52vh; object-fit: contain; background: #132d3f; }
+#camera select { font: inherit; max-width: 100%; min-height: 44px; }
+.pdf-tools { margin-block: 1rem; }
+.pdf-tools summary { cursor: pointer; }
+#photo { margin-bottom: 1rem; }
 #selection { max-width: 38rem; }
 .documents, .directory { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); }
 .directory { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); padding-bottom: 2rem; }

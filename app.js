@@ -1,4 +1,5 @@
 import { findRooms } from './room-lookup.mjs';
+import { setupCamera } from './camera.js';
 
 const element = id => document.getElementById(id);
 const scheduleUrl = new URL('./examples/hospital.json', import.meta.url);
@@ -6,6 +7,38 @@ const form = element('lookup');
 const input = element('number');
 const status = element('status');
 let schedule;
+let confirmedRoom;
+const camera = setupCamera(code => {
+  const matches = findRooms(schedule.rooms, code);
+  if (!matches.length) return false;
+  input.value = code;
+  offer(matches);
+  return true;
+});
+
+element('scan').addEventListener('click', () => camera.open());
+element('photo').addEventListener('click', () => {
+  camera.open(confirmedRoom.number);
+});
+
+let pdfUrl;
+element('pdf-file').addEventListener('change', event => {
+  const [file] = event.target.files;
+  const link = element('pdf-link');
+  if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+  pdfUrl = undefined;
+  link.hidden = true;
+  link.removeAttribute('href');
+  if (!file) return;
+  if (file.type !== 'application/pdf' && !(!file.type && /\.pdf$/i.test(file.name))) {
+    element('pdf-status').textContent = 'Choose a PDF file.';
+    return;
+  }
+  pdfUrl = URL.createObjectURL(file);
+  link.href = pdfUrl;
+  link.hidden = false;
+  element('pdf-status').textContent = 'Use the device PDF viewer to pinch or zoom. The file stays on this device.';
+});
 
 function locationOf(room) {
   return [schedule.building, `Level ${room.level}`, room.area].join(' · ');
@@ -24,6 +57,8 @@ function choice(room, action, verb = '') {
 }
 
 function offer(matches) {
+  camera.close();
+  confirmedRoom = undefined;
   const selection = element('selection');
   element('details').hidden = true;
   element('plan').remove();
@@ -43,6 +78,7 @@ function offer(matches) {
 }
 
 function showRoom(room) {
+  confirmedRoom = room;
   const template = schedule.templates[room.template];
   element('selection').hidden = true;
   status.textContent = '';
@@ -109,6 +145,7 @@ try {
   })));
   element('directory').hidden = false;
   element('find').disabled = false;
+  element('scan').disabled = false;
 } catch {
   element('facility').textContent = 'The room schedule could not be loaded. Check the connection and reload this page.';
 }

@@ -9,7 +9,7 @@
 </head>
 <body>
   <header class="site-header">
-    <div class="frame header-content"><strong>Hospital handover</strong><span>Stage 1 preview</span></div>
+    <div class="frame header-content"><strong>Hospital handover</strong><span>Stage 2 preview</span></div>
   </header>
   <main class="frame">
     <p class="notice">Fictional rooms and plans only. Room searches stay on this device.</p>
@@ -22,11 +22,37 @@
         <button id="find" disabled>Find room</button>
       </div>
     </form>
+    <div class="actions">
+      <button id="scan" type="button" disabled>Scan room label</button>
+      <a href="./examples/door-labels.svg">Printable test labels</a>
+    </div>
+    <section id="camera" class="panel" aria-labelledby="camera-title" hidden>
+      <h2 id="camera-title"></h2>
+      <p>Use fictional labels and staged objects for this demo.</p>
+      <label for="lens">Camera</label>
+      <select id="lens" disabled><option value="">Default camera</option></select>
+      <p id="camera-status" role="status"></p>
+      <video id="viewfinder" autoplay muted playsinline hidden></video>
+      <img id="photo-preview" hidden>
+      <div class="actions">
+        <button id="shutter" type="button" hidden>Take photo</button>
+        <button id="retake" type="button" hidden>Retake</button>
+        <button id="discard" type="button">Close camera</button>
+      </div>
+    </section>
+    <details class="pdf-tools">
+      <summary>View a schedule PDF</summary>
+      <label for="pdf-file">Choose a fictional PDF from this device</label>
+      <input id="pdf-file" type="file" accept="application/pdf,.pdf">
+      <p id="pdf-status" role="status">Use the device PDF viewer to pinch or zoom.</p>
+      <a id="pdf-link" target="_blank" rel="noopener" hidden>Open PDF in a new tab</a>
+    </details>
     <p id="status" role="status"></p>
     <section id="selection" aria-label="Confirm room" hidden></section>
     <section id="details" aria-labelledby="room-title" hidden>
       <h2 id="room-title" tabindex="-1"></h2>
       <p id="room-location"></p>
+      <button id="photo" type="button">Open camera for photo</button>
       <div class="documents">
         <section class="panel" aria-labelledby="plan-title">
           <h3 id="plan-title">Room plan</h3>

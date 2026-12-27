@@ -1,9 +1,9 @@
 import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=4';
-import { setupRoomPhotos, readInspection, updateInspection, photoKey } from './room-photos.js?v=7';
-import { setupInspection } from './inspection.js?v=8';
-import { setupRound } from './round-report.js?v=8';
+import { setupRoomPhotos, readInspection, updateInspection, photoKey } from './room-photos.js?v=9';
+import { setupInspection } from './inspection.js?v=9';
+import { setupRound } from './round-report.js?v=9';
 
 const element = id => document.getElementById(id);
 const legacy = new URLSearchParams(location.search).get('baseline') === 'B01';
@@ -17,7 +17,7 @@ const notes = setupNotes({
   loadNote: async key => (await readInspection(key))?.note,
   saveNote: (key, note) => updateInspection(key, note.confirmed ? { note } : { note, reviewedAt: null }),
 });
-const inspection = setupInspection();
+const inspection = setupInspection(() => showRoom(confirmedRoom));
 const photos = setupRoomPhotos();
 const camera = setupCamera(code => {
   const matches = findRooms(schedule.rooms, code);

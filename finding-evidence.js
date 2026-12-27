@@ -35,13 +35,17 @@ function button(parent, text, action) {
   return node;
 }
 
-export function findingEvidence(row, value, plan, changed, photoBudget) {
+export function findingEvidence(row, value, plan, changed, photoBudget, visit = 1) {
   const evidence = {
     photos: (value.photos ?? []).map(photo => ({ ...photo })),
     pins: (value.pins ?? []).map(pin => ({ ...pin })),
   };
   const urls = new Set();
   const photoList = element('div', '', row);
+  const phaseLabel = element('label', 'Photo stage', row);
+  const phase = element('select', '', phaseLabel);
+  phase.append(new Option('Before repair', 'before'), new Option('After repair', 'after'));
+  phase.value = value.carried ? 'after' : 'before';
   const label = element('label', 'Add finding photos', row);
   const files = element('input', '', label);
   files.type = 'file';
@@ -104,12 +108,13 @@ export function findingEvidence(row, value, plan, changed, photoBudget) {
       urls.add(img.src);
       img.alt = `Finding photo ${index + 1}`;
       img.style.cssText = 'display:block;max-width:100%;max-height:10rem';
+      element('figcaption', photo.phase === 'after' ? 'After repair' : 'Before repair', card);
       const caption = element('label', `Caption for photo ${index + 1}`, card);
       const input = element('input', '', caption);
       input.maxLength = 240;
       input.value = photo.caption ?? '';
       input.addEventListener('input', () => { photo.caption = input.value; });
-      button(card, `Remove photo ${index + 1}`, () => {
+      if ((photo.visit ?? 1) >= visit && value.repairStatus !== 'verified') button(card, `Remove photo ${index + 1}`, () => {
         evidence.photos.splice(index, 1);
         renderPhotos();
         changed();
@@ -119,12 +124,13 @@ export function findingEvidence(row, value, plan, changed, photoBudget) {
 
   files.addEventListener('change', async () => {
     const selected = [...files.files];
+    const photoPhase = phase.value;
     files.value = '';
     files.disabled = true;
     try {
       for (const file of selected) {
-        if (evidence.photos.length >= 3) {
-          status.textContent = 'This finding already has three photos.';
+        if (evidence.photos.filter(photo => (photo.visit ?? 1) === visit).length >= 3) {
+          status.textContent = 'This finding already has three photos for this visit.';
           break;
         }
         const blob = await compress(file);
@@ -133,7 +139,7 @@ export function findingEvidence(row, value, plan, changed, photoBudget) {
           status.textContent = 'The room photo limit has been reached. Remove a photo to add another.';
           break;
         }
-        evidence.photos.push({ id: crypto.randomUUID(), blob, caption: '', capturedAt: new Date().toISOString() });
+        evidence.photos.push({ id: crypto.randomUUID(), blob, phase: photoPhase, visit, caption: '', capturedAt: new Date().toISOString() });
         renderPhotos();
         changed();
       }

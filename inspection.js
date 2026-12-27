@@ -1,6 +1,7 @@
-import { readInspection, updateInspection } from './room-photos.js?v=7';
+import { readInspection, updateInspection, startReturnVisit, photoKey } from './room-photos.js?v=9';
 
-import { findingEvidence } from './finding-evidence.js';
+import { findingEvidence } from './finding-evidence.js?v=9';
+import { repairLabels, validateRepair } from './visit-workflow.js';
 import { fixtureResult } from './round-data.js?v=7';
 
 const states = [['untouched', 'Untouched'], ['pass', 'Pass'], ['fail', 'Fail'], ['unknown', 'Unable to verify']];
@@ -27,7 +28,7 @@ function field(parent, title, name, value = '', options, config = {}) {
   return input;
 }
 
-export function setupInspection() {
+export function setupInspection(reopenRoom) {
   const get = id => document.getElementById(id);
   const form = get('inspection-form');
   const fields = get('inspection-fields');
@@ -39,6 +40,16 @@ export function setupInspection() {
   let room, revision = 0, dirty = false, saving = false;
   let checks = [];
   let plan;
+  let visit = 1;
+  let savedAt;
+  let roomPhotoKey;
+  let previousFindings = [];
+  let startingVisit = false;
+  const returnButton = get('return-visit');
+
+  function updateReturnButton() {
+    returnButton.disabled = !savedAt || dirty || saving || startingVisit || !room;
+  }
   let draftVersion = 0;
   let draftFailed = false;
   let draftPending = false;
@@ -46,11 +57,12 @@ export function setupInspection() {
 
   function markDirty() {
     dirty = true;
+    updateReturnButton();
     const version = ++draftVersion;
     const roomRevision = revision;
     draftPending = true;
     status.textContent = 'Saving recovery draft…';
-    updateInspection(room, { draft: snapshot() }).then(() => {
+    updateInspection(room, { draft: snapshot() }, visit).then(() => {
       if (revision !== roomRevision || version !== draftVersion) return;
       draftFailed = false;
       draftPending = false;
@@ -67,6 +79,8 @@ export function setupInspection() {
     const row = document.createElement('div');
     row.className = 'finding-row';
     row.dataset.type = type;
+    row.dataset.carried = value.carried ? 'yes' : '';
+    row.dataset.originalVisit = value.originalVisit ?? visit;
     row.dataset.findingId = value.id ?? crypto.randomUUID();
     const heading = document.createElement('h5');
     heading.textContent = names[type];
@@ -82,18 +96,27 @@ export function setupInspection() {
     field(row, 'Internal owner role (optional)', 'ownerRole', value.ownerRole);
     field(row, 'Finding notes', 'notes', value.notes, null, { multiline: true });
     field(row, 'Location description', 'location', value.location);
+    if (type === 'defect' && value.carried) {
+      const original = document.createElement('p');
+      original.textContent = `Carried forward from visit ${row.dataset.originalVisit}`;
+      row.append(original);
+      field(row, 'Repair status', 'repairStatus', value.repairStatus ?? 'open', Object.entries(repairLabels));
+      field(row, 'Reported by or verified by', 'repairBy', value.repairBy);
+      field(row, 'Repair or verification details', 'repairReason', value.repairReason);
+    }
     findings.append(row);
     const editor = findingEvidence(row, value, plan, markDirty, size => {
       const total = [...evidenceByRow.values()].flatMap(item => item.evidence.photos)
+        .filter(photo => (photo.visit ?? 1) === visit)
         .reduce((sum, photo) => sum + photo.blob.size, 0);
-      return total + size <= 1500 * 1024;
-    });
+      return total + size <= 3000 * 1024;
+    }, visit);
     evidenceByRow.set(row, editor);
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = `Remove ${names[type].toLowerCase()}`;
     remove.addEventListener('click', () => { editor.releasePhotos(); evidenceByRow.delete(row); row.remove(); markDirty(); });
-    row.append(remove);
+    if (!value.carried) row.append(remove);
   }
 
   function showAccess() {
@@ -128,6 +151,9 @@ export function setupInspection() {
     room = next ? `${baseline}:${next.id}` : undefined;
     dirty = false;
     saving = false;
+    startingVisit = false;
+    savedAt = undefined;
+    updateReturnButton();
     fields.disabled = true;
     draftFailed = false;
     draftPending = false;
@@ -137,12 +163,17 @@ export function setupInspection() {
     findings.replaceChildren();
     if (!room) return;
     const key = room;
+    roomPhotoKey = photoKey(baseline, next);
     plan = { url: planUrl, drawing: template.drawing, revision: template.drawingRevision };
     checks = template.checks.filter(check => !next.exclusions?.[check.id]);
     status.textContent = 'Loading inspection…';
     try {
       const saved = await readInspection(key);
       if (version !== revision) return;
+      visit = saved?.visit ?? 1;
+      savedAt = saved?.savedAt;
+      previousFindings = saved?.findings ?? [];
+      get('visit-label').textContent = `Visit ${visit}${saved?.startedAt ? ' · Started ' + new Date(saved.startedAt).toLocaleDateString() : ''}`;
       const current = saved?.draft ?? saved;
       dirty = Boolean(saved?.draft);
       access.value = current?.access ?? 'accessible';
@@ -158,6 +189,7 @@ export function setupInspection() {
       status.textContent = dirty ? 'Recovered your draft. Save inspection when ready.' : saved?.reviewedAt ? 'Reviewed inspection loaded from this device.' :
         saved?.savedAt ? 'Inspection loaded from this device.' : 'Start the checklist or add a finding.';
       fields.disabled = false;
+      updateReturnButton();
     } catch {
       if (version === revision) status.textContent = 'Could not open local inspection storage. Close other demo tabs and reload.';
     }
@@ -169,7 +201,8 @@ export function setupInspection() {
 
   function snapshot() {
     const entries = Array.from(findings.children, row => ({
-      type: row.dataset.type, id: row.dataset.findingId, ...values(row), ...evidenceByRow.get(row).evidence,
+      type: row.dataset.type, id: row.dataset.findingId, carried: Boolean(row.dataset.carried),
+      originalVisit: Number(row.dataset.originalVisit), ...values(row), ...evidenceByRow.get(row).evidence,
     }));
     const results = Object.fromEntries(Array.from(rows.querySelectorAll('[data-id]'), row => {
       const result = values(row);
@@ -209,11 +242,16 @@ export function setupInspection() {
       if (result.state === 'fail' && check.expected !== undefined && result.quantity === '') {
         throw new Error(`Enter the observed quantity for ${check.id}, including zero if applicable.`);
       }
-      if (result.state === 'fail' && !entries.some(item => item.type === 'defect' && item.checkId === check.id)) {
+      if (result.state === 'fail' && !entries.some(item => item.type === 'defect' && item.checkId === check.id && item.repairStatus !== 'verified')) {
         throw new Error(`Add a defect linked to failed check ${check.id}.`);
       }
     }
-    return { results, findings: entries, access: access.value, accessReason: reason.value.trim(), savedAt: new Date().toISOString() };
+    const now = new Date().toISOString();
+    for (const finding of entries.filter(item => item.carried)) {
+      const previous = previousFindings.find(item => item.id === finding.id);
+      finding.repairHistory = validateRepair(finding, previous, results, visit, now);
+    }
+    return { results, findings: entries, access: access.value, accessReason: reason.value.trim(), savedAt: now };
   }
 
   form.addEventListener('input', event => {
@@ -225,7 +263,7 @@ export function setupInspection() {
       const failed = check.fixtures
         ? fixtureResult(check.fixtures, Object.fromEntries(check.fixtures.map(({ id }) => [id, result[`position-${id}`]]))).state === 'fail'
         : result.state === 'fail';
-      if (failed && ![...findings.children].some(finding => finding.dataset.type === 'defect' &&
+      if (failed && ![...findings.children].some(finding => finding.dataset.type === 'defect' && finding.querySelector('[name=repairStatus]')?.value !== 'verified' &&
           finding.querySelector('[name=checkId]').value === check.id)) {
         addFinding('defect', { checkId: check.id });
       }
@@ -263,12 +301,14 @@ export function setupInspection() {
       saving = true;
       fields.disabled = true;
       status.textContent = 'Saving inspection…';
-      await updateInspection(room, { ...record, draft: null });
+      await updateInspection(room, { ...record, draft: null }, visit);
       draftVersion++;
       draftFailed = false;
       if (version !== revision) return;
       dirty = false;
-      status.textContent = record.findings.some(item => item.rating === 'S1')
+      savedAt = record.savedAt;
+      previousFindings = record.findings;
+      status.textContent = record.findings.some(item => item.rating === 'S1' && item.repairStatus !== 'verified')
         ? 'Inspection saved. Critical defect recorded. Follow the site escalation process for immediate concerns.'
         : record.reviewedAt ? 'Inspection saved and marked reviewed.' : 'Inspection saved on this device.';
     } catch (error) {
@@ -279,6 +319,26 @@ export function setupInspection() {
       if (version === revision) {
         saving = false;
         fields.disabled = false;
+        updateReturnButton();
+      }
+    }
+  });
+
+  returnButton.addEventListener('click', async () => {
+    if (returnButton.disabled || !window.confirm('Start a return visit? The current inspection will be archived and open defects will carry forward.')) return;
+    const version = revision;
+    startingVisit = true;
+    fields.disabled = true;
+    updateReturnButton();
+    try {
+      await startReturnVisit(room, roomPhotoKey, visit, savedAt);
+      if (version === revision) reopenRoom();
+    } catch (error) {
+      if (version === revision) {
+        status.textContent = error.message || 'The return visit could not be started.';
+        startingVisit = false;
+        fields.disabled = false;
+        updateReturnButton();
       }
     }
   });
@@ -290,7 +350,7 @@ export function setupInspection() {
   });
 
   function canLeave() {
-    return !draftFailed || window.confirm('The recovery draft could not be saved. Leave this room anyway?');
+    return !startingVisit && (!draftFailed || window.confirm('The recovery draft could not be saved. Leave this room anyway?'));
   }
 
   return { selectRoom, canLeave, hasUnsavedChanges: () => dirty || saving };

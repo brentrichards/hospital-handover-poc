@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Find a room | Hospital handover</title>
   <link rel="stylesheet" href="./styles.css?v=6">
-  <script src="./app.js?v=8" type="module"></script>
+  <script src="./app.js?v=9" type="module"></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="frame header-content"><strong>Hospital handover</strong><span>Stage 8 finding evidence</span></div>
+    <div class="frame header-content"><strong>Hospital handover</strong><span>Stage 9 return visits</span></div>
   </header>
   <main class="frame">
     <p class="notice">Fictional rooms and plans only. Room searches stay on this device.</p>
@@ -58,6 +58,8 @@
       <section class="panel inspection" aria-labelledby="inspection-title">
         <h3 id="inspection-title">Room inspection</h3>
         <p id="inspection-status" role="status"></p>
+        <p id="visit-label"></p>
+        <button id="return-visit" type="button" disabled>Start return visit</button>
         <form id="inspection-form">
           <fieldset id="inspection-fields" disabled>
             <legend>Checklist</legend>

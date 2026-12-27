@@ -1,5 +1,6 @@
-import { readRound } from './room-photos.js?v=7';
-import { buildRound } from './round-data.js?v=7';
+import { readRound } from './room-photos.js?v=9';
+import { buildRound } from './round-data.js?v=9';
+import { repairLabels } from './visit-workflow.js';
 
 const stateNames = { untouched: 'Untouched', pass: 'Pass', fail: 'Fail', unknown: 'Unable to verify', excluded: 'Excluded' };
 const kindNames = { defect: 'Defect', enhancement: 'Enhancement', clarification: 'Clarification' };
@@ -43,7 +44,8 @@ function scoreTable(parent, round) {
 function renderRoom(parent, room, photoUrl, evidenceUrls) {
   const section = node('section', undefined, parent);
   section.className = 'report-room';
-  node('h2', `${room.number} · ${room.name}`, section);
+  node('h2', `${room.number} · ${room.name} · Visit ${room.visit}`, section);
+  if (room.savedAt) node('p', `Saved ${new Date(room.savedAt).toLocaleString('en-AU', { timeZone: 'Australia/Brisbane' })} Brisbane time`, section);
   node('p', `${room.area} · Level ${room.level} · ${room.disposition}${room.reviewed ? ' · Walk reviewed' : ''}`, section);
   node('p', `Sheet ${room.sheet} rev ${room.sheetRevision} · Drawing ${room.drawing} rev ${room.drawingRevision}`, section);
   if (room.access === 'inaccessible') node('p', `Inaccessible · ${room.accessReason}`, section);
@@ -80,6 +82,10 @@ function renderRoom(parent, room, photoUrl, evidenceUrls) {
       if (finding.ownerRole) node('p', `Owner · ${finding.ownerRole}`, entry);
       if (finding.location) node('p', `Location · ${finding.location}`, entry);
       if (finding.notes) node('p', finding.notes, entry).className = 'report-note';
+      if (finding.type === 'defect') node('p', repairLabels[finding.repairStatus ?? 'open'], entry);
+      for (const event of finding.repairHistory ?? []) {
+        node('p', `Visit ${event.visit} · ${repairLabels[event.to]} · ${event.actor} · ${event.reason}`, entry);
+      }
       for (const pin of finding.pins ?? []) {
         node('p', `Plan pin · ${pin.drawing} rev ${pin.revision} · ${pin.x}%, ${pin.y}%`, entry);
       }
@@ -90,7 +96,7 @@ function renderRoom(parent, room, photoUrl, evidenceUrls) {
         image.alt = photo.caption || 'Finding photo';
         image.src = URL.createObjectURL(photo.blob);
         evidenceUrls.push(image.src);
-        node('figcaption', photo.caption || 'Finding photo', figure);
+        node('figcaption', `${photo.phase === 'after' ? 'After repair' : 'Before repair'} · Visit ${photo.visit ?? 1}${photo.caption ? ' · ' + photo.caption : ''}`, figure);
       }
     }
   }
@@ -105,6 +111,16 @@ function renderRoom(parent, room, photoUrl, evidenceUrls) {
     image.alt = `Saved photo for ${room.number}`;
     image.src = photoUrl;
     node('figcaption', `${room.number} · Saved room photo`, figure);
+  }
+  if (room.history?.length) {
+    const history = node('details', undefined, section);
+    history.open = true;
+    node('summary', 'Previous inspections', history);
+    for (const original of room.history) {
+      const url = original.roomPhoto ? URL.createObjectURL(original.roomPhoto) : null;
+      if (url) evidenceUrls.push(url);
+      renderRoom(history, original, url, evidenceUrls);
+    }
   }
 }
 
@@ -193,6 +209,7 @@ export function setupRound(schedule, onOpen) {
     if (!snapshot) return;
     if (exportUrl) URL.revokeObjectURL(exportUrl);
     const json = JSON.stringify(snapshot, (key, value) => {
+      if (key === 'roomPhoto') return undefined;
       if (key === 'photos' && Array.isArray(value)) return value.map(({ blob, ...metadata }) => ({
         ...metadata, bytes: blob?.size, type: blob?.type, embeddedInJson: false,
       }));

@@ -1,3 +1,5 @@
+import { carryDefects } from './visit-workflow.js';
+
 const storeName = 'photos';
 export const photoKey = (baseline, room) => baseline === 'B01' ? room.number : `DEMO:${baseline}:${room.id}:01`;
 let connection;
@@ -33,7 +35,7 @@ async function access(mode, action, name = storeName) {
     const transaction = db.transaction(name, mode);
     const request = action(transaction.objectStore(name));
     transaction.oncomplete = () => resolve(request.result);
-    transaction.onabort = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error ?? new Error('The inspection changed in another tab.'));
   });
 }
 
@@ -41,12 +43,51 @@ export function readInspection(key) {
   return access('readonly', store => store.get(key), 'inspections');
 }
 
-export function updateInspection(key, changes) {
+export function updateInspection(key, changes, expectedVisit) {
   return access('readwrite', store => {
     const read = store.get(key);
-    read.onsuccess = () => store.put({ ...read.result, ...changes }, key);
+    read.onsuccess = () => {
+      if (expectedVisit !== undefined && (read.result?.visit ?? 1) !== expectedVisit) {
+        store.transaction.abort();
+        return;
+      }
+      store.put({ ...read.result, ...changes }, key);
+    };
     return read;
   }, 'inspections');
+}
+
+export async function startReturnVisit(key, roomPhotoKey, expectedVisit, expectedSavedAt) {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(['inspections', storeName], 'readwrite');
+    const inspections = transaction.objectStore('inspections');
+    const photos = transaction.objectStore(storeName);
+    const read = inspections.get(key);
+    let error;
+    read.onsuccess = () => {
+      const saved = read.result;
+      if (!saved?.savedAt || saved.draft || (saved.visit ?? 1) !== expectedVisit || saved.savedAt !== expectedSavedAt) {
+        error = new Error('This inspection changed or has a draft. Reopen the room and save the inspection first.');
+        transaction.abort();
+        return;
+      }
+      const previousPhoto = photos.get(roomPhotoKey);
+      previousPhoto.onsuccess = () => {
+        const { history = [], draft, ...original } = saved;
+        const findings = original.findings?.map(finding => ({ ...finding, id: finding.id ?? crypto.randomUUID() })) ?? [];
+        inspections.put({
+          visit: expectedVisit + 1,
+          startedAt: new Date().toISOString(),
+          findings: carryDefects(findings, expectedVisit),
+          history: [...history, { ...original, visit: expectedVisit, findings, roomPhoto: previousPhoto.result }],
+        }, key);
+        photos.delete(roomPhotoKey);
+      };
+    };
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(error ?? transaction.error);
+  });
 }
 
 export async function readRound(baseline, rooms) {

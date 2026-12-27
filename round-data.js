@@ -67,13 +67,14 @@ export function buildRound(schedule, records, generatedAt = new Date().toISOStri
       };
     });
     const findings = inspection.findings ?? [];
+    const openFindings = findings.filter(finding => finding.repairStatus !== 'verified');
     const note = inspection.note?.text.trim() ? inspection.note : null;
     const access = inspection.access ?? 'accessible';
-    const visited = Boolean(inspection.savedAt || note || photo);
+    const visited = Boolean(inspection.savedAt || inspection.startedAt || note || photo);
     const reviewed = Boolean(inspection.reviewedAt && access !== 'inaccessible' &&
       !checks.some(check => check.state === 'untouched') && (!note || note.confirmed));
     const holds = visited ? [
-      ...findings.filter(finding => finding.type === 'defect' && ['S1', 'S2'].includes(finding.rating))
+      ...openFindings.filter(finding => finding.type === 'defect' && ['S1', 'S2'].includes(finding.rating))
         .map(finding => `${finding.rating} · ${finding.description}`),
       ...checks.filter(check => check.hold && !['pass', 'excluded'].includes(check.state))
         .map(check => `${check.id} · Hold-point evidence outstanding`),
@@ -84,7 +85,7 @@ export function buildRound(schedule, records, generatedAt = new Date().toISOStri
     else if (visited) {
       if (access === 'inaccessible' || checks.some(check => ['untouched', 'unknown'].includes(check.state)) ||
           findings.some(finding => finding.type === 'clarification')) disposition = 'Revisit';
-      else if (findings.some(finding => finding.type === 'defect') || checks.some(check => check.state === 'fail')) disposition = 'Rectification required';
+      else if (openFindings.some(finding => finding.type === 'defect') || checks.some(check => check.state === 'fail')) disposition = 'Rectification required';
       else if (!scores.applicable) disposition = 'Scope review';
       else disposition = reviewed ? 'Ready for reviewer' : 'Review pending';
     }
@@ -92,6 +93,11 @@ export function buildRound(schedule, records, generatedAt = new Date().toISOStri
       id: room.id, number: room.number, name: room.name, level: room.level, area: room.area,
       drawing, drawingRevision, sheet, sheetRevision, access, accessReason: inspection.accessReason || undefined,
       savedAt: inspection.savedAt || null, reviewedAt: reviewed ? inspection.reviewedAt : null,
+      visit: inspection.visit ?? 1, startedAt: inspection.startedAt ?? null,
+      history: (inspection.history ?? []).map(({ roomPhoto, ...original }) => ({
+        ...buildRound({ ...schedule, rooms: [room] }, [{ inspection: original, photo: roomPhoto }], generatedAt).rooms[0],
+        roomPhoto,
+      })),
       visited, reviewed, disposition, holds, checks, findings, note, scores,
       photo: photo ? { filename: `${room.number}-photo.jpg`, type: photo.type, bytes: photo.size, embeddedInJson: false } : null,
     };
@@ -99,7 +105,7 @@ export function buildRound(schedule, records, generatedAt = new Date().toISOStri
   const visited = rooms.filter(room => room.visited);
   const findingCounts = { defect: 0, enhancement: 0, clarification: 0 };
   for (const room of rooms) for (const finding of room.findings) {
-    if (Object.hasOwn(findingCounts, finding.type)) findingCounts[finding.type]++;
+    if (finding.repairStatus !== 'verified' && Object.hasOwn(findingCounts, finding.type)) findingCounts[finding.type]++;
   }
   return {
     schemaVersion: 1, scoringRulesVersion: 1, project: schedule.project, facility: schedule.facility,

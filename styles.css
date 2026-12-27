@@ -281,3 +281,25 @@ main:has(#register:not([hidden])) > :not(#register) { display: none; }
 @media print { #plan-scroll { max-height: none; overflow: visible; } #plan-map.enlarged { min-width: 0; } #plan-tools,.show-position { display:none; } }
 #plan-scroll:not(:has(.enlarged)) { max-height: none; }
 #markers button.selected { outline-color: #f97316; box-shadow: 0 0 0 7px white, 0 0 0 10px #f97316; }
+[data-result] { --result: #526174; }
+[data-result="present"] { --result: #08704c; }
+[data-result="missing"] { --result: #bc2a34; }
+[data-result="wrong"] { --result: #934300; }
+[data-result="unknown"] { --result: #6242a2; }
+#plan-map { container-type: inline-size; }
+#plan-map:has(#markers button)::after { content: ""; position: absolute; inset: 93% 0 0; background: white; }
+#markers button[data-result], #markers button[data-result]:hover { background: var(--result); color: white; border-radius: .55cqw; font-size: 1.55cqw; line-height: 1; font-weight: 700; border: .12cqw solid white; }
+#markers button[data-result].selected { outline: .3cqw solid #0a2439; outline-offset: .12cqw; box-shadow: none; }
+#markers button[data-result]:focus-visible { outline: 3px solid #ffab20; }
+.plan-key { display: flex; flex-wrap: wrap; gap: 6px 15px; }
+.plan-key span { color: var(--result); font-weight: 650; font-size: 14px; }
+#plan-progress, #plan-message { font-size: 14px; margin: 9px 0; }
+#fixture-dialog { width: min(390px,92vw); border: none; padding: 22px; border-radius: 16px; color: inherit; box-shadow: 0 16px 60px #09213440; }
+#fixture-dialog::backdrop { background: #0d233a66; }
+#results { display: grid; gap: 8px; }
+#results button { justify-content: start; color: var(--result); border-left: 6px solid var(--result); font-size: 16px; }
+#results button[aria-pressed=true], #results button:hover { color: white; background: var(--result); border-color: var(--result); }
+#fixture-dialog .actions { justify-content: space-between; margin-bottom: 0; }
+#save-from-plan { background: var(--accent); color: white; }
+#plan-issues { overflow-wrap: anywhere; }
+@media print { #plan-save { display:none; } #markers button { print-color-adjust: exact; } }

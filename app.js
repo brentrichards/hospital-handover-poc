@@ -2,7 +2,7 @@ import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
 import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
-import { setupInspection } from './inspection.js?v=15';
+import { setupInspection } from './inspection.js?v=16';
 import { setupRegister } from './register.js?v=11';
 import { setupRound } from './round-report.js?v=12';
 
@@ -163,6 +163,18 @@ function offer(matches) {
   status.scrollIntoView({ block: 'center' });
 }
 
+const resultLabels = {
+  present: '✓ Present', missing: '× Missing', wrong: '! Wrong type',
+  unknown: '? Unable to verify', '': '○ Unchecked',
+};
+let syncMarkers = () => {};
+element('inspection-form').addEventListener('input', () => syncMarkers());
+new MutationObserver(() => {
+  element('plan-message').textContent = element('inspection-status').textContent;
+  syncMarkers();
+}).observe(element('inspection-status'), { childList: true });
+new MutationObserver(() => syncMarkers()).observe(element('inspection-fields'), { attributes: true, attributeFilter: ['disabled'] });
+
 function setupPlan(template, room) {
   const markers = element('markers');
   const locate = element('locate');
@@ -196,7 +208,45 @@ function setupPlan(template, room) {
     enlarge(!map.classList.contains('enlarged'));
     highlight();
   };
-  go.onclick = () => buttons.get(locate.value)?.click();
+  const dialog = element('fixture-dialog');
+  const fields = element('inspection-fields');
+  const inputs = new Map();
+  function openField(id) {
+    const field = inputs.get(id);
+    if (!field) return;
+    field.scrollIntoView({ block: 'center' });
+    field.focus({ preventScroll: true });
+  }
+  go.onclick = () => openField(locate.value);
+  element('fixture-close').onclick = () => dialog.close();
+  element('fixture-field').onclick = () => {
+    dialog.close();
+    openField(locate.value);
+  };
+  function choose(id) {
+    const field = inputs.get(id);
+    if (!field || fields.disabled) return;
+    locate.value = id;
+    for (const button of buttons.values()) button.classList.toggle('selected', button === buttons.get(id));
+    element('fixture-title').textContent = id + ' · ' + buttons.get(id).dataset.criterion;
+    element('fixture-location').textContent = buttons.get(id).dataset.location;
+    element('results').replaceChildren(...Object.entries(resultLabels).map(([value, label]) => {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.textContent = label;
+      option.dataset.result = value;
+      option.setAttribute('aria-pressed', String(value === field.value));
+      option.onclick = () => {
+        dialog.close();
+        if (fields.disabled || !field.isConnected || value === field.value) return;
+        field.value = value;
+        field.dispatchEvent(new window.Event('input', { bubbles: true }));
+      };
+      return option;
+    }));
+    go.disabled = false;
+    dialog.showModal();
+  }
   for (const check of template.checks) {
     if (room.exclusions?.[check.id]) continue;
     for (const fixture of check.fixtures ?? []) {
@@ -210,17 +260,41 @@ function setupPlan(template, room) {
       marker.setAttribute('aria-label', label);
       marker.style.left = x / 10 + '%';
       marker.style.top = y / 8 + '%';
-      marker.onclick = () => {
-        const field = document.querySelector('[data-id="' + check.id + '"] [name="position-' + id + '"]');
-        if (!field) return;
-        field.scrollIntoView({ block: 'center' });
-        field.focus({ preventScroll: true });
-      };
+      marker.dataset.criterion = check.criterion;
+      marker.dataset.location = fixture.location;
+      marker.setAttribute('aria-haspopup', 'dialog');
+      marker.onclick = () => choose(id);
       markers.append(marker);
       buttons.set(id, marker);
     }
   }
-  element('plan-tools').hidden = !buttons.size;
+  for (const section of ['plan-tools', 'plan-summary', 'plan-save']) element(section).hidden = !buttons.size;
+  syncMarkers = () => {
+    if (!buttons.size) return;
+    let checked = 0;
+    const problems = [];
+    for (const [id, marker] of buttons) {
+      const field = inputs.get(id) || fields.querySelector('[name="position-' + id + '"]');
+      marker.disabled = !field || fields.disabled;
+      if (!field) continue;
+      inputs.set(id, field);
+      const value = field.value;
+      if (value) checked++;
+      if (['wrong','missing','unknown'].includes(value)) problems.push(id);
+      if (marker.dataset.result === value) continue;
+      marker.dataset.result = value;
+      marker.textContent = (value ? resultLabels[value][0] + ' ' : '') + id;
+      marker.setAttribute('aria-label', marker.title + ' · ' + resultLabels[value]);
+    }
+    element('save-from-plan').disabled = fields.disabled;
+    const issues = element('plan-issues');
+    issues.hidden = !problems.length;
+    issues.textContent = 'Review ' + problems.join(', ');
+    issues.onclick = () => openField(problems[0]);
+    element('plan-progress').textContent = checked + ' of ' + buttons.size + ' marked' +
+      (problems.length ? ' · Give a reason for exceptions and complete linked defects for missing or wrong items.' : '');
+  };
+  syncMarkers();
 }
 
 function showRoom(room) {

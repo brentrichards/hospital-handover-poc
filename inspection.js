@@ -129,6 +129,10 @@ export function setupInspection(reopenRoom) {
     remove.textContent = `Remove ${names[type].toLowerCase()}`;
     remove.addEventListener('click', () => { editor.releasePhotos(); evidenceByRow.delete(row); row.remove(); markDirty(); });
     if (!value.carried) row.append(remove);
+    if (value.automatic) {
+      row.dataset.automatic = 'yes';
+      row.addEventListener('input', () => delete row.dataset.automatic);
+    }
   }
 
   function showAccess() {
@@ -279,7 +283,7 @@ export function setupInspection(reopenRoom) {
   function snapshot() {
     const entries = Array.from(findings.children, row => ({
       type: row.dataset.type, id: row.dataset.findingId, carried: Boolean(row.dataset.carried),
-      originalVisit: Number(row.dataset.originalVisit), ...values(row), ...evidenceByRow.get(row).evidence,
+      automatic: row.dataset.automatic === 'yes', originalVisit: Number(row.dataset.originalVisit), ...values(row), ...evidenceByRow.get(row).evidence,
     }));
     const results = Object.fromEntries(Array.from(rows.querySelectorAll('[data-id]'), row => {
       const result = values(row);
@@ -321,7 +325,9 @@ export function setupInspection(reopenRoom) {
       if (result.state === 'pass' && check.method === 'record' && !result.evidence) {
         throw new Error(`${check.id} needs a commissioning evidence reference to pass.`);
       }
-      if (['fail', 'unknown'].includes(result.state) && !result.reason) throw new Error(`Enter a reason for ${check.id}.`);
+      const needsReason = result.state === 'fail' || (result.state === 'unknown' &&
+        (!result.positions || Object.values(result.positions).includes('unknown')));
+      if (needsReason && !result.reason) throw new Error(`Enter a reason for ${check.id}.`);
       if (result.state === 'fail' && check.expected !== undefined && result.quantity === '') {
         throw new Error(`Enter the observed quantity for ${check.id}, including zero if applicable.`);
       }
@@ -348,7 +354,17 @@ export function setupInspection(reopenRoom) {
         : result.state === 'fail';
       if (failed && ![...findings.children].some(finding => finding.dataset.type === 'defect' && finding.querySelector('[name=repairStatus]')?.value !== 'verified' &&
           finding.querySelector('[name=checkId]').value === check.id)) {
-        addFinding('defect', { checkId: check.id });
+        addFinding('defect', { checkId: check.id, automatic: true });
+      } else if (!failed) {
+        // Undo only an untouched placeholder created by a failed check.
+        for (const finding of findings.querySelectorAll('[data-automatic="yes"]')) {
+          const editor = evidenceByRow.get(finding);
+          if (finding.querySelector('[name=checkId]').value !== check.id ||
+              editor.evidence.photos.length || editor.evidence.pins.length) continue;
+          editor.releasePhotos();
+          evidenceByRow.delete(finding);
+          finding.remove();
+        }
       }
     }
     markDirty();
@@ -368,7 +384,7 @@ export function setupInspection(reopenRoom) {
     try {
       const record = collect();
       if (event.submitter?.value === 'review') {
-        if (record.access === 'inaccessible' || Object.values(record.results).some(result => result.state === 'untouched')) {
+        if (record.access === 'inaccessible' || Object.values(record.results).some(result => result.state === 'untouched' || (result.positions && Object.values(result.positions).includes('')))) {
           throw new Error('Review requires an accessible room and a result for every applicable check.');
         }
         saving = true;

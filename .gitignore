@@ -1,0 +1,37 @@
+# Keep local Azure planning context and credentials out of the public repository
+.azure/
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+local.settings.json
+
+# Never use Git as the inspection store
+exports/
+captures/
+uploads/
+private/
+*.sqlite*
+*.db
+*.zip
+*.pdf
+*.heic
+*.jpg
+*.jpeg
+*.webp
+*.png
+*.mp4
+*.webm
+*.wav
+*.m4a
+*.ogg
+
+# Build and editor files
+node_modules/
+dist/
+.venv/
+__pycache__/
+.DS_Store
+Thumbs.db

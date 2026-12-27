@@ -1,0 +1,114 @@
+import { findRooms } from './room-lookup.mjs';
+
+const element = id => document.getElementById(id);
+const scheduleUrl = new URL('./examples/hospital.json', import.meta.url);
+const form = element('lookup');
+const input = element('number');
+const status = element('status');
+let schedule;
+
+function locationOf(room) {
+  return [schedule.building, `Level ${room.level}`, room.area].join(' · ');
+}
+
+function choice(room, action, verb = '') {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'room-card';
+  button.textContent = `${verb}${room.number} · ${room.name}`;
+  const location = document.createElement('span');
+  location.textContent = locationOf(room);
+  button.append(location);
+  button.addEventListener('click', () => action(room));
+  return button;
+}
+
+function offer(matches) {
+  const selection = element('selection');
+  element('details').hidden = true;
+  element('plan').remove();
+  const plan = document.createElement('img');
+  plan.id = 'plan';
+  plan.hidden = true;
+  element('plan-status').before(plan);
+  selection.replaceChildren();
+  selection.hidden = !matches.length;
+  if (!matches.length) {
+    status.textContent = 'No matching room. Check the number or choose from the directory.';
+    return;
+  }
+  status.textContent = matches.length === 1 ? 'Check the door and confirm the room.' : 'Several rooms match. Confirm the building, level and room.';
+  selection.append(...matches.map(room => choice(room, showRoom, 'Confirm ')));
+  selection.querySelector('button').focus();
+}
+
+function showRoom(room) {
+  const template = schedule.templates[room.template];
+  element('selection').hidden = true;
+  status.textContent = '';
+  element('room-title').textContent = `${room.number} · ${room.name}`;
+  element('room-location').textContent = locationOf(room);
+  element('drawing').textContent = `${template.drawing} · Revision ${template.drawingRevision}`;
+  element('sheet').textContent = `${template.sheet} · Revision ${template.sheetRevision} · Baseline ${schedule.baseline}`;
+
+  element('checks').replaceChildren(...template.checks.map(check => {
+    const item = document.createElement('li');
+    item.textContent = `${check.id} · ${check.criterion}`;
+    const detail = document.createElement('small');
+    const exclusion = room.exclusions?.[check.id];
+    detail.textContent = exclusion ? `Excluded · ${exclusion}` : [
+      check.method === 'record' ? 'Record review' : 'Visual check',
+      check.expected === undefined ? '' : `Expected quantity ${check.expected}`,
+      check.hold ? 'Hold point' : '',
+    ].filter(Boolean).join(' · ');
+    item.append(detail);
+    return item;
+  }));
+
+  const plan = element('plan');
+  const planLink = element('open-plan');
+  const planStatus = element('plan-status');
+  plan.alt = `Schematic layout for ${room.name}. Inspection criteria and quantities are in the room data sheet.`;
+  planLink.hidden = true;
+  planStatus.textContent = 'Loading plan…';
+  if (template.plan) {
+    const planUrl = new URL(template.plan, scheduleUrl);
+    plan.addEventListener('load', () => {
+      if (!plan.isConnected) return;
+      plan.hidden = false;
+      planStatus.textContent = '';
+      planLink.href = planUrl.href;
+      planLink.hidden = false;
+    }, { once: true });
+    plan.addEventListener('error', () => {
+      if (!plan.isConnected) return;
+      planStatus.textContent = 'The plan is unavailable for this room. The data sheet is available below or alongside.';
+    }, { once: true });
+    plan.src = planUrl.href;
+  } else {
+    planStatus.textContent = 'No plan is listed for this room.';
+  }
+
+  element('details').hidden = false;
+  element('room-title').focus();
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (schedule) offer(findRooms(schedule.rooms, input.value));
+});
+
+try {
+  const response = await fetch(scheduleUrl);
+  if (!response.ok) throw new Error(`Schedule request failed with HTTP ${response.status}`);
+  schedule = await response.json();
+  element('facility').textContent = schedule.facility;
+  element('rooms').append(...schedule.rooms.map(room => choice(room, selected => {
+    input.value = selected.number;
+    offer([selected]);
+  })));
+  element('directory').hidden = false;
+  element('find').disabled = false;
+} catch {
+  element('facility').textContent = 'The room schedule could not be loaded. Check the connection and reload this page.';
+}

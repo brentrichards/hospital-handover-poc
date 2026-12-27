@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find a room | Hospital handover</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="frame header-content"><strong>Hospital handover</strong><span>Stage 1 preview</span></div>
+  </header>
+  <main class="frame">
+    <p class="notice">Fictional rooms and plans only. Room searches stay on this device.</p>
+    <h1>Find a room</h1>
+    <p id="facility">Loading room schedule…</p>
+    <form id="lookup">
+      <label for="number">Room number or label code</label>
+      <div class="search">
+        <input id="number" name="room" placeholder="e.g. W-101 or 101" maxlength="32" autocomplete="off" required>
+        <button id="find" disabled>Find room</button>
+      </div>
+    </form>
+    <p id="status" role="status"></p>
+    <section id="selection" aria-label="Confirm room" hidden></section>
+    <section id="details" aria-labelledby="room-title" hidden>
+      <h2 id="room-title" tabindex="-1"></h2>
+      <p id="room-location"></p>
+      <div class="documents">
+        <section class="panel" aria-labelledby="plan-title">
+          <h3 id="plan-title">Room plan</h3>
+          <p id="drawing"></p>
+          <img id="plan" alt="">
+          <p id="plan-status" role="status"></p>
+          <a id="open-plan" hidden>Open full-size plan</a>
+        </section>
+        <section class="panel" aria-labelledby="sheet-title">
+          <h3 id="sheet-title">Room data sheet</h3>
+          <p id="sheet"></p>
+          <ul id="checks"></ul>
+        </section>
+      </div>
+    </section>
+    <section id="directory" aria-labelledby="directory-title" hidden>
+      <h2 id="directory-title">Room directory</h2>
+      <div id="rooms" class="directory"></div>
+    </section>
+  </main>
+</body>
+</html>

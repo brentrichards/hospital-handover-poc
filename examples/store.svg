@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" width="600" height="500" font-family="Arial,sans-serif" fill="#12374a" font-size="16" text-anchor="middle" role="img">
+<title>Supply • General store • RLS-S-01 • revision 03</title>
+<rect width="600" height="500" fill="#ffffff"/>
+<text x="30" y="33" text-anchor="start" font-size="21" font-weight="bold">Supply • General store</text>
+<text x="570" y="32" text-anchor="end" font-size="14">RLS-S-01 / 03</text>
+<path d="M420 430H30V56H570V430H530" stroke="#12374a" stroke-width="8" fill="none"/>
+<path d="M420 430A110 110 0 0 1 530 320V430" stroke="#698894" stroke-width="2" fill="none"/>
+<rect x="72" y="84" width="196" height="65" rx="4" fill="#e1f3f1" stroke="#0c726d" stroke-width="2"/><text x="170" y="121.5">Bay 1</text>
+<rect x="288" y="84" width="196" height="65" rx="4" fill="#e1f3f1" stroke="#0c726d" stroke-width="2"/><text x="386" y="121.5">Bay 2</text>
+<rect x="45" y="175" width="100" height="100" rx="4" fill="#e1f3f1" stroke="#0c726d" stroke-width="2"/><text x="95" y="230">Bay 3</text>
+<rect x="45" y="292" width="100" height="100" rx="4" fill="#e1f3f1" stroke="#0c726d" stroke-width="2"/><text x="95" y="347">Bay 4</text>
+<rect x="220" y="280" width="104" height="70" rx="4" fill="#e1f3f1" stroke="#0c726d" stroke-width="2"/><text x="272" y="320">Trolley</text>
+<rect x="337" y="397" width="70" height="30" rx="4" fill="#e1f3f1" stroke="#0c726d" stroke-width="2"/><text x="372" y="417">Sign</text>
+<path d="M427 426V182H180" fill="none" stroke="#b04c22" stroke-width="5" stroke-dasharray="10 6"/><text x="320" y="213" fill="#993817">Marked access route</text>
+<text x="475" y="457">Entry</text>
+<text x="30" y="478" font-size="14" text-anchor="start">DEMO • Indicative layout only • No scale • See room sheet for checks</text>
+</svg>

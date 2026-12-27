@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "project": "DEMO",
+  "facility": "Example Creek Acute Hospital (fictional)",
+  "building": "East",
+  "baseline": "B01",
+  "timezone": "Australia/Brisbane",
+  "rooms": [
+    {
+      "id": "R01",
+      "number": "W-101",
+      "tag": "DEMO-R01",
+      "level": "02",
+      "area": "Ward North",
+      "name": "Single bedroom 1",
+      "template": "ward"
+    },
+    {
+      "id": "R02",
+      "number": "W-102",
+      "tag": "DEMO-R02",
+      "level": "02",
+      "area": "Ward North",
+      "name": "Single bedroom 2",
+      "template": "ward"
+    },
+    {
+      "id": "R03",
+      "number": "A-201",
+      "tag": "DEMO-R03",
+      "level": "01",
+      "area": "Administration",
+      "name": "Shared office 1",
+      "template": "office",
+      "exclusions": {
+        "A6": "V-01 omits the printer point in A-201 only"
+      }
+    },
+    {
+      "id": "R04",
+      "number": "A-202",
+      "tag": "DEMO-R04",
+      "level": "01",
+      "area": "Administration",
+      "name": "Shared office 2",
+      "template": "office"
+    },
+    {
+      "id": "R05",
+      "number": "S-301",
+      "tag": "DEMO-R05",
+      "level": "01",
+      "area": "Supply",
+      "name": "General store 1",
+      "template": "store"
+    },
+    {
+      "id": "R06",
+      "number": "S-302",
+      "tag": "DEMO-R06",
+      "level": "01",
+      "area": "Supply",
+      "name": "General store 2",
+      "template": "store"
+    }
+  ],
+  "templates": {
+    "ward": {
+      "sheet": "RDS-W-01",
+      "sheetRevision": "B",
+      "drawing": "RLS-W-01",
+      "drawingRevision": "03",
+      "plan": "ward.svg",
+      "checks": [
+        {
+          "id": "W1",
+          "criterion": "Bedside reading lights at marked locations",
+          "method": "visual",
+          "expected": 2
+        },
+        {
+          "id": "W2",
+          "criterion": "Nurse call plate fitted at bedhead",
+          "method": "visual",
+          "expected": 1
+        },
+        {
+          "id": "W3",
+          "criterion": "Privacy curtain track installed",
+          "method": "visual",
+          "expected": 1
+        },
+        {
+          "id": "W4",
+          "criterion": "Door finish free from visible damage",
+          "method": "visual"
+        },
+        {
+          "id": "W5",
+          "criterion": "Floor finish continuous at entry",
+          "method": "visual"
+        },
+        {
+          "id": "W6",
+          "criterion": "Accepted nurse call commissioning record matches room and system",
+          "method": "record",
+          "hold": true
+        }
+      ]
+    },
+    "office": {
+      "sheet": "RDS-A-01",
+      "sheetRevision": "B",
+      "drawing": "RLS-A-01",
+      "drawingRevision": "03",
+      "plan": "office.svg",
+      "checks": [
+        {
+          "id": "A1",
+          "criterion": "Desks installed at positions shown",
+          "method": "visual",
+          "expected": 2
+        },
+        {
+          "id": "A2",
+          "criterion": "Task chairs provided",
+          "method": "visual",
+          "expected": 2
+        },
+        {
+          "id": "A3",
+          "criterion": "Lockable cabinet provided",
+          "method": "visual",
+          "expected": 1
+        },
+        {
+          "id": "A4",
+          "criterion": "Cable covers fitted flush",
+          "method": "visual"
+        },
+        {
+          "id": "A5",
+          "criterion": "Door label matches schedule",
+          "method": "visual"
+        },
+        {
+          "id": "A6",
+          "criterion": "Printer point fitted in equipment niche",
+          "method": "visual"
+        }
+      ]
+    },
+    "store": {
+      "sheet": "RDS-S-01",
+      "sheetRevision": "B",
+      "drawing": "RLS-S-01",
+      "drawingRevision": "03",
+      "plan": "store.svg",
+      "checks": [
+        {
+          "id": "S1",
+          "criterion": "Shelf bays installed along scheduled walls",
+          "method": "visual",
+          "expected": 4
+        },
+        {
+          "id": "S2",
+          "criterion": "Room identification sign present",
+          "method": "visual",
+          "expected": 1
+        },
+        {
+          "id": "S3",
+          "criterion": "Trolley provided",
+          "method": "visual",
+          "expected": 1
+        },
+        {
+          "id": "S4",
+          "criterion": "Shelf finishes free from visible damage",
+          "method": "visual"
+        },
+        {
+          "id": "S5",
+          "criterion": "Marked access route clear",
+          "method": "visual"
+        },
+        {
+          "id": "S6",
+          "criterion": "Floor finish continuous at entry",
+          "method": "visual"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Field guide | Hospital handover</title>
+  <link rel="stylesheet" href="./styles.css?v=6">
+  <style>
+    main { max-width: 52rem; padding-bottom: 3rem; }
+    h2 { margin-top: 2rem; }
+    li { margin-bottom: .6rem; }
+    table { border-collapse: collapse; width: 100%; text-align: left; }
+    th, td { padding: .65rem; border: 1px solid var(--border); vertical-align: top; }
+    th { background: #e4eff1; }
+  </style>
+</head>
+<body>
+  <header class="site-header"><div class="frame header-content"><strong>Hospital handover</strong><a style="color:white" href="./">Back to inspections</a></div></header>
+  <main class="frame">
+<h1>Hospital room handover inspections</h1>
+
+<p>Stage 9 is a browser-based walkthrough for a fictional Queensland hospital. Find a room, inspect it against its schedule, record the evidence, then follow outstanding defects through a return visit and verified closure.</p>
+
+<p><a href="https://brentrichards.github.io/hospital-handover-poc/">Open the inspection app</a> · <a href="examples/door-labels.svg">Print the QR and Code 128 labels</a> · <a href="examples/hospital-b02.json">View the B02 sample schedule</a></p>
+
+<p>Use fictional observations and staged photographs. This public demo is intended for field testing on a tablet or roving laptop. Walk review and repair verification are demo records. Clinical occupancy, building compliance and contractual acceptance require their own authorised processes.</p>
+
+<h2>Start a room inspection</h2>
+
+<ol><li>Allow camera access if you use <strong>Scan room label</strong>. Select the attached camera and point it at one printed code. QR and Code 128 are supported. If access is denied or the camera cannot focus, type the room number or select a room from the directory.</li>
+<li>Confirm the room and check its building, level and area. <strong>W-101</strong> is a ward room, <strong>A-201</strong> is a shared office and <strong>S-301</strong> is a store. The live app starts on baseline <strong>B02</strong>. Use <strong>Open original B01 inspections</strong> to access earlier saved work in the same browser.</li>
+<li>Open the plan or the room data sheet to check the drawing revision, expected quantities and room-specific exceptions. For a separate fictional PDF, use <strong>View a schedule PDF</strong> and the device's PDF viewer to zoom.</li>
+<li>Record a result against each relevant check. A counted check includes the observed quantity. A commissioning check requires an evidence reference to pass. If the room is inaccessible, select that access status and record the reason for a revisit.</li>
+<li>Use <strong>Save inspection</strong> to commit checklist and finding changes for the round report. <strong>Save and mark reviewed</strong> also requires a result for every applicable check, access to the room and confirmation of any room note.</li></ol>
+
+<h2>Record findings and evidence</h2>
+
+<div class="score-scroll"><table><thead><tr><th scope="col">Finding</th><th scope="col">When to use it</th><th scope="col">What to record</th></tr></thead><tbody><tr><td>Defect</td><td>A required item is missing, wrong or damaged</td><td>Observation, impact, severity and the related check where applicable</td></tr><tr><td>Enhancement</td><td>An extra item or change has been requested</td><td>Requested change, requester role, benefit and priority</td></tr><tr><td>Clarification</td><td>The scope or evidence needs resolving</td><td>Question, next step and responsible role</td></tr></tbody></table></div>
+
+<p>A failed check or a confirmed missing or wrong-type fixture creates a linked defect draft. Add the observation and rationale and select a severity. The defect scale runs from <strong>S1 Critical</strong> to <strong>S4 Minor</strong>. Enhancement priorities run from <strong>P1 Time-sensitive</strong> to <strong>P3 Optional</strong>. If there is an immediate concern in the real world, follow the site's escalation procedure.</p>
+
+<ul><li>Add a finding note and a text location so someone else can find the issue. Open <strong>Place plan pins</strong> and tap or click the drawing to add numbered pins. The app stores the drawing and revision with the position.</li>
+<li>Set <strong>Photo stage</strong> to <strong>Before repair</strong> or <strong>After repair</strong>, then choose images using <strong>Add finding photos</strong>. Add a caption for each photo. The app accepts up to three new photos per finding per visit and resizes each to a JPEG of at most 500 KiB.</li>
+<li>Use <strong>Open camera for photo</strong> for a separate room-level image. Preview, retake or save it. Each visit has one room-level photo that can be downloaded as a JPEG.</li>
+<li>Use <strong>Start dictation</strong> for the room note if the browser offers on-device speech. Australian, UK and US English are checked in that order. Install a language pack if offered, stop to review the transcript and select <strong>Confirm note</strong>. Typed entry is always available. Editing a confirmed note requires reconfirmation.</li>
+<li>Wait for <strong>Draft saved on this device</strong> before reloading. Reopen the same room and baseline to recover the checklist draft, finding text, photos and pins. Select <strong>Save inspection</strong> to include those changes in the round report.</li></ul>
+
+<h2>Worked Stage 9 example</h2>
+
+<p>Use <strong>A-201</strong>, check <strong>A7</strong>, the six scheduled double wall power points. Each double outlet counts as one assembly.</p>
+
+<ol><li><strong>Visit 1.</strong> Mark G01–G04 present, G05 confirmed missing and G06 unable to verify. Record the discrepancy and link the defect to A7 using the draft the app created. Give it an S2 rating for this example, add a before photo and pin G05 on the room plan. Save the inspection.</li>
+<li><strong>Start the return visit.</strong> Select <strong>Start return visit</strong> and confirm. The app archives the saved checklist, notes and evidence from visit 1. Visit 2 starts with a fresh checklist and the outstanding defect, including its before evidence and origin.</li>
+<li><strong>Record the reported repair.</strong> Find the carried defect, choose <strong>After repair</strong> and attach a staged photo of the replacement. Set <strong>Repair status</strong> to <strong>Repair reported</strong>, enter a fictional reporter name and describe the work. Save the inspection.</li>
+<li><strong>Verify the repair.</strong> Reinspect all six A7 positions. To pass A7, each must be verified as the correct fixture at its specified position. Select <strong>Verified closed</strong>, enter a different fictional verifier name and record what was checked. Save again. If G06 is still hidden, A7 stays unresolved and the linked defect cannot be verified closed.</li>
+<li><strong>Check the history.</strong> Open <strong>Round summary &amp; report</strong> and expand <strong>Previous inspections</strong>. Check that visit 1 still shows the original G05 failure and G06 uncertainty. Visit 2 shows the before and after photos and both repair decisions. A verified defect stops counting as open and stays in the history. Set its status back to <strong>Open</strong> with a name and reason if it needs rework.</li></ol>
+
+<p>The demo checks that reporter and verifier names differ. Staff identification and role permissions belong to a future internal service.</p>
+
+<h2>Read and export the round</h2>
+
+<ul><li><strong>Checks assessed</strong> counts passes and failures against applicable checks. <strong>Verified delivery</strong> counts passes against applicable checks. Approved exclusions are removed from the denominator.</li>
+<li><strong>Units present</strong> counts required fixtures confirmed in the specified positions. Missing, wrong-type and unverified units are tracked separately. Extra fixtures do not offset missing fixtures elsewhere. Check A7 in visit 1 for <strong>4 of 6 present, one confirmed missing and one unverified</strong>.</li>
+<li><strong>Rooms reviewed</strong> records whether the walk was reviewed. Defects and unresolved hold points can still prevent a room from being ready for review by the project team.</li>
+<li><strong>Visited rooms</strong> shows recorded activity. <strong>Whole round</strong> also includes untouched rooms. The summary uses each room's current visit. Prior visits are shown in the history.</li>
+<li><strong>Print / save PDF</strong> opens the browser print dialog with saved checklist results, findings, confirmed notes and photographs. Leave <strong>Previous inspections</strong> expanded when printing history. Check the tablet's print preview before saving.</li>
+<li><strong>Download JSON</strong> exports structured checks, findings, notes, pin coordinates, repair events and visit history. Images appear as metadata in JSON and as images in the printable report. Neither export publishes evidence to GitHub.</li></ul>
+
+<h2>Storage and troubleshooting</h2>
+
+<ul><li>Saved work stays in this browser profile on this device. A different tablet, laptop, browser profile or baseline has separate data. Clearing site data or using private browsing can remove saved work.</li>
+<li>If an older interface loads, refresh and look for <strong>Stage 9 return visits</strong>. If the room schedule fails to load, check the connection and reload. The demo expects a connected browser.</li>
+<li>If the camera is missing or busy, close other camera apps and check site permissions. Enter the room number manually to keep working. For dictation, check microphone permissions and local language support, or type the note.</li>
+<li>If <strong>Start return visit</strong> is disabled, commit the current inspection first. If the report omits an edit, return to the room, save the inspection and refresh the report.</li>
+<li>If a photo or draft fails to save, keep the page open and follow the storage message. Reload recovery depends on the local write completing.</li></ul>
+
+<h2>Project and development</h2>
+
+<p><a href="https://github.com/brentrichards/hospital-handover-poc">GitHub repository</a> · <a href="examples/hospital.json">B01 room schedule</a> · <a href="examples/office.svg">Example room plan</a></p>
+
+<p>The app is plain HTML, CSS and JavaScript. GitHub Pages serves the static files, and IndexedDB stores local inspections, evidence and visit history. The QR and barcode decoder is bundled with the app. Run <code>python -m http.server 8000 --bind 127.0.0.1</code> from the project directory for a local preview and open <a href="http://127.0.0.1:8000/">localhost</a>. The public demo uses HTTPS for device permissions.</p>
+
+<p>The internal service design, product review and test protocol are maintained in the local project documentation. Keep actual plans, patient or staff details and project evidence in the authorised environment.</p>
+  </main>
+</body>
+</html>

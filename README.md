@@ -1,2 +1,68 @@
-# hospital-handover-poc
-Stage 1 room lookup and plans for a fictional hospital handover demonstration.
+# Hospital room handover inspections
+
+Stage 9 is a browser-based walkthrough for a fictional Queensland hospital. Find a room, inspect it against its schedule, record the evidence, then follow outstanding defects through a return visit and verified closure.
+
+[Open the inspection app](https://brentrichards.github.io/hospital-handover-poc/) · [Open the published field guide](https://brentrichards.github.io/hospital-handover-poc/field-guide.html) · [Print the QR and Code 128 labels](examples/door-labels.svg) · [View the B02 sample schedule](examples/hospital-b02.json)
+
+Use fictional observations and staged photographs. This public demo is intended for field testing on a tablet or roving laptop. Walk review and repair verification are demo records. Clinical occupancy, building compliance and contractual acceptance require their own authorised processes.
+
+## Start a room inspection
+
+1. Allow camera access if you use **Scan room label**. Select the attached camera and point it at one printed code. QR and Code 128 are supported. If access is denied or the camera cannot focus, type the room number or select a room from the directory.
+2. Confirm the room and check its building, level and area. **W-101** is a ward room, **A-201** is a shared office and **S-301** is a store. The live app starts on baseline **B02**. Use **Open original B01 inspections** to access earlier saved work in the same browser.
+3. Open the plan or the room data sheet to check the drawing revision, expected quantities and room-specific exceptions. For a separate fictional PDF, use **View a schedule PDF** and the device's PDF viewer to zoom.
+4. Record a result against each relevant check. A counted check includes the observed quantity. A commissioning check requires an evidence reference to pass. If the room is inaccessible, select that access status and record the reason for a revisit.
+5. Use **Save inspection** to commit checklist and finding changes for the round report. **Save and mark reviewed** also requires a result for every applicable check, access to the room and confirmation of any room note.
+
+## Record findings and evidence
+
+| Finding | When to use it | What to record |
+| --- | --- | --- |
+| Defect | A required item is missing, wrong or damaged | Observation, impact, severity and the related check where applicable |
+| Enhancement | An extra item or change has been requested | Requested change, requester role, benefit and priority |
+| Clarification | The scope or evidence needs resolving | Question, next step and responsible role |
+
+A failed check or a confirmed missing or wrong-type fixture creates a linked defect draft. Add the observation and rationale and select a severity. The defect scale runs from **S1 Critical** to **S4 Minor**. Enhancement priorities run from **P1 Time-sensitive** to **P3 Optional**. If there is an immediate concern in the real world, follow the site's escalation procedure.
+
+- Add a finding note and a text location so someone else can find the issue. Open **Place plan pins** and tap or click the drawing to add numbered pins. The app stores the drawing and revision with the position.
+- Set **Photo stage** to **Before repair** or **After repair**, then choose images using **Add finding photos**. Add a caption for each photo. The app accepts up to three new photos per finding per visit and resizes each to a JPEG of at most 500 KiB.
+- Use **Open camera for photo** for a separate room-level image. Preview, retake or save it. Each visit has one room-level photo that can be downloaded as a JPEG.
+- Use **Start dictation** for the room note if the browser offers on-device speech. Australian, UK and US English are checked in that order. Install a language pack if offered, stop to review the transcript and select **Confirm note**. Typed entry is always available. Editing a confirmed note requires reconfirmation.
+- Wait for **Draft saved on this device** before reloading. Reopen the same room and baseline to recover the checklist draft, finding text, photos and pins. Select **Save inspection** to include those changes in the round report.
+
+## Worked Stage 9 example
+
+Use **A-201**, check **A7**, the six scheduled double wall power points. Each double outlet counts as one assembly.
+
+1. **Visit 1.** Mark G01–G04 present, G05 confirmed missing and G06 unable to verify. Record the discrepancy and link the defect to A7 using the draft the app created. Give it an S2 rating for this example, add a before photo and pin G05 on the room plan. Save the inspection.
+2. **Start the return visit.** Select **Start return visit** and confirm. The app archives the saved checklist, notes and evidence from visit 1. Visit 2 starts with a fresh checklist and the outstanding defect, including its before evidence and origin.
+3. **Record the reported repair.** Find the carried defect, choose **After repair** and attach a staged photo of the replacement. Set **Repair status** to **Repair reported**, enter a fictional reporter name and describe the work. Save the inspection.
+4. **Verify the repair.** Reinspect all six A7 positions. To pass A7, each must be verified as the correct fixture at its specified position. Select **Verified closed**, enter a different fictional verifier name and record what was checked. Save again. If G06 is still hidden, A7 stays unresolved and the linked defect cannot be verified closed.
+5. **Check the history.** Open **Round summary & report** and expand **Previous inspections**. Check that visit 1 still shows the original G05 failure and G06 uncertainty. Visit 2 shows the before and after photos and both repair decisions. A verified defect stops counting as open and stays in the history. Set its status back to **Open** with a name and reason if it needs rework.
+
+The demo checks that reporter and verifier names differ. Staff identification and role permissions belong to a future internal service.
+
+## Read and export the round
+
+- **Checks assessed** counts passes and failures against applicable checks. **Verified delivery** counts passes against applicable checks. Approved exclusions are removed from the denominator.
+- **Units present** counts required fixtures confirmed in the specified positions. Missing, wrong-type and unverified units are tracked separately. Extra fixtures do not offset missing fixtures elsewhere. Check A7 in visit 1 for **4 of 6 present, one confirmed missing and one unverified**.
+- **Rooms reviewed** records whether the walk was reviewed. Defects and unresolved hold points can still prevent a room from being ready for review by the project team.
+- **Visited rooms** shows recorded activity. **Whole round** also includes untouched rooms. The summary uses each room's current visit. Prior visits are shown in the history.
+- **Print / save PDF** opens the browser print dialog with saved checklist results, findings, confirmed notes and photographs. Leave **Previous inspections** expanded when printing history. Check the tablet's print preview before saving.
+- **Download JSON** exports structured checks, findings, notes, pin coordinates, repair events and visit history. Images appear as metadata in JSON and as images in the printable report. Neither export publishes evidence to GitHub.
+
+## Storage and troubleshooting
+
+- Saved work stays in this browser profile on this device. A different tablet, laptop, browser profile or baseline has separate data. Clearing site data or using private browsing can remove saved work.
+- If an older interface loads, refresh and look for **Stage 9 return visits**. If the room schedule fails to load, check the connection and reload. The demo expects a connected browser.
+- If the camera is missing or busy, close other camera apps and check site permissions. Enter the room number manually to keep working. For dictation, check microphone permissions and local language support, or type the note.
+- If **Start return visit** is disabled, commit the current inspection first. If the report omits an edit, return to the room, save the inspection and refresh the report.
+- If a photo or draft fails to save, keep the page open and follow the storage message. Reload recovery depends on the local write completing.
+
+## Project and development
+
+[GitHub repository](https://github.com/brentrichards/hospital-handover-poc) · [B01 room schedule](examples/hospital.json) · [Example room plan](examples/office.svg)
+
+The app is plain HTML, CSS and JavaScript. GitHub Pages serves the static files, and IndexedDB stores local inspections, evidence and visit history. The QR and barcode decoder is bundled with the app. Run `python -m http.server 8000 --bind 127.0.0.1` from the project directory for a local preview and open [localhost](http://127.0.0.1:8000/). The public demo uses HTTPS for device permissions.
+
+The internal service design, product review and test protocol are maintained in the local project documentation. Keep actual plans, patient or staff details and project evidence in the authorised environment.

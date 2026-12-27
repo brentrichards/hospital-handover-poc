@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 1,
+  "project": "DEMO",
+  "facility": "Example Creek Acute Hospital (fictional)",
+  "building": "East",
+  "baseline": "B02",
+  "timezone": "Australia/Brisbane",
+  "rooms": [
+    {
+      "id": "R01",
+      "number": "W-101",
+      "tag": "DEMO-R01",
+      "level": "02",
+      "area": "Ward North",
+      "name": "Single bedroom 1",
+      "template": "ward"
+    },
+    {
+      "id": "R02",
+      "number": "W-102",
+      "tag": "DEMO-R02",
+      "level": "02",
+      "area": "Ward North",
+      "name": "Single bedroom 2",
+      "template": "ward"
+    },
+    {
+      "id": "R03",
+      "number": "A-201",
+      "tag": "DEMO-R03",
+      "level": "01",
+      "area": "Administration",
+      "name": "Shared office 1",
+      "template": "office",
+      "exclusions": {
+        "A6": "V-01 omits the printer point in A-201 only"
+      }
+    },
+    {
+      "id": "R04",
+      "number": "A-202",
+      "tag": "DEMO-R04",
+      "level": "01",
+      "area": "Administration",
+      "name": "Shared office 2",
+      "template": "office"
+    },
+    {
+      "id": "R05",
+      "number": "S-301",
+      "tag": "DEMO-R05",
+      "level": "01",
+      "area": "Supply",
+      "name": "General store 1",
+      "template": "store"
+    },
+    {
+      "id": "R06",
+      "number": "S-302",
+      "tag": "DEMO-R06",
+      "level": "01",
+      "area": "Supply",
+      "name": "General store 2",
+      "template": "store"
+    }
+  ],
+  "templates": {
+    "ward": {
+      "sheet": "RDS-W-01",
+      "sheetRevision": "B",
+      "drawing": "RLS-W-01",
+      "drawingRevision": "03",
+      "plan": "ward.svg",
+      "checks": [
+        {
+          "id": "W1",
+          "criterion": "Bedside reading lights",
+          "method": "visual",
+          "discipline": "Lighting",
+          "source": "E-101 rev B · page 1",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "L01",
+              "location": "Bedhead left"
+            },
+            {
+              "id": "L02",
+              "location": "Bedhead right"
+            }
+          ]
+        },
+        {
+          "id": "W2",
+          "criterion": "Nurse call plate",
+          "method": "visual",
+          "discipline": "Electrical",
+          "source": "E-101 rev B · page 1",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "NC01",
+              "location": "Bedhead"
+            }
+          ]
+        },
+        {
+          "id": "W3",
+          "criterion": "Privacy curtain track",
+          "method": "visual",
+          "discipline": "Hardware",
+          "source": "RDS-W-01 rev B",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "CT01",
+              "location": "Ceiling around bed"
+            }
+          ]
+        },
+        {
+          "id": "W4",
+          "criterion": "Door finish free from visible damage",
+          "method": "visual"
+        },
+        {
+          "id": "W5",
+          "criterion": "Floor finish continuous at entry",
+          "method": "visual"
+        },
+        {
+          "id": "W6",
+          "criterion": "Accepted nurse call commissioning record matches room and system",
+          "method": "record",
+          "hold": true
+        },
+        {
+          "id": "W7",
+          "criterion": "Double wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "source": "E-101 rev B · page 1",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Bedhead left"
+            },
+            {
+              "id": "G02",
+              "location": "Bedhead right"
+            }
+          ]
+        },
+        {
+          "id": "W8",
+          "criterion": "Single wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "source": "E-101 rev B · page 1",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SG01",
+              "location": "Entry wall"
+            }
+          ]
+        }
+      ]
+    },
+    "office": {
+      "sheet": "RDS-A-01",
+      "sheetRevision": "B",
+      "drawing": "RLS-A-01",
+      "drawingRevision": "03",
+      "plan": "office.svg",
+      "checks": [
+        {
+          "id": "A1",
+          "criterion": "Desks installed at positions shown",
+          "method": "visual",
+          "expected": 2
+        },
+        {
+          "id": "A2",
+          "criterion": "Task chairs provided",
+          "method": "visual",
+          "expected": 2
+        },
+        {
+          "id": "A3",
+          "criterion": "Lockable cabinet provided",
+          "method": "visual",
+          "expected": 1
+        },
+        {
+          "id": "A4",
+          "criterion": "Cable covers fitted flush",
+          "method": "visual"
+        },
+        {
+          "id": "A5",
+          "criterion": "Door label matches schedule",
+          "method": "visual"
+        },
+        {
+          "id": "A6",
+          "criterion": "Printer point fitted in equipment niche",
+          "method": "visual"
+        },
+        {
+          "id": "A7",
+          "criterion": "Double wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "source": "E-201 rev C · page 2",
+          "expected": 6,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Desk 1 left"
+            },
+            {
+              "id": "G02",
+              "location": "Desk 1 right"
+            },
+            {
+              "id": "G03",
+              "location": "Desk 2 left"
+            },
+            {
+              "id": "G04",
+              "location": "Desk 2 right"
+            },
+            {
+              "id": "G05",
+              "location": "North wall"
+            },
+            {
+              "id": "G06",
+              "location": "Entry"
+            }
+          ]
+        },
+        {
+          "id": "A8",
+          "criterion": "Double data outlet",
+          "method": "visual",
+          "discipline": "Data",
+          "source": "T-201 rev A · page 1",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "DA01",
+              "location": "Desk 1"
+            },
+            {
+              "id": "DA02",
+              "location": "Desk 2"
+            }
+          ]
+        },
+        {
+          "id": "A9",
+          "criterion": "Recessed LED panel",
+          "method": "visual",
+          "discipline": "Lighting",
+          "source": "E-201 rev C · page 2",
+          "expected": 4,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "L01",
+              "location": "Ceiling northwest"
+            },
+            {
+              "id": "L02",
+              "location": "Ceiling northeast"
+            },
+            {
+              "id": "L03",
+              "location": "Ceiling southwest"
+            },
+            {
+              "id": "L04",
+              "location": "Ceiling southeast"
+            }
+          ]
+        },
+        {
+          "id": "A10",
+          "criterion": "Supply air diffuser",
+          "method": "visual",
+          "discipline": "Mechanical",
+          "source": "M-201 rev B · page 1",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "D01",
+              "location": "Ceiling west"
+            },
+            {
+              "id": "D02",
+              "location": "Ceiling east"
+            }
+          ]
+        }
+      ]
+    },
+    "store": {
+      "sheet": "RDS-S-01",
+      "sheetRevision": "B",
+      "drawing": "RLS-S-01",
+      "drawingRevision": "03",
+      "plan": "store.svg",
+      "checks": [
+        {
+          "id": "S1",
+          "criterion": "Shelf bays",
+          "method": "visual",
+          "discipline": "Joinery",
+          "source": "RDS-S-01 rev B",
+          "expected": 4,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "B01",
+              "location": "Bay 1"
+            },
+            {
+              "id": "B02",
+              "location": "Bay 2"
+            },
+            {
+              "id": "B03",
+              "location": "Bay 3"
+            },
+            {
+              "id": "B04",
+              "location": "Bay 4"
+            }
+          ]
+        },
+        {
+          "id": "S2",
+          "criterion": "Room identification sign present",
+          "method": "visual",
+          "expected": 1
+        },
+        {
+          "id": "S3",
+          "criterion": "Trolley provided",
+          "method": "visual",
+          "expected": 1
+        },
+        {
+          "id": "S4",
+          "criterion": "Shelf finishes free from visible damage",
+          "method": "visual"
+        },
+        {
+          "id": "S5",
+          "criterion": "Marked access route clear",
+          "method": "visual"
+        },
+        {
+          "id": "S6",
+          "criterion": "Floor finish continuous at entry",
+          "method": "visual"
+        },
+        {
+          "id": "S7",
+          "criterion": "Double housekeeping power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "source": "E-301 rev A · page 1",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Inside entry, right wall"
+            }
+          ]
+        },
+        {
+          "id": "S8",
+          "criterion": "Door closer",
+          "method": "visual",
+          "discipline": "Hardware",
+          "source": "A-301 rev B · page 1",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "DC01",
+              "location": "Top of entry door"
+            }
+          ]
+        },
+        {
+          "id": "S9",
+          "criterion": "Light switch",
+          "method": "visual",
+          "discipline": "Electrical",
+          "source": "E-301 rev A · page 1",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SW01",
+              "location": "Inside entry, latch side"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

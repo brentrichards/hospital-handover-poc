@@ -1,7 +1,7 @@
-import { readInspection, updateInspection, startReturnVisit, photoKey } from './room-photos.js?v=9';
+import { readInspection, updateInspection, startReturnVisit, photoKey } from './room-photos.js?v=10';
 
 import { findingEvidence } from './finding-evidence.js?v=9';
-import { repairLabels, validateRepair } from './visit-workflow.js';
+import { repairLabels, validateRepair } from './visit-workflow.js?v=10';
 import { fixtureResult } from './round-data.js?v=7';
 
 const states = [['untouched', 'Untouched'], ['pass', 'Pass'], ['fail', 'Fail'], ['unknown', 'Unable to verify']];
@@ -94,6 +94,18 @@ export function setupInspection(reopenRoom) {
     }
     field(row, type === 'enhancement' ? 'Requester role and expected benefit' : type === 'defect' ? 'Impact and severity rationale' : 'Next step and responsible role', 'rationale', value.rationale);
     field(row, 'Internal owner role (optional)', 'ownerRole', value.ownerRole);
+    field(row, 'Trade or discipline', 'trade', value.trade);
+    const due = field(row, 'Target date', 'dueDate', value.dueDate);
+    due.type = 'date';
+    field(row, 'Required action', 'action', value.action);
+    if (type !== 'defect') field(row, 'Follow-up status', 'followStatus', value.followStatus ?? 'open',
+      [['open', 'Open'], ['assessing', 'Under assessment'], ['deferred', 'Deferred'], ['closed', 'Closed'], ['declined', 'Declined']]);
+    field(row, 'Immediate concern action, contact role and time', 'escalation', value.escalation);
+    const warning = document.createElement('p');
+    warning.textContent = 'Critical defect: follow the site escalation process immediately and record the action and contact.';
+    warning.hidden = value.rating !== 'S1';
+    row.append(warning);
+    row.addEventListener('input', () => { warning.hidden = row.querySelector('[name=rating]')?.value !== 'S1'; });
     field(row, 'Finding notes', 'notes', value.notes, null, { multiline: true });
     field(row, 'Location description', 'location', value.location);
     if (type === 'defect' && value.carried) {
@@ -247,7 +259,7 @@ export function setupInspection(reopenRoom) {
       }
     }
     const now = new Date().toISOString();
-    for (const finding of entries.filter(item => item.carried)) {
+    for (const finding of entries.filter(item => item.carried && item.type === 'defect')) {
       const previous = previousFindings.find(item => item.id === finding.id);
       finding.repairHistory = validateRepair(finding, previous, results, visit, now);
     }
@@ -325,7 +337,7 @@ export function setupInspection(reopenRoom) {
   });
 
   returnButton.addEventListener('click', async () => {
-    if (returnButton.disabled || !window.confirm('Start a return visit? The current inspection will be archived and open defects will carry forward.')) return;
+    if (returnButton.disabled || !window.confirm('Start a return visit? The current inspection will be archived and outstanding findings will carry forward.')) return;
     const version = revision;
     startingVisit = true;
     fields.disabled = true;

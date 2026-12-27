@@ -1,4 +1,4 @@
-import { carryDefects } from './visit-workflow.js';
+import { carryDefects } from './visit-workflow.js?v=10';
 
 const storeName = 'photos';
 export const photoKey = (baseline, room) => baseline === 'B01' ? room.number : `DEMO:${baseline}:${room.id}:01`;

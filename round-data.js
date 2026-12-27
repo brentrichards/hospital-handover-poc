@@ -67,7 +67,7 @@ export function buildRound(schedule, records, generatedAt = new Date().toISOStri
       };
     });
     const findings = inspection.findings ?? [];
-    const openFindings = findings.filter(finding => finding.repairStatus !== 'verified');
+    const openFindings = findings.filter(finding => finding.type === 'defect' ? finding.repairStatus !== 'verified' : !['closed', 'declined'].includes(finding.followStatus));
     const note = inspection.note?.text.trim() ? inspection.note : null;
     const access = inspection.access ?? 'accessible';
     const visited = Boolean(inspection.savedAt || inspection.startedAt || note || photo);
@@ -84,7 +84,7 @@ export function buildRound(schedule, records, generatedAt = new Date().toISOStri
     if (holds.length) disposition = 'Hold';
     else if (visited) {
       if (access === 'inaccessible' || checks.some(check => ['untouched', 'unknown'].includes(check.state)) ||
-          findings.some(finding => finding.type === 'clarification')) disposition = 'Revisit';
+          openFindings.some(finding => finding.type === 'clarification')) disposition = 'Revisit';
       else if (openFindings.some(finding => finding.type === 'defect') || checks.some(check => check.state === 'fail')) disposition = 'Rectification required';
       else if (!scores.applicable) disposition = 'Scope review';
       else disposition = reviewed ? 'Ready for reviewer' : 'Review pending';
@@ -105,7 +105,7 @@ export function buildRound(schedule, records, generatedAt = new Date().toISOStri
   const visited = rooms.filter(room => room.visited);
   const findingCounts = { defect: 0, enhancement: 0, clarification: 0 };
   for (const room of rooms) for (const finding of room.findings) {
-    if (finding.repairStatus !== 'verified' && Object.hasOwn(findingCounts, finding.type)) findingCounts[finding.type]++;
+    if ((finding.type === 'defect' ? finding.repairStatus !== 'verified' : !['closed', 'declined'].includes(finding.followStatus)) && Object.hasOwn(findingCounts, finding.type)) findingCounts[finding.type]++;
   }
   return {
     schemaVersion: 1, scoringRulesVersion: 1, project: schedule.project, facility: schedule.facility,

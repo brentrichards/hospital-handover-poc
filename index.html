@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Find a room | Hospital handover</title>
   <link rel="stylesheet" href="./styles.css?v=6">
-  <script src="./app.js?v=9" type="module"></script>
+  <script src="./app.js?v=10" type="module"></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="frame header-content"><strong>Hospital handover</strong><span>Stage 9 return visits</span></div>
+    <div class="frame header-content"><strong>Hospital handover</strong><span>Stage 10 outstanding work</span></div>
   </header>
   <main class="frame">
     <p class="notice">Fictional rooms and plans only. Room searches stay on this device.</p>
@@ -26,9 +26,27 @@
     <div class="actions">
       <button id="scan" type="button" disabled>Scan room label</button>
       <button id="open-round" type="button" disabled>Round summary &amp; report</button>
+      <button id="open-register" type="button" disabled>Outstanding work</button>
       <a href="./field-guide.html" target="_blank" rel="noopener">Field guide</a>
       <a href="./examples/door-labels.svg">Printable test labels</a>
     </div>
+    <section id="register" class="panel" hidden aria-labelledby="register-title">
+      <h2 id="register-title">Outstanding work</h2>
+      <p>Saved inspections on this device. Open a room to update a finding.</p>
+      <div id="register-summary"></div>
+      <label for="register-search">Search room, finding, trade or owner</label><input id="register-search" type="search">
+      <label for="register-type">Type</label><select id="register-type"><option value="">All types</option><option value="defect">Defect</option><option value="enhancement">Enhancement</option><option value="clarification">Clarification</option></select>
+      <label for="register-status">Status</label><select id="register-status"><option value="outstanding">Outstanding</option><option value="all">All statuses</option><option value="reported">Repair reported</option><option value="closed">Closed</option></select>
+      <label for="register-room">Room</label><select id="register-room"><option value="">All rooms</option></select>
+      <label for="register-area">Area</label><select id="register-area"><option value="">All areas</option></select>
+      <label for="register-trade">Trade</label><select id="register-trade"><option value="">All trades</option></select>
+      <label for="register-owner">Owner role</label><select id="register-owner"><option value="">All owners</option></select>
+      <label for="register-rating">Severity or priority</label><select id="register-rating"><option value="">All ratings</option></select>
+      <button id="register-refresh" type="button">Refresh saved findings</button>
+      <button id="register-export" type="button">Export filtered CSV</button>
+      <button id="register-print" type="button">Print filtered work list</button>
+      <div id="register-list"></div>
+    </section>
     <section id="camera" class="panel" aria-labelledby="camera-title" hidden>
       <h2 id="camera-title"></h2>
       <p>Use fictional labels and staged objects for this demo.</p>

@@ -82,3 +82,9 @@ a { color: var(--accent); }
 #checks { list-style: none; padding: 0; margin-bottom: 0; }
 #checks li { border-top: 1px solid var(--border); padding: .65rem 0; }
 #checks small { display: block; font-size: .9rem; }
+@media print {
+  body.printing-register header, body.printing-register main > :not(#register), body.printing-register #register button,
+  body.printing-register #register label, body.printing-register #register input, body.printing-register #register select,
+  body.printing-register #round-view { display: none !important; }
+  body.printing-register #register { display: block !important; }
+}

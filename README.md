@@ -51,6 +51,14 @@ The demo checks that reporter and verifier names differ. Staff identification an
 - **Print / save PDF** opens the browser print dialog with saved checklist results, findings, confirmed notes and photographs. Leave **Previous inspections** expanded when printing history. Check the tablet's print preview before saving.
 - **Download JSON** exports structured checks, findings, notes, pin coordinates, repair events and visit history. Images appear as metadata in JSON and as images in the printable report. Neither export publishes evidence to GitHub.
 
+## Outstanding work register
+
+Select **Outstanding work** to see saved findings across the current baseline. Search the description, room, finding reference, trade or owner, or use the room, area, trade, owner, rating, type and status filters. The summary counts outstanding findings, critical findings, overdue items and repairs awaiting verification. Dates are assessed in Brisbane time. Use **Refresh saved findings** after making changes in an inspection.
+
+Each finding can record a trade, internal owner role, target date and required action. Enhancements and clarifications have follow-up statuses. Outstanding findings carry into the next visit, and the register includes earlier closed findings when all statuses are selected. Open a room to inspect or change its findings. A critical S1 defect shows an immediate escalation reminder. Record the action, contact role and time in the finding.
+
+**Export filtered CSV** downloads the matching rows for use in a spreadsheet. **Print filtered work list** prints the matching register, including a trade-specific list when a trade filter is selected. CSV excludes photographs, notes and plan pins. Use the inspection report and JSON export for more detail. The register reads saved inspections and does not include unsaved drafts.
+
 ## Storage and troubleshooting
 
 - Saved work stays in this browser profile on this device. A different tablet, laptop, browser profile or baseline has separate data. Clearing site data or using private browsing can remove saved work.

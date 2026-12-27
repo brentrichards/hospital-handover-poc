@@ -1,5 +1,5 @@
-import { readRound } from './room-photos.js?v=9';
-import { buildRound } from './round-data.js?v=9';
+import { readRound } from './room-photos.js?v=10';
+import { buildRound } from './round-data.js?v=10';
 import { repairLabels } from './visit-workflow.js';
 
 const stateNames = { untouched: 'Untouched', pass: 'Pass', fail: 'Fail', unknown: 'Unable to verify', excluded: 'Excluded' };
@@ -80,6 +80,9 @@ function renderRoom(parent, room, photoUrl, evidenceUrls) {
       node('p', finding.description, entry);
       node('p', finding.rationale, entry);
       if (finding.ownerRole) node('p', `Owner · ${finding.ownerRole}`, entry);
+      if (finding.trade || finding.dueDate || finding.action) node('p', [finding.trade, finding.dueDate && `Due ${finding.dueDate}`, finding.action].filter(Boolean).join(' · '), entry);
+      if (finding.escalation) node('p', `Escalation · ${finding.escalation}`, entry);
+      if (finding.type !== 'defect') node('p', `Follow-up · ${finding.followStatus || 'open'}`, entry);
       if (finding.location) node('p', `Location · ${finding.location}`, entry);
       if (finding.notes) node('p', finding.notes, entry).className = 'report-note';
       if (finding.type === 'defect') node('p', repairLabels[finding.repairStatus ?? 'open'], entry);

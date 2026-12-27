@@ -6,7 +6,7 @@ export const repairLabels = {
 
 export function carryDefects(findings, visit) {
   return (findings ?? [])
-    .filter(finding => finding.type === 'defect' && finding.repairStatus !== 'verified')
+    .filter(finding => finding.type === 'defect' ? finding.repairStatus !== 'verified' : !['closed', 'declined'].includes(finding.followStatus))
     .map(finding => ({
       ...finding,
       id: finding.id ?? crypto.randomUUID(),

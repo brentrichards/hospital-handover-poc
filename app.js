@@ -1,9 +1,10 @@
 import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
-import { setupRoomPhotos, readInspection, updateInspection, photoKey } from './room-photos.js?v=9';
-import { setupInspection } from './inspection.js?v=9';
-import { setupRound } from './round-report.js?v=9';
+import { setupRoomPhotos, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
+import { setupInspection } from './inspection.js?v=10';
+import { setupRegister } from './register.js?v=10';
+import { setupRound } from './round-report.js?v=10';
 
 const element = id => document.getElementById(id);
 const legacy = new URLSearchParams(location.search).get('baseline') === 'B01';
@@ -188,6 +189,7 @@ try {
     notes.cancel();
     return inspection.hasUnsavedChanges();
   });
+  setupRegister(schedule, room => { if (!inspection.canLeave() || !camera.canLeave()) return; showRoom(room); element('details').scrollIntoView(); });
 } catch {
   element('facility').textContent = 'The room schedule could not be loaded. Check the connection and reload this page.';
 }

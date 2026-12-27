@@ -15,6 +15,10 @@ function ratio(numerator, denominator) {
   return denominator ? `${numerator}/${denominator} · ${(100 * numerator / denominator).toFixed(1)}%` : 'N/A';
 }
 
+function counted(count, noun) {
+  return `${count} ${noun}${count === 1 ? '' : 's'}`;
+}
+
 function scoreTable(parent, round) {
   const wrapper = node('div', undefined, parent);
   wrapper.className = 'score-scroll';
@@ -96,6 +100,7 @@ export function setupRound(schedule, onOpen) {
   let revision = 0;
   let photoUrls = [];
   let exportUrl;
+  let unsaved = false;
 
   function clearPhotos() {
     for (const url of photoUrls) if (url) URL.revokeObjectURL(url);
@@ -126,10 +131,13 @@ export function setupRound(schedule, onOpen) {
       node('h2', 'Round summary', report);
       scoreTable(report, round);
       node('p', `${round.visited.rooms} visited · ${round.wholeRound.rooms - round.visited.rooms} untouched · ${round.rooms.filter(room => room.disposition === 'Hold').length} on hold`, report);
-      node('p', `${round.wholeRound.knownShortage} confirmed units short · ${round.wholeRound.unknownLines} counted checks with unknown quantities`, report);
-      node('p', `${round.findingCounts.defect} defects · ${round.findingCounts.enhancement} enhancements · ${round.findingCounts.clarification} clarifications`, report);
+      node('p', `${counted(round.wholeRound.knownShortage, 'confirmed unit')} short · ${counted(round.wholeRound.unknownLines, 'counted check')} with unknown quantities`, report);
+      node('p', Object.entries(round.findingCounts).map(([kind, count]) => counted(count, kind)).join(' · '), report);
       round.rooms.forEach((room, index) => renderRoom(report, room, photoUrls[index]));
-      status.textContent = 'Snapshot of saved inspections. JSON includes photo references and excludes image files.';
+      status.textContent = [
+        unsaved ? 'Unsaved checklist or finding changes are omitted. Return to the room and save them to include them.' : 'Snapshot of saved inspections.',
+        'JSON includes photo references and excludes image files.',
+      ].join(' ');
       download.disabled = false;
       await Promise.allSettled(Array.from(report.querySelectorAll('img'), image => image.decode()));
       if (version === revision) {
@@ -142,7 +150,9 @@ export function setupRound(schedule, onOpen) {
   }
 
   open.addEventListener('click', () => {
-    onOpen();
+    const result = onOpen();
+    if (result === null) return;
+    unsaved = result;
     main.hidden = true;
     view.hidden = false;
     close.focus();

@@ -207,5 +207,5 @@ export function setupInspection() {
     return !dirty || window.confirm('Leave this room and discard unsaved checklist and finding changes?');
   }
 
-  return { selectRoom, canLeave };
+  return { selectRoom, canLeave, hasUnsavedChanges: () => dirty || saving };
 }

@@ -1,9 +1,9 @@
 import { findRooms } from './room-lookup.mjs';
-import { setupCamera } from './camera.js?v=3.2';
+import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=4';
 import { setupRoomPhotos, readInspection, updateInspection } from './room-photos.js?v=5';
-import { setupInspection } from './inspection.js?v=5';
-import { setupRound } from './round-report.js';
+import { setupInspection } from './inspection.js?v=6';
+import { setupRound } from './round-report.js?v=6';
 
 const element = id => document.getElementById(id);
 const scheduleUrl = new URL('./examples/hospital.json', import.meta.url);
@@ -34,7 +34,13 @@ element('photo').addEventListener('click', () => {
   notes.cancel();
   camera.open(confirmedRoom.number);
 });
-element('dictate').addEventListener('click', () => camera.close(), { capture: true });
+element('dictate').addEventListener('click', event => {
+  if (!camera.canLeave()) {
+    event.stopImmediatePropagation();
+    return;
+  }
+  camera.close();
+}, { capture: true });
 
 let pdfUrl;
 element('pdf-file').addEventListener('change', event => {
@@ -72,6 +78,7 @@ function choice(room, action, verb = '') {
 }
 
 function offer(matches) {
+  if (!camera.canLeave()) return;
   camera.close();
   if (!inspection.canLeave()) return;
   inspection.selectRoom();
@@ -169,8 +176,10 @@ try {
   element('find').disabled = false;
   element('scan').disabled = false;
   setupRound(schedule, () => {
+    if (!camera.canLeave()) return null;
     camera.close();
     notes.cancel();
+    return inspection.hasUnsavedChanges();
   });
 } catch {
   element('facility').textContent = 'The room schedule could not be loaded. Check the connection and reload this page.';

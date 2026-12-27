@@ -158,6 +158,7 @@ export function setupCamera(onCode, onSave) {
   }
 
   function open(photoRoom) {
+    if (!canLeave()) return;
     room = photoRoom;
     opener = document.activeElement;
     byId('camera-title').textContent = room ? `Photo · ${room}` : 'Scan room label';
@@ -165,6 +166,10 @@ export function setupCamera(onCode, onSave) {
     discard.focus();
     panel.scrollIntoView({ block: 'nearest' });
     void start();
+  }
+
+  function canLeave() {
+    return !photoBlob || window.confirm('Discard the unsaved photo preview?');
   }
 
   lens.addEventListener('change', () => { void start(lens.value); });
@@ -223,6 +228,8 @@ export function setupCamera(onCode, onSave) {
     }, 'image/jpeg', 0.72);
   });
   window.addEventListener('pagehide', close);
-  document.addEventListener('visibilitychange', () => { if (document.hidden && stream) close(); });
-  return { open, close };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !panel.hidden && !photoBlob) close();
+  });
+  return { open, close, canLeave };
 }

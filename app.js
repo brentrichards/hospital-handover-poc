@@ -3,8 +3,8 @@ import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
 import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
-import { setupInspection } from './inspection.js?v=19';
-import { setupRegister } from './register.js?v=11';
+import { setupInspection } from './inspection.js?v=20';
+import { setupRegister } from './register.js?v=20';
 import { setupRound } from './round-report.js?v=19';
 
 const element = id => document.getElementById(id);
@@ -222,7 +222,7 @@ function evidenceEditor(target, openField) {
         const blob = await compress(file);
         photo = { blob, attachedAt: new Date().toISOString() };
         drawPhoto();
-        feedback.textContent = 'Photo ready. Select Apply to item to keep it.';
+        feedback.textContent = 'Photo ready to attach.';
       } catch {
         feedback.textContent = 'Could not prepare this image. Try a smaller JPEG or PNG.';
       } finally {
@@ -246,6 +246,56 @@ function evidenceEditor(target, openField) {
   element('fixture-field').onclick = () => {
     apply();
     openField();
+  };
+  const raise = element('raise-defect');
+  const form = element('plan-defect');
+  const existing = inspection.openDefect(target);
+  const observation = element('defect-observation');
+  const impact = element('defect-impact');
+  const rating = element('defect-rating');
+  const error = element('defect-error');
+  function defectMode(active) {
+    form.hidden = !active;
+    raise.hidden = element('results').hidden = element('item-apply').hidden =
+      element('fixture-field').hidden = editor.querySelector('small').hidden = active;
+    if (active) {
+      editor.open = true;
+      if (!observation.value) observation.value = note.value.trim().slice(0, 1000);
+      observation.focus();
+      form.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  form.reset();
+  error.textContent = '';
+  defectMode(false);
+  rating.onchange = () => { element('critical-notice').hidden = rating.value !== 'S1'; };
+  rating.onchange();
+  raise.textContent = existing ? 'Open linked defect' : 'Raise defect';
+  raise.onclick = () => {
+    if (existing) {
+      apply();
+      existing.scrollIntoView({ block: 'start' });
+      existing.querySelector('[name=description]').focus({ preventScroll: true });
+    } else defectMode(true);
+  };
+  element('defect-back').onclick = () => defectMode(false);
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (busy) return;
+    const details = { description: observation.value.trim(), rating: rating.value, rationale: impact.value.trim() };
+    if (!details.description || !details.rationale) {
+      error.textContent = 'Enter an observation and impact.';
+      return;
+    }
+    try {
+      if (!inspection.raiseDefect(target, details, note.value.trim(), photo)) return;
+      dialog.close();
+      syncMarkers();
+      element('inspection-form').requestSubmit(element('save-from-plan'));
+      element('plan-message').scrollIntoView({ block: 'center' });
+    } catch (err) {
+      error.textContent = err.message;
+    }
   };
   dialog.showModal();
   dialog.scrollTop = 0;

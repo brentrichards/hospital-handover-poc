@@ -61,11 +61,13 @@ export function setupInspection(reopenRoom) {
     const version = ++draftVersion;
     const roomRevision = revision;
     draftPending = true;
+    delete status.dataset.validation;
     status.textContent = 'Saving recovery draft…';
     updateInspection(room, { draft: snapshot() }, visit).then(() => {
       if (revision !== roomRevision || version !== draftVersion) return;
       draftFailed = false;
       draftPending = false;
+      if (saving || status.dataset.validation === 'error') return;
       status.textContent = 'Draft saved on this device. Save inspection to include changes in the report.';
     }, () => {
       if (revision !== roomRevision || version !== draftVersion) return;
@@ -75,15 +77,23 @@ export function setupInspection(reopenRoom) {
     });
   }
 
+  function photoFits(size) {
+    const total = [...evidenceByRow.values()].flatMap(item => item.evidence.photos)
+      .filter(photo => (photo.visit ?? 1) === visit)
+      .reduce((sum, photo) => sum + photo.blob.size, 0);
+    return total + size <= 3000 * 1024;
+  }
+
   function addFinding(type, value = {}) {
     const row = document.createElement('div');
     row.className = 'finding-row';
     row.dataset.type = type;
+    if (value.planItem) row.dataset.planItem = value.planItem;
     row.dataset.carried = value.carried ? 'yes' : '';
     row.dataset.originalVisit = value.originalVisit ?? visit;
     row.dataset.findingId = value.id ?? crypto.randomUUID();
     const heading = document.createElement('h5');
-    heading.textContent = names[type];
+    heading.textContent = value.planItem ? names[type] + ' · ' + value.location : names[type];
     row.append(heading);
     field(row, 'Related check', 'checkId', value.checkId,
       [['', 'Room level'], ...checks.map(check => [check.id, `${check.id} · ${check.criterion}`])]);
@@ -106,7 +116,7 @@ export function setupInspection(reopenRoom) {
     warning.hidden = value.rating !== 'S1';
     row.append(warning);
     row.addEventListener('input', () => { warning.hidden = row.querySelector('[name=rating]')?.value !== 'S1'; });
-    field(row, 'Finding notes', 'notes', value.notes, null, { multiline: true });
+    field(row, 'Finding notes', 'notes', value.notes, null, { multiline: true }).maxLength = 2000;
     field(row, 'Location description', 'location', value.location);
     if (type === 'defect' && value.carried) {
       const original = document.createElement('p');
@@ -117,12 +127,7 @@ export function setupInspection(reopenRoom) {
       field(row, 'Repair or verification details', 'repairReason', value.repairReason);
     }
     findings.append(row);
-    const editor = findingEvidence(row, value, plan, markDirty, size => {
-      const total = [...evidenceByRow.values()].flatMap(item => item.evidence.photos)
-        .filter(photo => (photo.visit ?? 1) === visit)
-        .reduce((sum, photo) => sum + photo.blob.size, 0);
-      return total + size <= 3000 * 1024;
-    }, visit);
+    const editor = findingEvidence(row, value, plan, markDirty, photoFits, visit);
     evidenceByRow.set(row, editor);
     const remove = document.createElement('button');
     remove.type = 'button';
@@ -133,6 +138,61 @@ export function setupInspection(reopenRoom) {
       row.dataset.automatic = 'yes';
       row.addEventListener('input', () => delete row.dataset.automatic);
     }
+    return row;
+  }
+
+  function planItemKey(target) {
+    return typeof target === 'string' ? 'fixture:' + target : locations.get(target)?.itemId;
+  }
+
+  function openDefect(target) {
+    const key = planItemKey(target);
+    return key && [...findings.children].find(row => row.dataset.planItem === key &&
+      row.querySelector('[name=repairStatus]')?.value !== 'verified');
+  }
+
+  function raiseDefect(target, details, note, photo) {
+    if (fields.disabled || openDefect(target)) return;
+    if (photo && !photoFits(photo.blob.size)) {
+      throw new Error('The finding photo limit for this visit is full. Remove a finding photo or choose a smaller image.');
+    }
+    const extra = typeof target !== 'string' && placedItems().find(item => item.row === target);
+    const check = checks.find(c => extra ? c.id === extra.checkId : c.fixtures?.some(f => f.id === target));
+    const fixture = check?.fixtures?.find(f => f.id === target);
+    const pin = extra ? extra.pin : {
+      drawing: plan.drawing, revision: plan.revision,
+      x: fixture.point[0] / 10, y: fixture.point[1] / 8,
+    };
+    const location = extra ? ['Extra item', extra.item, extra.details, pin.x + '% across, ' + pin.y + '% down'].filter(Boolean).join(' · ')
+      : [target, check.criterion, fixture.location].join(' · ');
+    const photos = photo ? [{ ...photo, id: crypto.randomUUID(), phase: 'before', visit,
+      capturedAt: photo.attachedAt, caption: location.slice(0, 240) }] : [];
+    // Replace only an untouched automatic draft for this check. Preserve edited findings.
+    const placeholder = !extra && [...findings.children].find(row => {
+      const evidence = evidenceByRow.get(row).evidence;
+      return row.dataset.automatic && row.querySelector('[name=checkId]').value === check.id &&
+        !evidence.photos.length && !evidence.pins.length;
+    });
+    const row = addFinding('defect', {
+      ...details, notes: note, planItem: planItemKey(target), location, pins: [pin], photos,
+      checkId: check?.id ?? '', trade: check?.discipline ?? '',
+    });
+    if (placeholder) {
+      evidenceByRow.get(placeholder).releasePhotos();
+      evidenceByRow.delete(placeholder);
+      placeholder.remove();
+    }
+    if (fixture) {
+      const checkRow = rows.querySelector('[data-id="' + check.id + '"]');
+      const position = checkRow.querySelector('[name="position-' + target + '"]');
+      const reason = checkRow.querySelector('[name=reason]');
+      if (!reason.value.trim() && ['missing', 'wrong', 'unknown'].includes(position.value)) {
+        reason.value = details.description.slice(0, reason.maxLength);
+      }
+    }
+    setEvidence(target, note, photo);
+    markDirty();
+    return row;
   }
 
   function showAccess() {
@@ -191,7 +251,7 @@ export function setupInspection(reopenRoom) {
     const quantity = field(row, 'Quantity', 'count', item.count ?? '1', null, { numeric: true });
     quantity.min = '1';
     if (item.pin) {
-      locations.set(row, { pin: item.pin, checkId: item.checkId, evidence: item.evidence });
+      locations.set(row, { itemId: item.itemId ?? crypto.randomUUID(), pin: item.pin, checkId: item.checkId, evidence: item.evidence });
       quantity.readOnly = true;
       name.readOnly = Boolean(item.checkId);
       const badge = document.createElement('strong');
@@ -341,7 +401,7 @@ export function setupInspection(reopenRoom) {
 
   function snapshot() {
     const entries = Array.from(findings.children, row => ({
-      type: row.dataset.type, id: row.dataset.findingId, carried: Boolean(row.dataset.carried),
+      planItem: row.dataset.planItem, type: row.dataset.type, id: row.dataset.findingId, carried: Boolean(row.dataset.carried),
       automatic: row.dataset.automatic === 'yes', originalVisit: Number(row.dataset.originalVisit), ...values(row), ...evidenceByRow.get(row).evidence,
     }));
     const results = Object.fromEntries(Array.from(rows.querySelectorAll('[data-id]'), row => {
@@ -460,9 +520,9 @@ export function setupInspection(reopenRoom) {
       fields.disabled = true;
       status.textContent = 'Saving inspection…';
       await updateInspection(room, { ...record, draft: null }, visit);
-      draftVersion++;
-      draftFailed = false;
       if (version !== revision) return;
+      draftVersion++;
+      draftPending = draftFailed = false;
       dirty = false;
       savedAt = record.savedAt;
       previousFindings = record.findings;
@@ -470,6 +530,7 @@ export function setupInspection(reopenRoom) {
         ? 'Inspection saved. Critical defect recorded. Follow the site escalation process for immediate concerns.'
         : record.reviewedAt ? 'Inspection saved and marked reviewed.' : 'Inspection saved on this device.';
     } catch (error) {
+      if (version === revision) status.dataset.validation = 'error';
       if (version === revision) status.textContent = saving
         ? 'Could not save the inspection. Your edits are still here. Try again.'
         : error.message;
@@ -511,5 +572,5 @@ export function setupInspection(reopenRoom) {
     return !saving && !startingVisit && (!draftFailed || window.confirm('The recovery draft could not be saved. Leave this room anyway?'));
   }
 
-  return { selectRoom, evidenceFor, setEvidence, placeItem, placedItems, canLeave, hasUnsavedChanges: () => dirty || saving };
+  return { selectRoom, openDefect, raiseDefect, evidenceFor, setEvidence, placeItem, placedItems, canLeave, hasUnsavedChanges: () => dirty || saving };
 }

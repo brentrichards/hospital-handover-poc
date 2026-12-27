@@ -343,3 +343,14 @@ main:has(#register:not([hidden])) > :not(#register) { display: none; }
 .item-evidence figcaption { font-weight: 650; }
 .item-evidence .report-note { margin: 6px 0; }
 .plan-key .evidence-key { color: #027788; }
+#raise-defect { width: 100%; margin-top: 12px; color: #a02826; border-color: #dfaca7; background: #fff5f4; }
+#plan-defect { padding-top: 16px; }
+#plan-defect p { font-size: 14px; }
+#plan-defect button[type=submit] { background: #a12a24; color: white; }
+#plan-defect #critical-notice, #plan-defect #defect-error { color: #a12a24; font-weight: 600; }
+#register-list figure { display: inline-block; vertical-align: top; margin: 0 12px 16px 0; width: min(320px,100%); break-inside: avoid; }
+#register-list img { max-width: 100%; max-height: 230px; border-radius: 6px; display: block; }
+#register-list figcaption { font-size: 13px; margin-top: 5px; color: var(--muted); }
+#register-list article button { display: flex; }
+#register-list article p { white-space: pre-wrap; }
+@media print { #register-list img { max-height: 65mm; } }

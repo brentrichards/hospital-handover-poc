@@ -4,6 +4,11 @@ export function setupRegister(schedule, openRoom) {
   const get = id => document.getElementById(id);
   const panel = get('register');
   let entries = [];
+  const photoUrls = new Set();
+  function releasePhotos() {
+    for (const url of photoUrls) URL.revokeObjectURL(url);
+    photoUrls.clear();
+  }
   const statusOf = finding => finding.type === 'defect' ? (finding.repairStatus || 'open') : (finding.followStatus || 'open');
   const closed = finding => ['verified', 'closed', 'declined'].includes(statusOf(finding));
   const today = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Australia/Brisbane', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
@@ -19,11 +24,12 @@ export function setupRegister(schedule, openRoom) {
         (!dimensions.room || room.number === dimensions.room) && (!dimensions.area || room.area === dimensions.area) &&
         (!dimensions.trade || finding.trade === dimensions.trade) && (!dimensions.owner || finding.ownerRole === dimensions.owner) && (!dimensions.rating || finding.rating === dimensions.rating) &&
         (state === 'all' || (state === 'outstanding' ? !closed(finding) : state === 'closed' ? closed(finding) : status === state)) &&
-        [room.number, room.name, room.area, finding.id, finding.description, finding.trade, finding.ownerRole, finding.rating, status].join(' ').toLowerCase().includes(query);
+        [room.number, room.name, room.area, finding.id, finding.description, finding.location, finding.notes, finding.trade, finding.ownerRole, finding.rating, status].join(' ').toLowerCase().includes(query);
     });
   }
   function render() {
     const list = get('register-list');
+    releasePhotos();
     list.replaceChildren();
     const shown = filtered();
     const active = shown.filter(({finding}) => !closed(finding));
@@ -40,14 +46,29 @@ export function setupRegister(schedule, openRoom) {
     for (const {room, finding} of shown) {
       const article = document.createElement('article'); article.className = 'finding-row';
       const title = document.createElement('strong'); title.textContent = `${room.number} · ${finding.type} · ${finding.rating || ''} · ${statusOf(finding)}${overdue(finding) ? ' · OVERDUE' : ''}`; article.append(title);
-      for (const value of [finding.description, `Reference ${finding.id || 'Created before finding IDs'}`, [finding.trade, finding.ownerRole, finding.dueDate, finding.action].filter(Boolean).join(' · ')]) {
+      for (const value of [finding.location, finding.description, finding.notes && finding.notes !== finding.description && `Note · ${finding.notes}`, `Reference ${finding.id || 'Created before finding IDs'}`, [finding.trade, finding.ownerRole, finding.dueDate, finding.action].filter(Boolean).join(' · ')]) {
         if (value) { const p = document.createElement('p'); p.textContent = value; article.append(p); }
+      }
+      for (const photo of finding.photos ?? []) {
+        if (!(photo.blob instanceof Blob)) continue;
+        const figure = document.createElement('figure');
+        const image = document.createElement('img');
+        const caption = document.createElement('figcaption');
+        const url = URL.createObjectURL(photo.blob);
+        photoUrls.add(url);
+        image.src = url;
+        image.alt = photo.caption || finding.location || 'Defect photo';
+        caption.textContent = [photo.phase === 'after' ? 'After repair' : 'Before repair',
+          'Visit ' + (photo.visit ?? 1), photo.caption].filter(Boolean).join(' · ');
+        figure.append(image, caption);
+        article.append(figure);
       }
       const button = document.createElement('button'); button.type = 'button'; button.textContent = `Open ${room.number}`;
       button.onclick = () => openRoom(room); article.append(button); list.append(article);
     }
   }
   async function refresh() {
+    releasePhotos();
     get('register-list').textContent = 'Loading saved inspections…';
     try {
       const records = await readRound(schedule.baseline, schedule.rooms);
@@ -76,12 +97,14 @@ export function setupRegister(schedule, openRoom) {
   };
   get('register-refresh').onclick = refresh;
   for (const id of ['register-search', 'register-type', 'register-status', 'register-room', 'register-area', 'register-trade', 'register-owner', 'register-rating']) get(id).addEventListener('input', render);
-  get('register-print').onclick = () => {
+  get('register-print').onclick = async () => {
+    await Promise.allSettled(Array.from(get('register-list').querySelectorAll('img'), img => img.decode()));
+    if (panel.hidden) return;
     document.body.classList.add('printing-register');
     try { window.print(); } finally { document.body.classList.remove('printing-register'); }
   };
   get('register-export').onclick = () => {
-    const rows = [['Room','Area','Reference','Type','Rating','Status','Description','Trade','Owner','Due','Action'], ...filtered().map(({room, finding}) => [room.number, room.area, finding.id, finding.type, finding.rating, statusOf(finding), finding.description, finding.trade, finding.ownerRole, finding.dueDate, finding.action])];
+    const rows = [['Room','Area','Reference','Type','Rating','Status','Description','Trade','Owner','Due','Action','Location','Notes','Photos'], ...filtered().map(({room, finding}) => [room.number, room.area, finding.id, finding.type, finding.rating, statusOf(finding), finding.description, finding.trade, finding.ownerRole, finding.dueDate, finding.action, finding.location, finding.notes, finding.photos?.length ?? 0])];
     const csv = rows.map(row => row.map(value => { let text = String(value ?? ''); if (/^[\s\x00-\x1f]*[=+@\-\t\r]/.test(text)) text = "'" + text; return '"' + text.replaceAll('"','""') + '"'; }).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob(['\ufeff', csv], {type:'text/csv;charset=utf-8'}));
     const a = document.createElement('a'); a.href = url; a.download = 'outstanding-work.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);

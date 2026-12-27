@@ -1,5 +1,5 @@
 import { readRound } from './room-photos.js?v=10';
-import { buildRound } from './round-data.js?v=10';
+import { buildRound } from './round-data.js?v=12';
 import { repairLabels } from './visit-workflow.js';
 
 const stateNames = { untouched: 'Untouched', pass: 'Pass', fail: 'Fail', unknown: 'Unable to verify', excluded: 'Excluded' };
@@ -62,6 +62,7 @@ function renderRoom(parent, room, photoUrl, evidenceUrls) {
       ? ` · ${check.observed ?? 'Unknown'} / ${check.expected} units` : '';
     const details = [check.exclusion, check.reason, check.evidence && `Evidence ${check.evidence}`].filter(Boolean).join(' · ');
     const item = node('li', `${check.id} · ${check.criterion} · ${stateNames[check.state]}${quantity}${details ? ' · ' + details : ''}`, checks);
+    if (check.extra) node('strong', ` · ${check.extra} extra${check.fixtures ? ' outside required positions' : ' beyond spec'}`, item);
     if (check.fixtures && check.state !== 'excluded') {
       node('p', check.source, item);
       const positions = node('ul', undefined, item);
@@ -70,6 +71,11 @@ function renderRoom(parent, room, photoUrl, evidenceUrls) {
         node('li', `${fixture.id} · ${fixture.location} · ${labels[check.positions?.[fixture.id]] ?? 'Untouched'}`, positions);
       }
     }
+  }
+  if (room.inventory.length) {
+    node('h3', 'Extra inventory outside the data sheet', section);
+    const list = node('ul', undefined, section);
+    for (const item of room.inventory) node('li', [`${item.count} × ${item.item}`, item.details].filter(Boolean).join(' · '), list);
   }
   if (room.findings.length) {
     node('h3', 'Findings', section);
@@ -191,12 +197,14 @@ export function setupRound(schedule, onOpen) {
   }
 
   open.addEventListener('click', () => {
+    if (!view.hidden) return;
     const result = onOpen();
     if (result === null) return;
     unsaved = result;
     main.hidden = true;
     view.hidden = false;
     close.focus();
+    document.body.scrollIntoView();
     void refresh();
   });
   close.addEventListener('click', () => {

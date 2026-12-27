@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inspector walkthrough | Hospital handover</title>
-  <link rel="stylesheet" href="./styles.css?v=demo">
+  <link rel="stylesheet" href="./styles.css?v=12">
   <style>
-    main { max-width: 52rem; padding-bottom: 3rem; }
+    main.frame { padding-top: 2rem; max-width: 52rem; padding-bottom: 3rem; }
     h2 { margin-top: 2rem; }
     li { margin-bottom: .6rem; }
-    table { border-collapse: collapse; width: 100%; text-align: left; }
+    table { display: block; overflow-x: auto; border-collapse: collapse; width: 100%; text-align: left; }
     th, td { padding: .65rem; border: 1px solid var(--border); vertical-align: top; }
     th { background: #e4eff1; }
   </style>
 </head>
 <body>
-  <header class="site-header"><div class="frame header-content"><strong>Hospital handover</strong><a style="color:white" href="./">Back to inspections</a></div></header>
+  <header class="site-header"><div class="frame header-content"><strong>Hospital handover</strong><a href="./">Back to inspections</a></div></header>
   <main class="frame">
 <h1>Inspector walkthrough</h1>
 
@@ -29,7 +29,7 @@
 <li>Find and confirm <strong>A-201</strong> by typing the room number or scanning its label. Open <strong>Plan and data sheet</strong>, then return to the <strong>Checklist</strong> and find A7, the six double wall power points.</li>
 <li>For A7, mark G01–G04 present, G05 missing and G06 unable to verify. Record why, then complete the linked defect under <strong>Findings</strong>. Use S2 for this exercise, set the trade to Electrical, and add a staged photo or a plan pin. Select <strong>Save inspection</strong>.</li>
 <li>Find and confirm <strong>W-101</strong>. Add an enhancement for an extra shelf, record the reason and priority, and set the trade to Joinery. Try dictating or typing a room note, confirm it, then save the inspection.</li>
-<li>Open <strong>Outstanding work</strong>. Filter by Electrical and check that the office defect is the only result from this exercise. Try <strong>Export filtered CSV</strong> or <strong>Print filtered work list</strong>. Open <strong>Round summary &amp; report</strong> for both rooms and their inspection evidence.</li>
+<li>Open <strong>Outstanding work</strong>. Filter by Electrical and check that the office defect is the only result from this exercise. Try <strong>Export filtered CSV</strong> or <strong>Print filtered work list</strong>. Open <strong>Round report</strong> for both rooms and their inspection evidence.</li>
 </ol>
 </section>
 
@@ -37,10 +37,10 @@
 <summary>More about inspections, evidence and return visits</summary>
 <h2>Start a room inspection</h2>
 
-<ol><li>Allow camera access if you use <strong>Scan room label</strong>. Select the attached camera and point it at one printed code. QR and Code 128 are supported. If access is denied or the camera cannot focus, type the room number or select a room from the directory.</li>
+<ol><li>Allow camera access if you use <strong>Scan label</strong>. Select the attached camera and point it at one printed code. QR and Code 128 are supported. If access is denied or the camera cannot focus, type the room number or select a room from the directory.</li>
 <li>Confirm the room and check its building, level and area. <strong>W-101</strong> is a ward room, <strong>A-201</strong> is a shared office and <strong>S-301</strong> is a store. The live app starts on baseline <strong>B02</strong>. Use <strong>Open original B01 inspections</strong> to access earlier saved work in the same browser.</li>
 <li>Open the plan or the room data sheet to check the drawing revision, expected quantities and room-specific exceptions. For a separate fictional PDF, use <strong>View a schedule PDF</strong> and the device's PDF viewer to zoom.</li>
-<li>Record a result against each relevant check. A counted check includes the observed quantity. A commissioning check requires an evidence reference to pass. If the room is inaccessible, select that access status and record the reason for a revisit.</li>
+<li>Record a result against each relevant check. A counted check includes the observed quantity. For three double power points where the sheet specifies two, confirm both listed positions in W7 and enter 1 under Extra units observed. Add the third location under Details or discrepancy. Use Extra inventory for items absent from the sheet. Save the inspection to include these details in the round report. A commissioning check requires an evidence reference to pass. If the room is inaccessible, select that access status and record the reason for a revisit.</li>
 <li>Use <strong>Save inspection</strong> to commit checklist and finding changes for the round report. <strong>Save and mark reviewed</strong> also requires a result for every applicable check, access to the room and confirmation of any room note.</li></ol>
 
 <h2>Record findings and evidence</h2>
@@ -63,7 +63,7 @@
 <li><strong>Start the return visit.</strong> Select <strong>Start return visit</strong> and confirm. The app archives the saved checklist, notes and evidence from visit 1. Visit 2 starts with a fresh checklist and the outstanding defect, including its before evidence and origin.</li>
 <li><strong>Record the reported repair.</strong> Find the carried defect, choose <strong>After repair</strong> and attach a staged photo of the replacement. Set <strong>Repair status</strong> to <strong>Repair reported</strong>, enter a fictional reporter name and describe the work. Save the inspection.</li>
 <li><strong>Verify the repair.</strong> Reinspect all six A7 positions. To pass A7, each must be verified as the correct fixture at its specified position. Select <strong>Verified closed</strong>, enter a different fictional verifier name and record what was checked. Save again. If G06 is still hidden, A7 stays unresolved and the linked defect cannot be verified closed.</li>
-<li><strong>Check the history.</strong> Open <strong>Round summary &amp; report</strong> and expand <strong>Previous inspections</strong>. Check that visit 1 still shows the original G05 failure and G06 uncertainty. Visit 2 shows the before and after photos and both repair decisions. A verified defect stops counting as open and stays in the history. Set its status back to <strong>Open</strong> with a name and reason if it needs rework.</li></ol>
+<li><strong>Check the history.</strong> Open <strong>Round report</strong> and expand <strong>Previous inspections</strong>. Check that visit 1 still shows the original G05 failure and G06 uncertainty. Visit 2 shows the before and after photos and both repair decisions. A verified defect stops counting as open and stays in the history. Set its status back to <strong>Open</strong> with a name and reason if it needs rework.</li></ol>
 
 <p>The demo checks that reporter and verifier names differ. Staff identification and role permissions belong to a future internal service.</p>
 

@@ -59,9 +59,14 @@ export function buildRound(schedule, records, generatedAt = new Date().toISOStri
       const fixtureCounts = check.fixtures && fixtureResult(check.fixtures, entry?.positions);
       const observed = quantity != null && quantity !== '' && Number.isInteger(Number(quantity)) && Number(quantity) >= 0
         ? Number(quantity) : null;
+      const extra = fixtureCounts ? Number(entry?.extra ?? 0) : Math.max(0, observed - (check.expected ?? observed));
+      const actual = fixtureCounts ? fixtureCounts.present + extra : observed;
+      const omitCount = exclusion || (!fixtureCounts && entry?.state === 'untouched');
       return {
         ...check, state: exclusion ? 'excluded' : fixtureCounts?.state ?? entry?.state ?? 'untouched',
-        observed: exclusion ? null : fixtureCounts?.present ?? (entry?.state === 'untouched' ? null : observed), exclusion,
+        observed: omitCount ? null : actual,
+        extra: omitCount ? 0 : extra,
+        exclusion,
         fixtureCounts, positions: entry?.positions,
         reason: entry?.reason || undefined, evidence: entry?.evidence || undefined,
       };
@@ -98,6 +103,7 @@ export function buildRound(schedule, records, generatedAt = new Date().toISOStri
         ...buildRound({ ...schedule, rooms: [room] }, [{ inspection: original, photo: roomPhoto }], generatedAt).rooms[0],
         roomPhoto,
       })),
+      inventory: inspection.inventory ?? [],
       visited, reviewed, disposition, holds, checks, findings, note, scores,
       photo: photo ? { filename: `${room.number}-photo.jpg`, type: photo.type, bytes: photo.size, embeddedInJson: false } : null,
     };

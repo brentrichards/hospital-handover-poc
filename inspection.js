@@ -135,6 +135,41 @@ export function setupInspection(reopenRoom) {
     get('access-reason-label').hidden = reason.hidden = access.value !== 'inaccessible';
   }
 
+  const inventory = get('inventory');
+  function addItem(item = {}) {
+    const row = document.createElement('div');
+    row.className = 'item';
+    const name = field(row, 'Item name', 'item', item.item);
+    const quantity = field(row, 'Quantity', 'count', item.count ?? '1', null, { numeric: true });
+    quantity.min = '1';
+    field(row, 'Location or details', 'details', item.details);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Remove';
+    remove.onclick = () => {
+      row.remove();
+      markDirty();
+      get('add-item').focus();
+    };
+    row.append(remove);
+    inventory.append(row);
+    return name;
+  }
+  get('add-item').onclick = () => {
+    addItem().focus();
+    markDirty();
+  };
+
+  const jump = get('jump');
+  jump.onchange = () => {
+    const row = rows.children[jump.selectedIndex - 1];
+    if (!row) return;
+    row.tabIndex = -1;
+    row.focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'start' });
+    jump.selectedIndex = 0;
+  };
+
   function drawCheck(check, value = {}) {
     const row = document.createElement('div');
     row.className = 'check-row';
@@ -145,15 +180,25 @@ export function setupInspection(reopenRoom) {
       const reference = document.createElement('p');
       reference.textContent = `${check.discipline} · ${check.source} (fictional reference)`;
       row.append(title, reference);
+      row.classList.add('fixture');
       for (const fixture of check.fixtures) {
         field(row, `${fixture.id} · ${fixture.location}`, `position-${fixture.id}`, value.positions?.[fixture.id],
           [['', 'Untouched'], ['present', 'Correct fixture present'], ['missing', 'Confirmed missing'], ['wrong', 'Wrong type'], ['unknown', 'Unable to verify']]);
       }
+      const extra = field(row, 'Extra units observed', 'extra', value.extra ?? '0', null, { numeric: true });
+      const summary = document.createElement('output');
+      const update = () => {
+        const present = [...row.querySelectorAll('select')].filter(input => input.value === 'present').length;
+        summary.textContent = `${present + Number(extra.value)} observed · ${check.expected} specified · ${present} at required positions`;
+      };
+      row.append(summary);
+      row.addEventListener('input', update);
+      update();
     } else field(row, `${check.id} · ${check.criterion}`, 'state', value.state ?? 'untouched', states);
     if (check.expected !== undefined && !check.fixtures) {
       field(row, `Observed quantity · expected ${check.expected}`, 'quantity', value.quantity, null, { numeric: true });
     }
-    field(row, 'Discrepancy, or reason and next step if unable to verify', 'reason', value.reason);
+    field(row, 'Details or discrepancy', 'reason', value.reason).placeholder = 'Location of extras, reason for failure or next step if unverified';
     if (check.method === 'record') field(row, 'Evidence reference', 'evidence', value.evidence);
     rows.append(row);
   }
@@ -173,6 +218,7 @@ export function setupInspection(reopenRoom) {
     evidenceByRow = new Map();
     rows.replaceChildren();
     findings.replaceChildren();
+    inventory.replaceChildren();
     if (!room) return;
     const key = room;
     roomPhotoKey = photoKey(baseline, next);
@@ -191,12 +237,15 @@ export function setupInspection(reopenRoom) {
       access.value = current?.access ?? 'accessible';
       reason.value = current?.accessReason ?? '';
       showAccess();
+      jump.replaceChildren(new Option('Choose from ' + checks.length + ' checks', ''),
+        ...checks.map(check => new Option(check.id + ' · ' + check.criterion, check.id)));
       for (const check of checks) drawCheck(check, current?.results?.[check.id]);
       for (const check of template.checks.filter(item => next.exclusions?.[item.id])) {
         const excluded = document.createElement('p');
         excluded.textContent = `${check.id} · Excluded · ${next.exclusions[check.id]}`;
         rows.append(excluded);
       }
+      for (const item of current?.inventory ?? []) addItem(item);
       for (const item of current?.findings ?? []) addFinding(item.type, item);
       status.textContent = dirty ? 'Recovered your draft. Save inspection when ready.' : saved?.reviewedAt ? 'Reviewed inspection loaded from this device.' :
         saved?.savedAt ? 'Inspection loaded from this device.' : 'Start the checklist or add a finding.';
@@ -222,12 +271,14 @@ export function setupInspection(reopenRoom) {
       if (fixturePositions.length) result.positions = Object.fromEntries(fixturePositions.map(key => [key.slice(9), result[key]]));
       return [row.dataset.id, result];
     }));
-    return { findings: entries, results, access: access.value, accessReason: reason.value.trim() };
+    return { inventory: Array.from(inventory.children, values), findings: entries, results, access: access.value, accessReason: reason.value.trim() };
   }
 
   function collect() {
     const draft = snapshot();
     const entries = draft.findings;
+    if (draft.inventory.some(item => !item.item || !item.count)) throw new Error('Enter a name and quantity for each extra inventory item.');
+    if (access.value === 'inaccessible' && draft.inventory.length) throw new Error('Extra inventory requires access to the room.');
     for (const item of entries) {
       if (!item.description || !item.rationale || (ratings[item.type] && !item.rating)) {
         throw new Error(`Complete the ${names[item.type].toLowerCase()} description, follow-up details and any required rating.`);
@@ -240,12 +291,16 @@ export function setupInspection(reopenRoom) {
       if (check.fixtures) {
         const positions = Object.fromEntries(check.fixtures.map(({ id }) => [id, result[`position-${id}`]]));
         const counts = fixtureResult(check.fixtures, positions);
-        if (access.value === 'inaccessible' && counts.present) throw new Error(`${check.id} cannot confirm fixtures in an inaccessible room.`);
-        result = results[check.id] = { positions, state: counts.state, quantity: String(counts.present), reason: result.reason };
+        const extra = Number(result.extra);
+        if (access.value === 'inaccessible' && (counts.present || extra)) throw new Error(`${check.id} cannot confirm fixtures in an inaccessible room.`);
+        result = results[check.id] = { positions, state: counts.state, extra, quantity: String(counts.present + extra), reason: result.reason };
+      }
+      if (result.state === 'untouched' && !check.fixtures && result.quantity) {
+        throw new Error(`Choose a result for ${check.id} to include the observed quantity.`);
       }
       if (access.value === 'inaccessible' && result.state === 'pass') throw new Error(`${check.id} cannot pass in an inaccessible room.`);
-      if (result.state === 'pass' && check.expected !== undefined && (result.quantity === '' || Number(result.quantity) !== check.expected)) {
-        throw new Error(`${check.id} needs the expected quantity of ${check.expected} to pass.`);
+      if (result.state === 'pass' && check.expected !== undefined && (result.quantity === '' || Number(result.quantity) < check.expected)) {
+        throw new Error(`${check.id} needs at least ${check.expected} to pass.`);
       }
       if (result.state === 'pass' && check.method === 'record' && !result.evidence) {
         throw new Error(`${check.id} needs a commissioning evidence reference to pass.`);
@@ -263,7 +318,7 @@ export function setupInspection(reopenRoom) {
       const previous = previousFindings.find(item => item.id === finding.id);
       finding.repairHistory = validateRepair(finding, previous, results, visit, now);
     }
-    return { results, findings: entries, access: access.value, accessReason: reason.value.trim(), savedAt: now };
+    return { inventory: draft.inventory.map(({ item, count, details }) => ({ item, count: Number(count), details })), results, findings: entries, access: access.value, accessReason: reason.value.trim(), savedAt: now };
   }
 
   form.addEventListener('input', event => {
@@ -362,7 +417,7 @@ export function setupInspection(reopenRoom) {
   });
 
   function canLeave() {
-    return !startingVisit && (!draftFailed || window.confirm('The recovery draft could not be saved. Leave this room anyway?'));
+    return !saving && !startingVisit && (!draftFailed || window.confirm('The recovery draft could not be saved. Leave this room anyway?'));
   }
 
   return { selectRoom, canLeave, hasUnsavedChanges: () => dirty || saving };

@@ -1,10 +1,10 @@
 import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
-import { setupRoomPhotos, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
-import { setupInspection } from './inspection.js?v=10';
+import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
+import { setupInspection } from './inspection.js?v=12';
 import { setupRegister } from './register.js?v=11';
-import { setupRound } from './round-report.js?v=10';
+import { setupRound } from './round-report.js?v=12';
 
 const element = id => document.getElementById(id);
 const legacy = new URLSearchParams(location.search).get('baseline') === 'B01';
@@ -75,13 +75,65 @@ function choice(room, action, verb = '') {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'room-card';
-  button.textContent = `${verb}${room.number} · ${room.name}`;
-  const location = document.createElement('span');
-  location.textContent = locationOf(room);
-  button.append(location);
+  button.dataset.area = room.area;
+  button.dataset.room = room.id;
+  button.innerHTML = `
+    <span class="room-icon"><svg class="icon" aria-hidden="true"><use/></svg></span>
+    <span class="room-info"><strong></strong><span></span></span>
+    <svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+    <span class="room-place"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span>
+    <span class="badge"></span>`;
+  button.querySelector('use').setAttribute('href', '#i-' + room.template);
+  button.querySelector('.room-icon').classList.add(room.template);
+  button.querySelector('strong').textContent = verb + room.number;
+  button.querySelector('.room-info span').textContent = room.name;
+  button.querySelector('.room-place').append(verb ? locationOf(room) : `Level ${room.level} · ${room.area}`);
+  if (verb) button.querySelector('.badge').remove();
   button.addEventListener('click', () => action(room));
   return button;
 }
+
+async function refreshDirectory() {
+  const cards = [...element('rooms').children];
+  try {
+    const records = await readRound(schedule.baseline, schedule.rooms);
+    cards.forEach((card, index) => {
+      const { inspection: saved, photo } = records[index];
+      const badge = card.querySelector('.badge');
+      badge.textContent = saved?.draft ? 'Draft' : saved?.access === 'inaccessible' ? 'Revisit'
+        : saved?.reviewedAt ? 'Reviewed' : saved?.savedAt || saved?.note || photo || saved?.startedAt ? 'In progress' : 'Not started';
+      badge.dataset.state = badge.textContent;
+    });
+  } catch {
+    for (const card of cards) card.querySelector('.badge').textContent = 'Status unavailable';
+  }
+}
+
+function home() {
+  if (!inspection.canLeave() || !camera.canLeave()) return;
+  if (!element('round-view').hidden) element('close-round').click();
+  element('register').hidden = true;
+  offer([]);
+  status.textContent = '';
+  input.value = '';
+  void refreshDirectory();
+  document.body.scrollIntoView();
+}
+element('back').onclick = element('home').onclick = home;
+for (const mode of ['grid', 'list']) {
+  element(mode).onclick = () => {
+    element('rooms').classList.toggle('as-list', mode === 'list');
+    for (const id of ['grid', 'list']) element(id).setAttribute('aria-pressed', String(mode === id));
+  };
+}
+element('area').onchange = event => {
+  let count = 0;
+  for (const card of element('rooms').children) {
+    card.hidden = !!event.target.value && card.dataset.area !== event.target.value;
+    if (!card.hidden) count++;
+  }
+  element('count').textContent = count;
+};
 
 function offer(matches) {
   if (!camera.canLeave()) return;
@@ -106,10 +158,12 @@ function offer(matches) {
   }
   status.textContent = matches.length === 1 ? 'Check the door and confirm the room.' : 'Several rooms match. Confirm the building, level and room.';
   selection.append(...matches.map(room => choice(room, showRoom, 'Confirm ')));
-  selection.querySelector('button').focus();
+  selection.querySelector('button').focus({ preventScroll: true });
+  status.scrollIntoView({ block: 'center' });
 }
 
 function showRoom(room) {
+  element('register').hidden = true;
   confirmedRoom = room;
   notes.selectRoom(`${schedule.baseline}:${room.id}`);
   photos.selectRoom(room.number, photoKey(schedule.baseline, room));
@@ -162,6 +216,7 @@ function showRoom(room) {
 
   element('details').hidden = false;
   element('room-title').focus();
+  document.body.scrollIntoView();
 }
 
 form.addEventListener('submit', event => {
@@ -173,13 +228,18 @@ try {
   const response = await fetch(scheduleUrl);
   if (!response.ok) throw new Error(`Schedule request failed with HTTP ${response.status}`);
   schedule = await response.json();
-  element('facility').textContent = schedule.facility;
+  element('facility').textContent = schedule.facility.replace(' (fictional)', '');
+  element('building').textContent = schedule.building + ' building';
+  element('baseline').textContent = 'Baseline ' + schedule.baseline;
+  element('count').textContent = schedule.rooms.length;
+  for (const area of new Set(schedule.rooms.map(room => room.area))) element('area').add(new Option(area, area));
   element('baseline-link').href = legacy ? '?baseline=B02' : '?baseline=B01';
   element('baseline-link').textContent = legacy ? 'Open B02 fixture inspections' : 'Open original B01 inspections';
   element('rooms').append(...schedule.rooms.map(room => choice(room, selected => {
     input.value = selected.number;
     offer([selected]);
   })));
+  void refreshDirectory();
   element('directory').hidden = false;
   element('find').disabled = false;
   element('scan').disabled = false;
@@ -188,6 +248,13 @@ try {
     camera.close();
     notes.cancel();
     return inspection.hasUnsavedChanges();
+  });
+  element('open-register').addEventListener('click', event => {
+    if (!camera.canLeave()) return event.stopImmediatePropagation();
+    if (!element('round-view').hidden) element('close-round').click();
+    camera.close();
+    notes.cancel();
+    document.body.scrollIntoView();
   });
   setupRegister(schedule, room => { if (!inspection.canLeave() || !camera.canLeave()) return; showRoom(room); element('details').scrollIntoView(); });
 } catch {

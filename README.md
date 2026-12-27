@@ -8,10 +8,10 @@ Use fictional observations and staged photographs. This public demo is intended 
 
 ## Start a room inspection
 
-1. Allow camera access if you use **Scan room label**. Select the attached camera and point it at one printed code. QR and Code 128 are supported. If access is denied or the camera cannot focus, type the room number or select a room from the directory.
+1. Allow camera access if you use **Scan label**. Select the attached camera and point it at one printed code. QR and Code 128 are supported. If access is denied or the camera cannot focus, type the room number or select a room from the directory.
 2. Confirm the room and check its building, level and area. **W-101** is a ward room, **A-201** is a shared office and **S-301** is a store. The live app starts on baseline **B02**. Use **Open original B01 inspections** to access earlier saved work in the same browser.
 3. Open the plan or the room data sheet to check the drawing revision, expected quantities and room-specific exceptions. For a separate fictional PDF, use **View a schedule PDF** and the device's PDF viewer to zoom.
-4. Record a result against each relevant check. A counted check includes the observed quantity. A commissioning check requires an evidence reference to pass. If the room is inaccessible, select that access status and record the reason for a revisit.
+4. Record a result against each relevant check. A counted check includes the observed quantity. For three double power points where the sheet specifies two, confirm both listed positions in W7 and enter 1 under Extra units observed. Add the third location under Details or discrepancy. Use Extra inventory for items absent from the sheet. Save the inspection to include these details in the round report. A commissioning check requires an evidence reference to pass. If the room is inaccessible, select that access status and record the reason for a revisit.
 5. Use **Save inspection** to commit checklist and finding changes for the round report. **Save and mark reviewed** also requires a result for every applicable check, access to the room and confirmation of any room note.
 
 ## Record findings and evidence
@@ -38,7 +38,7 @@ Use **A-201**, check **A7**, the six scheduled double wall power points. Each do
 2. **Start the return visit.** Select **Start return visit** and confirm. The app archives the saved checklist, notes and evidence from visit 1. Visit 2 starts with a fresh checklist and the outstanding defect, including its before evidence and origin.
 3. **Record the reported repair.** Find the carried defect, choose **After repair** and attach a staged photo of the replacement. Set **Repair status** to **Repair reported**, enter a fictional reporter name and describe the work. Save the inspection.
 4. **Verify the repair.** Reinspect all six A7 positions. To pass A7, each must be verified as the correct fixture at its specified position. Select **Verified closed**, enter a different fictional verifier name and record what was checked. Save again. If G06 is still hidden, A7 stays unresolved and the linked defect cannot be verified closed.
-5. **Check the history.** Open **Round summary & report** and expand **Previous inspections**. Check that visit 1 still shows the original G05 failure and G06 uncertainty. Visit 2 shows the before and after photos and both repair decisions. A verified defect stops counting as open and stays in the history. Set its status back to **Open** with a name and reason if it needs rework.
+5. **Check the history.** Open **Round report** and expand **Previous inspections**. Check that visit 1 still shows the original G05 failure and G06 uncertainty. Visit 2 shows the before and after photos and both repair decisions. A verified defect stops counting as open and stays in the history. Set its status back to **Open** with a name and reason if it needs rework.
 
 The demo checks that reporter and verifier names differ. Staff identification and role permissions belong to a future internal service.
 

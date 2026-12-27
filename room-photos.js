@@ -1,4 +1,5 @@
 const storeName = 'photos';
+export const photoKey = (baseline, room) => baseline === 'B01' ? room.number : `DEMO:${baseline}:${room.id}:01`;
 let connection;
 
 function openDatabase() {
@@ -56,7 +57,7 @@ export async function readRound(baseline, rooms) {
     const photos = transaction.objectStore(storeName);
     const requests = rooms.map(room => ({
       inspection: inspections.get(`${baseline}:${room.id}`),
-      photo: photos.get(room.number),
+      photo: photos.get(photoKey(baseline, room)),
     }));
     transaction.oncomplete = () => resolve(requests.map(({ inspection, photo }) => ({
       inspection: inspection.result,
@@ -72,6 +73,7 @@ export function setupRoomPhotos() {
   const download = document.getElementById('download-photo');
   const remove = document.getElementById('remove-photo');
   let selectedRoom;
+  let selectedKey;
   let url;
   let viewVersion = 0;
 
@@ -90,14 +92,15 @@ export function setupRoomPhotos() {
     }
   }
 
-  async function selectRoom(room) {
+  async function selectRoom(room, key = room) {
     selectedRoom = room;
+    selectedKey = key;
     const version = ++viewVersion;
     render(room);
     status.textContent = room ? 'Checking this browser for a saved photo…' : '';
     if (!room) return;
     try {
-      const blob = await access('readonly', store => store.get(room));
+      const blob = await access('readonly', store => store.get(key));
       if (version !== viewVersion) return;
       render(room, blob);
       status.textContent = blob
@@ -108,11 +111,11 @@ export function setupRoomPhotos() {
     }
   }
 
-  async function save(room, blob) {
-    const previous = await access('readonly', store => store.get(room));
+  async function save(room, blob, key = room) {
+    const previous = await access('readonly', store => store.get(key));
     if (previous && !window.confirm(`Replace the saved photo for ${room}?`)) return false;
-    await access('readwrite', store => store.put(blob, room));
-    if (room === selectedRoom) {
+    await access('readwrite', store => store.put(blob, key));
+    if (key === selectedKey) {
       viewVersion++;
       render(room, blob);
       status.textContent = `Photo saved for ${room} in this browser.`;
@@ -122,17 +125,18 @@ export function setupRoomPhotos() {
 
   remove.addEventListener('click', async () => {
     const room = selectedRoom;
+    const key = selectedKey;
     if (!room || !window.confirm(`Remove the saved photo for ${room} from this device?`)) return;
     remove.disabled = true;
     try {
-      await access('readwrite', store => store.delete(room));
-      if (room === selectedRoom) {
+      await access('readwrite', store => store.delete(key));
+      if (key === selectedKey) {
         viewVersion++;
         render(room);
         status.textContent = `Saved photo removed from ${room}.`;
       }
     } catch {
-      if (room === selectedRoom) status.textContent = 'The browser could not remove the saved photo. Try again.';
+      if (key === selectedKey) status.textContent = 'The browser could not remove the saved photo. Try again.';
     } finally {
       remove.disabled = false;
     }

@@ -1,4 +1,14 @@
-const sumKeys = ['applicable', 'assessed', 'passed', 'expectedUnits', 'presentUnits', 'unknownLines', 'knownShortage'];
+const sumKeys = ['applicable', 'assessed', 'passed', 'expectedUnits', 'presentUnits', 'unknownLines', 'knownShortage', 'unverifiedUnits', 'wrongType'];
+
+export function fixtureResult(fixtures, positions = {}) {
+  const states = fixtures.map(fixture => positions[fixture.id] || '');
+  const present = states.filter(state => state === 'present').length;
+  const missing = states.filter(state => state === 'missing').length;
+  const wrongType = states.filter(state => state === 'wrong').length;
+  const unverified = states.length - present - missing - wrongType;
+  const state = missing || wrongType ? 'fail' : !unverified ? 'pass' : states.some(Boolean) ? 'unknown' : 'untouched';
+  return { state, present, missing, wrongType, unverified };
+}
 
 function totals(rooms) {
   const result = Object.fromEntries(sumKeys.map(key => [key, rooms.reduce((sum, room) => sum + room.scores[key], 0)]));
@@ -14,12 +24,26 @@ function score(checks) {
     if (check.state === 'pass') result.passed++;
     if (check.expected === undefined) continue;
     result.expectedUnits += check.expected;
-    if (check.observed === null) {
+    if (check.fixtureCounts) {
+      const { present, missing, wrongType, unverified } = check.fixtureCounts;
+      result.presentUnits += present;
+      result.knownShortage += missing;
+      result.wrongType += wrongType;
+      result.unverifiedUnits += unverified;
+      if (unverified) result.unknownLines++;
+      continue;
+    }
+    if (check.observed === null || check.state === 'untouched') {
       result.unknownLines++;
+      result.unverifiedUnits += check.expected;
       continue;
     }
     result.presentUnits += Math.min(check.observed, check.expected);
-    result.knownShortage += Math.max(0, check.expected - check.observed);
+    const difference = Math.max(0, check.expected - check.observed);
+    if (check.state === 'unknown') {
+      result.unverifiedUnits += difference;
+      if (difference) result.unknownLines++;
+    } else result.knownShortage += difference;
   }
   return result;
 }
@@ -32,11 +56,13 @@ export function buildRound(schedule, records, generatedAt = new Date().toISOStri
       const entry = inspection.results?.[check.id];
       const exclusion = room.exclusions?.[check.id];
       const quantity = entry?.quantity;
+      const fixtureCounts = check.fixtures && fixtureResult(check.fixtures, entry?.positions);
       const observed = quantity != null && quantity !== '' && Number.isInteger(Number(quantity)) && Number(quantity) >= 0
         ? Number(quantity) : null;
       return {
-        ...check, state: exclusion ? 'excluded' : entry?.state ?? 'untouched',
-        observed: exclusion ? null : observed, exclusion,
+        ...check, state: exclusion ? 'excluded' : fixtureCounts?.state ?? entry?.state ?? 'untouched',
+        observed: exclusion ? null : fixtureCounts?.present ?? (entry?.state === 'untouched' ? null : observed), exclusion,
+        fixtureCounts, positions: entry?.positions,
         reason: entry?.reason || undefined, evidence: entry?.evidence || undefined,
       };
     });

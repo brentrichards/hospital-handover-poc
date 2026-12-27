@@ -1,12 +1,13 @@
 import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=4';
-import { setupRoomPhotos, readInspection, updateInspection } from './room-photos.js?v=5';
-import { setupInspection } from './inspection.js?v=6';
-import { setupRound } from './round-report.js?v=6';
+import { setupRoomPhotos, readInspection, updateInspection, photoKey } from './room-photos.js?v=7';
+import { setupInspection } from './inspection.js?v=7';
+import { setupRound } from './round-report.js?v=7';
 
 const element = id => document.getElementById(id);
-const scheduleUrl = new URL('./examples/hospital.json', import.meta.url);
+const legacy = new URLSearchParams(location.search).get('baseline') === 'B01';
+const scheduleUrl = new URL(legacy ? './examples/hospital.json' : './examples/hospital-b02.json', import.meta.url);
 const form = element('lookup');
 const input = element('number');
 const status = element('status');
@@ -24,7 +25,7 @@ const camera = setupCamera(code => {
   input.value = code;
   offer(matches);
   return true;
-}, photos.save);
+}, (number, blob) => photos.save(number, blob, photoKey(schedule.baseline, schedule.rooms.find(room => room.number === number))));
 
 element('scan').addEventListener('click', () => {
   notes.cancel();
@@ -106,7 +107,7 @@ function offer(matches) {
 function showRoom(room) {
   confirmedRoom = room;
   notes.selectRoom(`${schedule.baseline}:${room.id}`);
-  photos.selectRoom(room.number);
+  photos.selectRoom(room.number, photoKey(schedule.baseline, room));
   const template = schedule.templates[room.template];
   inspection.selectRoom(room, template, schedule.baseline);
   element('selection').hidden = true;
@@ -168,6 +169,8 @@ try {
   if (!response.ok) throw new Error(`Schedule request failed with HTTP ${response.status}`);
   schedule = await response.json();
   element('facility').textContent = schedule.facility;
+  element('baseline-link').href = legacy ? '?baseline=B02' : '?baseline=B01';
+  element('baseline-link').textContent = legacy ? 'Open B02 fixture inspections' : 'Open original B01 inspections';
   element('rooms').append(...schedule.rooms.map(room => choice(room, selected => {
     input.value = selected.number;
     offer([selected]);

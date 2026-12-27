@@ -1,5 +1,5 @@
-import { readRound } from './room-photos.js?v=5';
-import { buildRound } from './round-data.js';
+import { readRound } from './room-photos.js?v=7';
+import { buildRound } from './round-data.js?v=7';
 
 const stateNames = { untouched: 'Untouched', pass: 'Pass', fail: 'Fail', unknown: 'Unable to verify', excluded: 'Excluded' };
 const kindNames = { defect: 'Defect', enhancement: 'Enhancement', clarification: 'Clarification' };
@@ -59,7 +59,15 @@ function renderRoom(parent, room, photoUrl) {
     const quantity = check.expected !== undefined && check.state !== 'excluded'
       ? ` · ${check.observed ?? 'Unknown'} / ${check.expected} units` : '';
     const details = [check.exclusion, check.reason, check.evidence && `Evidence ${check.evidence}`].filter(Boolean).join(' · ');
-    node('li', `${check.id} · ${check.criterion} · ${stateNames[check.state]}${quantity}${details ? ' · ' + details : ''}`, checks);
+    const item = node('li', `${check.id} · ${check.criterion} · ${stateNames[check.state]}${quantity}${details ? ' · ' + details : ''}`, checks);
+    if (check.fixtures && check.state !== 'excluded') {
+      node('p', check.source, item);
+      const positions = node('ul', undefined, item);
+      const labels = { present: 'Correct fixture present', missing: 'Confirmed missing', wrong: 'Wrong type', unknown: 'Unable to verify' };
+      for (const fixture of check.fixtures) {
+        node('li', `${fixture.id} · ${fixture.location} · ${labels[check.positions?.[fixture.id]] ?? 'Untouched'}`, positions);
+      }
+    }
   }
   if (room.findings.length) {
     node('h3', 'Findings', section);
@@ -131,7 +139,7 @@ export function setupRound(schedule, onOpen) {
       node('h2', 'Round summary', report);
       scoreTable(report, round);
       node('p', `${round.visited.rooms} visited · ${round.wholeRound.rooms - round.visited.rooms} untouched · ${round.rooms.filter(room => room.disposition === 'Hold').length} on hold`, report);
-      node('p', `${counted(round.wholeRound.knownShortage, 'confirmed unit')} short · ${counted(round.wholeRound.unknownLines, 'counted check')} with unknown quantities`, report);
+      node('p', `${counted(round.wholeRound.knownShortage, 'confirmed unit')} short · ${counted(round.wholeRound.unverifiedUnits, 'unverified unit')} · ${round.wholeRound.wrongType} wrong type`, report);
       node('p', Object.entries(round.findingCounts).map(([kind, count]) => counted(count, kind)).join(' · '), report);
       round.rooms.forEach((room, index) => renderRoom(report, room, photoUrls[index]));
       status.textContent = [

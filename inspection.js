@@ -1,4 +1,6 @@
-import { readInspection, updateInspection } from './room-photos.js?v=5';
+import { readInspection, updateInspection } from './room-photos.js?v=7';
+
+import { fixtureResult } from './round-data.js?v=7';
 
 const states = [['untouched', 'Untouched'], ['pass', 'Pass'], ['fail', 'Fail'], ['unknown', 'Unable to verify']];
 const ratings = {
@@ -73,8 +75,18 @@ export function setupInspection() {
     const row = document.createElement('div');
     row.className = 'check-row';
     row.dataset.id = check.id;
-    field(row, `${check.id} · ${check.criterion}`, 'state', value.state ?? 'untouched', states);
-    if (check.expected !== undefined) {
+    if (check.fixtures) {
+      const title = document.createElement('strong');
+      title.textContent = `${check.id} · ${check.criterion} · ${check.expected} required`;
+      const reference = document.createElement('p');
+      reference.textContent = `${check.discipline} · ${check.source} (fictional reference)`;
+      row.append(title, reference);
+      for (const fixture of check.fixtures) {
+        field(row, `${fixture.id} · ${fixture.location}`, `position-${fixture.id}`, value.positions?.[fixture.id],
+          [['', 'Untouched'], ['present', 'Correct fixture present'], ['missing', 'Confirmed missing'], ['wrong', 'Wrong type'], ['unknown', 'Unable to verify']]);
+      }
+    } else field(row, `${check.id} · ${check.criterion}`, 'state', value.state ?? 'untouched', states);
+    if (check.expected !== undefined && !check.fixtures) {
       field(row, `Observed quantity · expected ${check.expected}`, 'quantity', value.quantity, null, { numeric: true });
     }
     field(row, 'Discrepancy, or reason and next step if unable to verify', 'reason', value.reason);
@@ -129,7 +141,14 @@ export function setupInspection() {
     if (access.value === 'inaccessible' && !reason.value.trim()) throw new Error('Enter a reason for the revisit.');
     const results = Object.fromEntries(Array.from(rows.querySelectorAll('[data-id]'), row => [row.dataset.id, values(row)]));
     for (const check of checks) {
-      const result = results[check.id];
+      let result = results[check.id];
+      if (check.fixtures) {
+        const positions = Object.fromEntries(check.fixtures.map(({ id }) => [id, result[`position-${id}`]]));
+        const counts = fixtureResult(check.fixtures, positions);
+        if (access.value === 'inaccessible' && counts.present) throw new Error(`${check.id} cannot confirm fixtures in an inaccessible room.`);
+        result = results[check.id] = { positions, state: counts.state, quantity: String(counts.present), reason: result.reason };
+      }
+      if (access.value === 'inaccessible' && result.state === 'pass') throw new Error(`${check.id} cannot pass in an inaccessible room.`);
       if (result.state === 'pass' && check.expected !== undefined && (result.quantity === '' || Number(result.quantity) !== check.expected)) {
         throw new Error(`${check.id} needs the expected quantity of ${check.expected} to pass.`);
       }

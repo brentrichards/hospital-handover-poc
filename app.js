@@ -2,8 +2,8 @@ import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=4';
 import { setupRoomPhotos, readInspection, updateInspection, photoKey } from './room-photos.js?v=7';
-import { setupInspection } from './inspection.js?v=7';
-import { setupRound } from './round-report.js?v=7';
+import { setupInspection } from './inspection.js?v=8';
+import { setupRound } from './round-report.js?v=8';
 
 const element = id => document.getElementById(id);
 const legacy = new URLSearchParams(location.search).get('baseline') === 'B01';
@@ -109,7 +109,7 @@ function showRoom(room) {
   notes.selectRoom(`${schedule.baseline}:${room.id}`);
   photos.selectRoom(room.number, photoKey(schedule.baseline, room));
   const template = schedule.templates[room.template];
-  inspection.selectRoom(room, template, schedule.baseline);
+  inspection.selectRoom(room, template, schedule.baseline, new URL(template.plan, scheduleUrl).href);
   element('selection').hidden = true;
   status.textContent = '';
   element('room-title').textContent = `${room.number} · ${room.name}`;

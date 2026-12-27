@@ -40,7 +40,7 @@ function scoreTable(parent, round) {
   }
 }
 
-function renderRoom(parent, room, photoUrl) {
+function renderRoom(parent, room, photoUrl, evidenceUrls) {
   const section = node('section', undefined, parent);
   section.className = 'report-room';
   node('h2', `${room.number} · ${room.name}`, section);
@@ -78,6 +78,20 @@ function renderRoom(parent, room, photoUrl) {
       node('p', finding.description, entry);
       node('p', finding.rationale, entry);
       if (finding.ownerRole) node('p', `Owner · ${finding.ownerRole}`, entry);
+      if (finding.location) node('p', `Location · ${finding.location}`, entry);
+      if (finding.notes) node('p', finding.notes, entry).className = 'report-note';
+      for (const pin of finding.pins ?? []) {
+        node('p', `Plan pin · ${pin.drawing} rev ${pin.revision} · ${pin.x}%, ${pin.y}%`, entry);
+      }
+      for (const photo of finding.photos ?? []) {
+        if (!(photo.blob instanceof Blob)) continue;
+        const figure = node('figure', undefined, entry);
+        const image = node('img', undefined, figure);
+        image.alt = photo.caption || 'Finding photo';
+        image.src = URL.createObjectURL(photo.blob);
+        evidenceUrls.push(image.src);
+        node('figcaption', photo.caption || 'Finding photo', figure);
+      }
     }
   }
   if (room.note) {
@@ -141,7 +155,7 @@ export function setupRound(schedule, onOpen) {
       node('p', `${round.visited.rooms} visited · ${round.wholeRound.rooms - round.visited.rooms} untouched · ${round.rooms.filter(room => room.disposition === 'Hold').length} on hold`, report);
       node('p', `${counted(round.wholeRound.knownShortage, 'confirmed unit')} short · ${counted(round.wholeRound.unverifiedUnits, 'unverified unit')} · ${round.wholeRound.wrongType} wrong type`, report);
       node('p', Object.entries(round.findingCounts).map(([kind, count]) => counted(count, kind)).join(' · '), report);
-      round.rooms.forEach((room, index) => renderRoom(report, room, photoUrls[index]));
+      round.rooms.forEach((room, index) => renderRoom(report, room, photoUrls[index], photoUrls));
       status.textContent = [
         unsaved ? 'Unsaved checklist or finding changes are omitted. Return to the room and save them to include them.' : 'Snapshot of saved inspections.',
         'JSON includes photo references and excludes image files.',
@@ -178,7 +192,13 @@ export function setupRound(schedule, onOpen) {
   download.addEventListener('click', () => {
     if (!snapshot) return;
     if (exportUrl) URL.revokeObjectURL(exportUrl);
-    exportUrl = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' }));
+    const json = JSON.stringify(snapshot, (key, value) => {
+      if (key === 'photos' && Array.isArray(value)) return value.map(({ blob, ...metadata }) => ({
+        ...metadata, bytes: blob?.size, type: blob?.type, embeddedInJson: false,
+      }));
+      return value;
+    }, 2);
+    exportUrl = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = exportUrl;
     link.download = `hospital-handover-round-${snapshot.round}.json`;

@@ -1,5 +1,6 @@
 import { readInspection, updateInspection } from './room-photos.js?v=7';
 
+import { findingEvidence } from './finding-evidence.js';
 import { fixtureResult } from './round-data.js?v=7';
 
 const states = [['untouched', 'Untouched'], ['pass', 'Pass'], ['fail', 'Fail'], ['unknown', 'Unable to verify']];
@@ -37,16 +38,36 @@ export function setupInspection() {
   const reason = get('access-reason');
   let room, revision = 0, dirty = false, saving = false;
   let checks = [];
+  let plan;
+  let draftVersion = 0;
+  let draftFailed = false;
+  let draftPending = false;
+  let evidenceByRow = new Map();
 
   function markDirty() {
     dirty = true;
-    status.textContent = 'Unsaved inspection changes.';
+    const version = ++draftVersion;
+    const roomRevision = revision;
+    draftPending = true;
+    status.textContent = 'Saving recovery draft…';
+    updateInspection(room, { draft: snapshot() }).then(() => {
+      if (revision !== roomRevision || version !== draftVersion) return;
+      draftFailed = false;
+      draftPending = false;
+      status.textContent = 'Draft saved on this device. Save inspection to include changes in the report.';
+    }, () => {
+      if (revision !== roomRevision || version !== draftVersion) return;
+      draftFailed = true;
+      draftPending = false;
+      status.textContent = 'The recovery draft could not be saved. Free storage or save the inspection before leaving.';
+    });
   }
 
   function addFinding(type, value = {}) {
     const row = document.createElement('div');
     row.className = 'finding-row';
     row.dataset.type = type;
+    row.dataset.findingId = value.id ?? crypto.randomUUID();
     const heading = document.createElement('h5');
     heading.textContent = names[type];
     row.append(heading);
@@ -59,12 +80,20 @@ export function setupInspection() {
     }
     field(row, type === 'enhancement' ? 'Requester role and expected benefit' : type === 'defect' ? 'Impact and severity rationale' : 'Next step and responsible role', 'rationale', value.rationale);
     field(row, 'Internal owner role (optional)', 'ownerRole', value.ownerRole);
+    field(row, 'Finding notes', 'notes', value.notes, null, { multiline: true });
+    field(row, 'Location description', 'location', value.location);
+    findings.append(row);
+    const editor = findingEvidence(row, value, plan, markDirty, size => {
+      const total = [...evidenceByRow.values()].flatMap(item => item.evidence.photos)
+        .reduce((sum, photo) => sum + photo.blob.size, 0);
+      return total + size <= 1500 * 1024;
+    });
+    evidenceByRow.set(row, editor);
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = `Remove ${names[type].toLowerCase()}`;
-    remove.addEventListener('click', () => { row.remove(); markDirty(); });
+    remove.addEventListener('click', () => { editor.releasePhotos(); evidenceByRow.delete(row); row.remove(); markDirty(); });
     row.append(remove);
-    findings.append(row);
   }
 
   function showAccess() {
@@ -94,32 +123,39 @@ export function setupInspection() {
     rows.append(row);
   }
 
-  async function selectRoom(next, template, baseline) {
+  async function selectRoom(next, template, baseline, planUrl) {
     const version = ++revision;
     room = next ? `${baseline}:${next.id}` : undefined;
     dirty = false;
     saving = false;
     fields.disabled = true;
+    draftFailed = false;
+    draftPending = false;
+    for (const editor of evidenceByRow.values()) editor.releasePhotos();
+    evidenceByRow = new Map();
     rows.replaceChildren();
     findings.replaceChildren();
     if (!room) return;
     const key = room;
+    plan = { url: planUrl, drawing: template.drawing, revision: template.drawingRevision };
     checks = template.checks.filter(check => !next.exclusions?.[check.id]);
     status.textContent = 'Loading inspection…';
     try {
       const saved = await readInspection(key);
       if (version !== revision) return;
-      access.value = saved?.access ?? 'accessible';
-      reason.value = saved?.accessReason ?? '';
+      const current = saved?.draft ?? saved;
+      dirty = Boolean(saved?.draft);
+      access.value = current?.access ?? 'accessible';
+      reason.value = current?.accessReason ?? '';
       showAccess();
-      for (const check of checks) drawCheck(check, saved?.results?.[check.id]);
+      for (const check of checks) drawCheck(check, current?.results?.[check.id]);
       for (const check of template.checks.filter(item => next.exclusions?.[item.id])) {
         const excluded = document.createElement('p');
         excluded.textContent = `${check.id} · Excluded · ${next.exclusions[check.id]}`;
         rows.append(excluded);
       }
-      for (const item of saved?.findings ?? []) addFinding(item.type, item);
-      status.textContent = saved?.reviewedAt ? 'Reviewed inspection loaded from this device.' :
+      for (const item of current?.findings ?? []) addFinding(item.type, item);
+      status.textContent = dirty ? 'Recovered your draft. Save inspection when ready.' : saved?.reviewedAt ? 'Reviewed inspection loaded from this device.' :
         saved?.savedAt ? 'Inspection loaded from this device.' : 'Start the checklist or add a finding.';
       fields.disabled = false;
     } catch {
@@ -131,8 +167,22 @@ export function setupInspection() {
     return Object.fromEntries(Array.from(row.querySelectorAll('[name]'), input => [input.name, input.value.trim()]));
   }
 
+  function snapshot() {
+    const entries = Array.from(findings.children, row => ({
+      type: row.dataset.type, id: row.dataset.findingId, ...values(row), ...evidenceByRow.get(row).evidence,
+    }));
+    const results = Object.fromEntries(Array.from(rows.querySelectorAll('[data-id]'), row => {
+      const result = values(row);
+      const fixturePositions = Object.keys(result).filter(key => key.startsWith('position-'));
+      if (fixturePositions.length) result.positions = Object.fromEntries(fixturePositions.map(key => [key.slice(9), result[key]]));
+      return [row.dataset.id, result];
+    }));
+    return { findings: entries, results, access: access.value, accessReason: reason.value.trim() };
+  }
+
   function collect() {
-    const entries = Array.from(findings.children, row => ({ type: row.dataset.type, ...values(row) }));
+    const draft = snapshot();
+    const entries = draft.findings;
     for (const item of entries) {
       if (!item.description || !item.rationale || (ratings[item.type] && !item.rating)) {
         throw new Error(`Complete the ${names[item.type].toLowerCase()} description, follow-up details and any required rating.`);
@@ -166,7 +216,22 @@ export function setupInspection() {
     return { results, findings: entries, access: access.value, accessReason: reason.value.trim(), savedAt: new Date().toISOString() };
   }
 
-  form.addEventListener('input', markDirty);
+  form.addEventListener('input', event => {
+    if (!room || event.target.type === 'file') return;
+    const row = event.target.closest('.check-row');
+    if (row && (event.target.name === 'state' || event.target.name.startsWith('position-'))) {
+      const check = checks.find(item => item.id === row.dataset.id);
+      const result = values(row);
+      const failed = check.fixtures
+        ? fixtureResult(check.fixtures, Object.fromEntries(check.fixtures.map(({ id }) => [id, result[`position-${id}`]]))).state === 'fail'
+        : result.state === 'fail';
+      if (failed && ![...findings.children].some(finding => finding.dataset.type === 'defect' &&
+          finding.querySelector('[name=checkId]').value === check.id)) {
+        addFinding('defect', { checkId: check.id });
+      }
+    }
+    markDirty();
+  });
   access.addEventListener('change', showAccess);
   for (const type of Object.keys(names)) {
     get(`add-${type}`).addEventListener('click', () => {
@@ -198,7 +263,9 @@ export function setupInspection() {
       saving = true;
       fields.disabled = true;
       status.textContent = 'Saving inspection…';
-      await updateInspection(room, record);
+      await updateInspection(room, { ...record, draft: null });
+      draftVersion++;
+      draftFailed = false;
       if (version !== revision) return;
       dirty = false;
       status.textContent = record.findings.some(item => item.rating === 'S1')
@@ -217,13 +284,13 @@ export function setupInspection() {
   });
 
   window.addEventListener('beforeunload', event => {
-    if (!dirty) return;
+    if (!draftFailed && !draftPending) return;
     event.preventDefault();
     event.returnValue = '';
   });
 
   function canLeave() {
-    return !dirty || window.confirm('Leave this room and discard unsaved checklist and finding changes?');
+    return !draftFailed || window.confirm('The recovery draft could not be saved. Leave this room anyway?');
   }
 
   return { selectRoom, canLeave, hasUnsavedChanges: () => dirty || saving };

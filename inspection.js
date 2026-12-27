@@ -322,7 +322,7 @@ export function setupInspection(reopenRoom) {
   }
 
   form.addEventListener('input', event => {
-    if (!room || event.target.type === 'file') return;
+    if (!room || event.target === jump || event.target.type === 'file') return;
     const row = event.target.closest('.check-row');
     if (row && (event.target.name === 'state' || event.target.name.startsWith('position-'))) {
       const check = checks.find(item => item.id === row.dataset.id);

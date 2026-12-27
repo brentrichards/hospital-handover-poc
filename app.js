@@ -2,7 +2,7 @@ import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
 import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
-import { setupInspection } from './inspection.js?v=12';
+import { setupInspection } from './inspection.js?v=13';
 import { setupRegister } from './register.js?v=11';
 import { setupRound } from './round-report.js?v=12';
 

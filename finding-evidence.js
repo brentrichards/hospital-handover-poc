@@ -44,8 +44,11 @@ export function findingEvidence(row, value, plan, changed, photoBudget, visit = 
   const photoList = element('div', '', row);
   const phaseLabel = element('label', 'Photo stage', row);
   const phase = element('select', '', phaseLabel);
-  phase.append(new Option('Before repair', 'before'), new Option('After repair', 'after'));
-  phase.value = value.carried ? 'after' : 'before';
+  const isRequest = value.type === 'alteration' || value.type === 'enhancement';
+  if (isRequest) phase.append(new Option('Request evidence', 'request'));
+  else phase.append(new Option('Before repair', 'before'), new Option('After repair', 'after'));
+  phase.value = isRequest ? 'request' : value.carried ? 'after' : 'before';
+  phaseLabel.hidden = isRequest;
   const label = element('label', 'Add finding photos', row);
   const files = element('input', '', label);
   files.type = 'file';
@@ -75,7 +78,8 @@ export function findingEvidence(row, value, plan, changed, photoBudget, visit = 
         marker.setAttribute('aria-hidden', 'true');
         marker.style.cssText = `position:absolute;left:${pin.x}%;top:${pin.y}%;transform:translate(-50%,-50%);background:#9f2918;color:white;border-radius:50%;min-width:1.5rem;text-align:center;pointer-events:none`;
       }
-      const item = element('li', `${pin.drawing} rev ${pin.revision} · ${pin.x}%, ${pin.y}%${current ? '' : ' · Different plan revision'} `, pinList);
+      const prefix = pin.role === 'proposed' ? 'Proposed location · ' : '';
+      const item = element('li', `${prefix}${pin.drawing} rev ${pin.revision} · ${pin.x}%, ${pin.y}%${current ? '' : ' · Different plan revision'} `, pinList);
       button(item, `Remove pin ${index + 1}`, () => {
         evidence.pins.splice(index, 1);
         renderPins();
@@ -108,7 +112,7 @@ export function findingEvidence(row, value, plan, changed, photoBudget, visit = 
       urls.add(img.src);
       img.alt = `Finding photo ${index + 1}`;
       img.style.cssText = 'display:block;max-width:100%;max-height:10rem';
-      element('figcaption', photo.phase === 'after' ? 'After repair' : 'Before repair', card);
+      element('figcaption', photo.phase === 'request' ? 'Request evidence' : photo.phase === 'after' ? 'After repair' : 'Before repair', card);
       const caption = element('label', `Caption for photo ${index + 1}`, card);
       const input = element('input', '', caption);
       input.maxLength = 240;

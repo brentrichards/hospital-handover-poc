@@ -57,6 +57,23 @@ export function updateInspection(key, changes, expectedVisit) {
   }, 'inspections');
 }
 
+export function savePlanRequest(key, request, expectedVisit) {
+  return access('readwrite', store => {
+    const read = store.get(key);
+    read.onsuccess = () => {
+      const saved = read.result ?? {};
+      if ((saved.visit ?? 1) !== expectedVisit) {
+        store.transaction.abort();
+        return;
+      }
+      const findings = [...(saved.findings ?? []), request];
+      const draft = saved.draft && { ...saved.draft, findings: [...(saved.draft.findings ?? []), request] };
+      store.put({ ...saved, findings, draft, savedAt: request.createdAt }, key);
+    };
+    return read;
+  }, 'inspections');
+}
+
 export async function startReturnVisit(key, roomPhotoKey, expectedVisit, expectedSavedAt) {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {

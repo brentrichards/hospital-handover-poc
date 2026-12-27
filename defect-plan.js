@@ -76,6 +76,57 @@ export function drawDefects(layer, key, items, drawing, revision, directPins = n
   }
 }
 
+export function drawRequests(layer, key, items, drawing, revision, onOpen = () => {}) {
+  layer.replaceChildren();
+  key.replaceChildren();
+  const requests = items.filter(item => item.type === 'alteration' || item.type === 'enhancement');
+  const counts = { alteration: 0, enhancement: 0 };
+  const groups = new Map();
+  for (const item of requests) {
+    let plotted = false;
+    for (const pin of item.pins ?? []) {
+      if (pin.drawing !== drawing || pin.revision !== revision) continue;
+      plotted = true;
+      const position = `${pin.x},${pin.y}`;
+      if (!groups.has(position)) {
+        const group = document.createElement('span');
+        group.className = 'change-cluster';
+        group.style.left = pin.x + '%';
+        group.style.top = pin.y + '%';
+        group.dataset.edge = pin.y > 87 ? 'bottom' : pin.x < 5 ? 'left' : pin.x > 95 ? 'right' : '';
+        group.setAttribute('role', 'group');
+        layer.append(group);
+        groups.set(position, group);
+      }
+      const marker = document.createElement('button');
+      marker.type = 'button';
+      marker.className = 'change-pin';
+      marker.dataset.kind = item.type;
+      marker.textContent = pin.role === 'proposed' ? 'To' : item.type === 'alteration' ? 'A' : 'E';
+      const label = item.type === 'alteration' ? 'Alteration' : 'Enhancement';
+      marker.title = [label, pin.role === 'proposed' && 'Proposed location', item.description].filter(Boolean).join(' · ');
+      marker.setAttribute('aria-label', marker.title + '. Select to focus its request in the findings list.');
+      marker.onclick = event => { event.stopPropagation(); onOpen(item); };
+      groups.get(position).append(marker);
+    }
+    if (plotted) counts[item.type]++;
+  }
+  key.hidden = !Object.values(counts).some(Boolean);
+  if (key.hidden) return;
+  key.className = 'change-key';
+  key.append('Requests · tap a pin to view the request');
+  for (const [type, count] of Object.entries(counts)) {
+    if (!count) continue;
+    const item = document.createElement('span');
+    const marker = document.createElement('b');
+    marker.className = 'change-pin';
+    marker.dataset.kind = type;
+    marker.textContent = type === 'alteration' ? 'A' : 'E';
+    item.append(marker, `${type === 'alteration' ? 'Alteration' : 'Enhancement'} (${count})`);
+    key.append(item);
+  }
+}
+
 function add(parent, tag, text) {
   const node = document.createElement(tag);
   if (text) node.textContent = text;

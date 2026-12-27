@@ -1,12 +1,13 @@
-import { compress } from './finding-evidence.js?v=19';
+import { compress } from './finding-evidence.js?v=24';
 import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
-import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
-import { drawDefects, describeDefects, defectLabel, showDefectHistory } from './defect-plan.js?v=23';
-import { setupInspection } from './inspection.js?v=23';
-import { setupRegister } from './register.js?v=21';
-import { setupRound } from './round-report.js?v=23';
+import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=24';
+import { drawDefects, drawRequests, describeDefects, defectLabel, showDefectHistory } from './defect-plan.js?v=24';
+import { setupInspection } from './inspection.js?v=24';
+import { setupRegister } from './register.js?v=24';
+import { setupChangeRegister } from './change-register.js?v=24';
+import { setupRound } from './round-report.js?v=24';
 
 const element = id => document.getElementById(id);
 const requested = new URLSearchParams(location.search).get('baseline');
@@ -116,13 +117,14 @@ function home() {
   if (!inspection.canLeave() || !camera.canLeave()) return;
   if (!element('round-view').hidden) element('close-round').click();
   element('register').hidden = true;
+  element('change-register').hidden = true;
   offer([]);
   status.textContent = '';
   input.value = '';
   void refreshDirectory();
   document.body.scrollIntoView();
 }
-element('back').onclick = element('home').onclick = home;
+element('back').onclick = element('change-back').onclick = element('home').onclick = home;
 for (const mode of ['grid', 'list']) {
   element(mode).onclick = () => {
     element('rooms').classList.toggle('as-list', mode === 'list');
@@ -143,6 +145,8 @@ function offer(matches) {
   camera.close();
   if (!inspection.canLeave()) return;
   inspection.selectRoom();
+  element('register').hidden = true;
+  element('change-register').hidden = true;
   notes.selectRoom();
   photos.selectRoom();
   confirmedRoom = undefined;
@@ -249,6 +253,11 @@ function evidenceEditor(target, openField, detached) {
     apply();
     openField();
   };
+  const requestButton = element('request-change');
+  requestButton.hidden = Boolean(detached);
+  requestButton.onclick = () => {
+    openChangeRequest(target, 'alteration', null, { note: note.value, photo: photo?.blob, fixtureDialog: dialog });
+  };
   const raise = element('raise-defect');
   const form = element('plan-defect');
   const existing = detached || inspection.openDefect(target);
@@ -281,7 +290,7 @@ function evidenceEditor(target, openField, detached) {
     repair.reset();
     repairError.textContent = feedback.textContent = '';
     start.hidden = raise.hidden = element('results').hidden = element('item-apply').hidden =
-      element('fixture-field').hidden = editor.querySelector('small').hidden = true;
+      element('fixture-field').hidden = requestButton.hidden = editor.querySelector('small').hidden = true;
     editor.hidden = false;
     repair.hidden = false;
     editor.open = true;
@@ -346,6 +355,7 @@ function evidenceEditor(target, openField, detached) {
     editor.hidden = Boolean(detached);
     raise.hidden = element('results').hidden = element('item-apply').hidden =
       element('fixture-field').hidden = editor.querySelector('small').hidden = active;
+    requestButton.hidden = Boolean(detached) || active;
     if (detached) element('fixture-field').hidden = true;
     if (active) {
       editor.open = true;
@@ -391,6 +401,130 @@ function evidenceEditor(target, openField, detached) {
   return apply;
 }
 
+function pointOnPlan(image, event) {
+  const rect = image.getBoundingClientRect();
+  const percent = (offset, size) => Math.max(0, Math.min(100, Math.round(offset / size * 1000) / 10));
+  return [percent(event.clientX - rect.left, rect.width), percent(event.clientY - rect.top, rect.height)];
+}
+
+function openChangeRequest(target, initialType, point, defaults = {}) {
+  const dialog = element('change-request-dialog');
+  const requestForm = element('change-request-form');
+  const requestType = element('request-type');
+  const photoInput = element('request-photo-file');
+  const cameraInput = element('request-photo-camera');
+  const preview = element('request-photo-preview');
+  const feedback = element('request-feedback');
+  const error = element('request-error');
+  const anchor = inspection.requestAnchor(target, point);
+  const relocation = element('request-relocation');
+  const destinationMap = element('request-destination-map');
+  const destinationStatus = element('request-destination-status');
+  const destinationPin = element('request-destination-pin');
+  const originPin = element('request-origin-pin');
+  const clearDestination = element('request-clear-destination');
+  let destination;
+  let photo = defaults.photo;
+  let url;
+  let busy = false;
+
+  requestForm.reset();
+  requestType.value = initialType;
+  element('request-context').textContent = anchor.location;
+  element('request-note').value = defaults.note ?? '';
+  element('request-trade').value = anchor.trade;
+  error.textContent = feedback.textContent = '';
+  relocation.open = false;
+  destinationMap.src = element('plan').currentSrc || element('plan').src;
+  originPin.hidden = !anchor.pin;
+  if (anchor.pin) {
+    originPin.style.left = anchor.pin.x + '%';
+    originPin.style.top = anchor.pin.y + '%';
+  }
+  requestType.onchange = () => {
+    element('request-title').textContent = requestType.value === 'alteration' ? 'Request an alteration' : 'Request an enhancement';
+    relocation.hidden = requestType.value !== 'alteration' || !anchor.pin;
+  };
+  requestType.onchange();
+
+  function showDestination() {
+    destinationPin.hidden = clearDestination.hidden = !destination;
+    destinationStatus.textContent = destination ? `Proposed location · ${destination[0]}% across, ${destination[1]}% down` : '';
+    if (!destination) return;
+    destinationPin.style.left = destination[0] + '%';
+    destinationPin.style.top = destination[1] + '%';
+  }
+  destinationMap.onclick = event => {
+    if (busy || !destinationMap.naturalWidth) return;
+    destination = pointOnPlan(destinationMap, event);
+    showDestination();
+  };
+  clearDestination.onclick = () => { destination = undefined; showDestination(); };
+  showDestination();
+
+  function setBusy(value) {
+    busy = value;
+    for (const button of requestForm.querySelectorAll('button')) button.disabled = value;
+  }
+  function drawPhoto() {
+    if (url) URL.revokeObjectURL(url);
+    url = undefined;
+    preview.hidden = !photo;
+    element('request-remove-photo').hidden = !photo;
+    if (photo) {
+      url = URL.createObjectURL(photo);
+      preview.src = url;
+    } else preview.removeAttribute('src');
+  }
+  function releasePhoto() {
+    if (url) URL.revokeObjectURL(url);
+    url = undefined;
+    preview.removeAttribute('src');
+  }
+  element('request-camera').onclick = () => cameraInput.click();
+  element('request-choose').onclick = () => photoInput.click();
+  element('request-remove-photo').onclick = () => { photo = undefined; drawPhoto(); };
+  for (const picker of [photoInput, cameraInput]) picker.onchange = async () => {
+    const [file] = picker.files;
+    picker.value = '';
+    if (!file || busy) return;
+    setBusy(true);
+    feedback.textContent = 'Preparing photo…';
+    try {
+      photo = await compress(file);
+      drawPhoto();
+      feedback.textContent = 'Photo ready to attach.';
+    } catch {
+      feedback.textContent = 'Could not prepare this photo. Try a JPEG or PNG image.';
+    } finally { setBusy(false); }
+  };
+  requestForm.onsubmit = async event => {
+    event.preventDefault();
+    if (busy) return;
+    error.textContent = '';
+    setBusy(true);
+    try {
+      await inspection.createRequest(requestType.value, {
+        description: element('request-description').value,
+        requesterRole: element('requester-role').value,
+        rationale: element('request-benefit').value,
+        rating: element('request-priority').value,
+        trade: element('request-trade').value,
+      }, element('request-note').value, photo, target, point, destination);
+      dialog.close();
+      defaults.fixtureDialog?.close();
+      syncMarkers();
+      element('plan-message').scrollIntoView({ block: 'center' });
+    } catch (err) { error.textContent = err.message || 'Could not save the request. Try again.'; }
+    finally { setBusy(false); }
+  };
+  element('request-cancel').onclick = () => dialog.close();
+  dialog.oncancel = event => { if (busy) event.preventDefault(); };
+  dialog.onclose = () => { releasePhoto(); photo = undefined; requestForm.reset(); };
+  drawPhoto();
+  dialog.showModal();
+}
+
 function setupPlacement(template, room, map, fields) {
   const start = element('place-extra');
   const dialog = element('extra-dialog');
@@ -410,7 +544,10 @@ function setupPlacement(template, room, map, fields) {
     element('placement-help').hidden = !active;
   }
   placing(false);
-  start.onclick = () => placing(!map.classList.contains('placing'));
+  start.onclick = () => {
+    if (map.classList.contains('requesting')) element('request-on-plan').click();
+    placing(!map.classList.contains('placing'));
+  };
   kind.onchange = () => {
     const custom = kind.value === 'custom';
     element('extra-custom').hidden = !custom;
@@ -424,9 +561,7 @@ function setupPlacement(template, room, map, fields) {
   let point;
   map.onclick = event => {
     if (!map.classList.contains('placing') || fields.disabled) return;
-    const rect = map.getBoundingClientRect();
-    const percent = n => Math.round(n * 1000) / 10;
-    point = [percent((event.clientX - rect.left) / rect.width), percent((event.clientY - rect.top) / rect.height)];
+    point = pointOnPlan(map, event);
     placing(false);
     form.reset();
     name.setCustomValidity('');
@@ -602,11 +737,37 @@ function setupPlan(template, room) {
       buttons.set(id, marker);
     }
   }
-  for (const section of ['plan-tools', 'plan-summary', 'plan-save']) element(section).hidden = !buttons.size;
+  for (const section of ['plan-summary', 'plan-save']) element(section).hidden = !template.plan;
+  element('plan-tools').hidden = !template.plan;
   const refreshExtras = setupPlacement(template, room, map, fields);
+  const requestOnPlan = element('request-on-plan');
+  function requesting(active) {
+    map.classList.toggle('requesting', active);
+    requestOnPlan.setAttribute('aria-pressed', String(active));
+    requestOnPlan.textContent = active ? 'Cancel request location' : '+ Request alteration or enhancement';
+    element('request-help').hidden = !active;
+  }
+  requesting(false);
+  requestOnPlan.onclick = () => {
+    if (fields.disabled) return;
+    if (map.classList.contains('placing')) element('place-extra').click();
+    requesting(!map.classList.contains('requesting'));
+  };
+  const inventoryClick = map.onclick;
+  map.onclick = event => {
+    if (!map.classList.contains('requesting')) return inventoryClick(event);
+    if (fields.disabled) return;
+    const point = pointOnPlan(map, event);
+    requesting(false);
+    openChangeRequest(null, 'enhancement', point);
+  };
   syncMarkers = () => {
     const directPins = refreshExtras();
     drawDefects(element('defect-layer'), element('defect-key'), inspection.planDefects(), template.drawing, template.drawingRevision, directPins);
+    drawRequests(element('request-layer'), element('change-key'), inspection.requestItems(), template.drawing, template.drawingRevision,
+      item => inspection.focusRequest(item.id));
+    requestOnPlan.disabled = fields.disabled || !element('plan')?.naturalWidth;
+    if (requestOnPlan.disabled && map.classList.contains('requesting')) requesting(false);
     if (!buttons.size) return;
     let checked = 0;
     const problems = [];
@@ -636,11 +797,12 @@ function setupPlan(template, room) {
 
 function showRoom(room) {
   element('register').hidden = true;
+  element('change-register').hidden = true;
   confirmedRoom = room;
   notes.selectRoom(`${schedule.baseline}:${room.id}`);
   photos.selectRoom(room.number, photoKey(schedule.baseline, room));
   const template = schedule.templates[room.template];
-  inspection.selectRoom(room, template, schedule.baseline, new URL(template.plan, scheduleUrl).href);
+  const loadInspection = inspection.selectRoom(room, template, schedule.baseline, new URL(template.plan, scheduleUrl).href);
   element('selection').hidden = true;
   status.textContent = '';
   element('room-title').textContent = `${room.number} · ${room.name}`;
@@ -684,6 +846,7 @@ function showRoom(room) {
       planStatus.textContent = '';
       planLink.href = planUrl.href;
       planLink.hidden = false;
+      syncMarkers();
     }, { once: true });
     plan.addEventListener('error', () => {
       if (!plan.isConnected) return;
@@ -697,6 +860,7 @@ function showRoom(room) {
   element('details').hidden = false;
   element('room-title').focus();
   document.body.scrollIntoView();
+  return loadInspection;
 }
 
 form.addEventListener('submit', event => {
@@ -737,12 +901,26 @@ try {
   });
   element('open-register').addEventListener('click', event => {
     if (!camera.canLeave()) return event.stopImmediatePropagation();
+    element('change-register').hidden = true;
     if (!element('round-view').hidden) element('close-round').click();
     camera.close();
     notes.cancel();
     document.body.scrollIntoView();
   });
   setupRegister(schedule, room => { if (!inspection.canLeave() || !camera.canLeave()) return; showRoom(room); element('details').scrollIntoView(); });
+  element('open-change-register').addEventListener('click', event => {
+    if (!inspection.canLeave() || !camera.canLeave()) return event.stopImmediatePropagation();
+    if (!element('round-view').hidden) element('close-round').click();
+    camera.close();
+    notes.cancel();
+    element('register').hidden = true;
+    document.body.scrollIntoView();
+  }, { capture: true });
+  setupChangeRegister(schedule, async (room, requestId) => {
+    if (!inspection.canLeave() || !camera.canLeave()) return;
+    await showRoom(room);
+    if (confirmedRoom === room && requestId) inspection.focusRequest(requestId);
+  });
 } catch {
   element('facility').textContent = 'The room schedule could not be loaded. Check the connection and reload this page.';
 }

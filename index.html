@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rooms | Hospital handover</title>
-  <link rel="stylesheet" href="./styles.css?v=23">
-  <script src="./app.js?v=23" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=24">
+  <script src="./app.js?v=24" type="module"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-rooms" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol><symbol id="i-work" viewBox="0 0 24 24"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM8 12l1 1 2-2m2 1h3m-8 5h2m3 0h3"/></symbol><symbol id="i-report" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 18v-4m3 4v-7m3 7v-3"/></symbol><symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M7 9v6m3-6v6m4-6v6m3-6v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><path d="M3 21h18M5 21V3h10v18m0-13h4v13M9 7h2m-2 4h2m-2 4h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-wash" viewBox="0 0 24 24"><path d="M4 20V6a4 4 0 0 1 8 0v1m-5 5a5 5 0 0 1 10 0zM8 15v1m4-1v2m4-2v1m-6 3v1m4-1v1"/></symbol><symbol id="i-ward" viewBox="0 0 24 24"><path d="M2 5v15m20 0v-8q0-2-2-2h-9v6m-9 0h20M9 11a2.3 2.3 0 1 1-4.6 0A2.3 2.3 0 1 1 9 11"/></symbol><symbol id="i-office" viewBox="0 0 24 24"><path d="M2 14h20M4 14v7m16-7v7M6 4h12v7H6zM12 11v3m3 4h5"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M12 2l10 5.5v10L12 23 2 17.5v-10zM2 7.5 12 13l10-5.5M12 13v10M7 5l10 5.5v4"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0M14.4 10a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 1 1 4.8 0"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.5"/></symbol></svg>
@@ -15,6 +15,7 @@
       <nav aria-label="Workspace">
         <button id="home"><svg class="icon" aria-hidden="true"><use href="#i-rooms"/></svg>Rooms</button>
         <button id="open-register" disabled><svg class="icon" aria-hidden="true"><use href="#i-work"/></svg>Outstanding work</button>
+        <button id="open-change-register" disabled>Alterations &amp; enhancements</button>
         <button id="open-round" disabled><svg class="icon" aria-hidden="true"><use href="#i-report"/></svg>Round report</button>
       </nav>
       <a href="./field-guide.html"><svg class="icon" aria-hidden="true"><use href="#i-guide"/></svg>Inspector guide</a>
@@ -33,6 +34,21 @@
         <button id="scan" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>Scan label</button>
       </form>
     </section>
+    <section id="change-register" class="panel" hidden aria-labelledby="change-register-title">
+      <div class="actions"><button id="change-back" type="button">Room directory</button><h2 id="change-register-title" tabindex="-1">Alterations &amp; enhancements</h2></div>
+      <p>Requests saved from room inspections, with their plan locations, photos, notes and priorities.</p>
+      <div id="change-summary" role="status"></div>
+      <div class="register-controls">
+        <div><label for="change-search">Search requests</label><input id="change-search" type="search"></div>
+        <div><label for="change-type">Request type</label><select id="change-type"><option value="">Alterations and enhancements</option><option value="alteration">Alteration</option><option value="enhancement">Enhancement</option></select></div>
+        <div><label for="change-status">Status</label><select id="change-status"><option value="">All statuses</option><option value="open">Requested</option><option value="assessing">Under assessment</option><option value="deferred">Deferred</option><option value="closed">Completed</option><option value="declined">Declined</option></select></div>
+        <div><label for="change-priority">Priority</label><select id="change-priority"><option value="">All priorities</option><option value="P1">P1 · Time-sensitive</option><option value="P2">P2 · Strong operational benefit</option><option value="P3">P3 · Optional</option><option value="P4">P4 · Future opportunity</option></select></div>
+        <div><label for="change-area">Area</label><select id="change-area"><option value="">All areas</option></select></div>
+        <div><label for="change-trade">Trade</label><select id="change-trade"><option value="">All trades</option></select></div>
+      </div>
+      <div class="actions"><button id="change-refresh" type="button">Refresh requests</button><button id="change-export" type="button">Export CSV</button><button id="change-print" type="button">Print register</button></div>
+      <div id="change-list"></div>
+    </section>
     <section id="register" class="panel" hidden aria-labelledby="register-title">
       <h2 id="register-title">Outstanding work</h2>
       <p id="register-filters"></p>
@@ -40,13 +56,13 @@
       <div id="register-summary"></div>
       <div class="register-controls">
         <div><label for="register-search">Search room, finding, trade or owner</label><input id="register-search" type="search"></div>
-        <div><label for="register-type">Type</label><select id="register-type"><option value="">All types</option><option value="defect">Defect</option><option value="enhancement">Enhancement</option><option value="clarification">Clarification</option></select></div>
+        <div><label for="register-type">Type</label><select id="register-type"><option value="">All types</option><option value="defect">Defect</option><option value="clarification">Clarification</option></select></div>
         <div><label for="register-status">Status</label><select id="register-status"><option value="outstanding">Outstanding</option><option value="all">All statuses</option><option value="reported">Repair reported</option><option value="closed">Closed</option></select></div>
         <div><label for="register-room">Room</label><select id="register-room"><option value="">All rooms</option></select></div>
         <div><label for="register-area">Area</label><select id="register-area"><option value="">All areas</option></select></div>
         <div><label for="register-trade">Trade</label><select id="register-trade"><option value="">All trades</option></select></div>
         <div><label for="register-owner">Owner role</label><select id="register-owner"><option value="">All owners</option></select></div>
-        <div><label for="register-rating">Severity or priority</label><select id="register-rating"><option value="">All ratings</option></select></div>
+        <div><label for="register-rating">Severity</label><select id="register-rating"><option value="">All ratings</option></select></div>
       </div>
       <div class="actions">
       <button id="register-refresh" type="button">Refresh saved findings</button>
@@ -108,10 +124,11 @@
             </section>
             <section aria-labelledby="findings-title">
               <h4 id="findings-title">Findings</h4>
-              <p>Add a defect for a failed check, or an enhancement or clarification for follow-up.</p>
+              <p>Record defects, requested changes and questions for follow-up.</p>
               <div id="findings"></div>
               <div class="actions">
                 <button id="add-defect" type="button">Add defect</button>
+                <button id="add-alteration" type="button">Add alteration</button>
                 <button id="add-enhancement" type="button">Add enhancement</button>
                 <button id="add-clarification" type="button">Add clarification</button>
               </div>
@@ -159,12 +176,13 @@
             <p>Tap a marker to record a result, attach a photo or add a note. Enlarge the plan for smaller targets.</p>
             <div class="actions"><select id="locate" aria-label="Locate a fixture"></select>
             <button type="button" id="place-extra" aria-pressed="false">+ Add item on plan</button>
+            <button type="button" id="request-on-plan" aria-pressed="false">+ Request alteration or enhancement</button>
             <button type="button" id="zoom-plan" aria-pressed="false">Enlarge plan</button>
             <button type="button" id="go-check" disabled>Go to fixture</button></div>
           </div>
           <div id="plan-summary" hidden>
             <div class="plan-key"><span data-result="">○ Unchecked</span><span data-result="present">✓ Present</span><span data-result="missing">× Missing</span><span data-result="wrong">! Wrong type</span><span data-result="unknown">? Unverified</span><span class="evidence-key">● Photo or note</span></div>
-            <div id="defect-key" hidden></div><p id="plan-progress" role="status"></p>
+            <div id="defect-key" hidden></div><div id="change-key" hidden></div><p id="plan-progress" role="status"></p>
           </div>
           <dialog id="fixture-dialog" aria-labelledby="fixture-title">
             <h3 id="fixture-title"></h3><p id="fixture-location"></p>
@@ -186,6 +204,7 @@
               <small>Save the inspection to include changes in the report.</small>
             </details>
             <button type="button" id="raise-defect">Raise defect</button>
+            <button type="button" id="request-change">Request alteration or enhancement</button>
             <button type="button" id="repair-start" hidden>Close out defect</button>
             <form id="plan-repair" hidden>
               <h4 id="repair-title"></h4>
@@ -210,6 +229,36 @@
             </form>
             <div class="actions"><button type="button" id="fixture-field">Open checklist</button><button type="button" id="fixture-close">Cancel</button></div>
           </dialog>
+          <dialog id="change-request-dialog" aria-labelledby="request-title">
+            <form id="change-request-form">
+              <h3 id="request-title">Request a change</h3>
+              <p id="request-context"></p>
+              <label for="request-type">Request type</label>
+              <select id="request-type" required><option value="alteration">Alteration to an existing item</option><option value="enhancement">Additional or improved provision</option></select>
+              <label for="request-description">Requested change</label>
+              <textarea id="request-description" rows="3" maxlength="1000" required></textarea>
+              <label for="requester-role">Requested by (role)</label><input id="requester-role" maxlength="120" placeholder="e.g. Nurse Unit Manager">
+              <label for="request-benefit">Expected benefit</label><textarea id="request-benefit" rows="2" maxlength="1000" placeholder="How will this improve the room or service?" required></textarea>
+              <label for="request-priority">Priority</label>
+              <select id="request-priority" required><option value="">Choose priority</option><option value="P1">P1 · Time-sensitive</option><option value="P2">P2 · Strong operational benefit</option><option value="P3">P3 · Optional</option><option value="P4">P4 · Future opportunity</option></select>
+              <label for="request-trade">Trade or discipline</label><input id="request-trade" maxlength="120">
+              <details id="request-relocation" hidden>
+                <summary>Mark a proposed location (optional)</summary>
+                <p>Tap the proposed location on this plan.</p>
+                <div class="request-destination"><img id="request-destination-map" alt="Room plan for marking the proposed location"><span id="request-origin-pin" aria-hidden="true">A</span><span id="request-destination-pin" aria-hidden="true" hidden>To</span></div>
+                <p id="request-destination-status" role="status"></p>
+                <button type="button" id="request-clear-destination" hidden>Clear proposed location</button>
+              </details>
+              <label for="request-note">Notes</label><textarea id="request-note" rows="2" maxlength="2000"></textarea>
+              <label for="request-photo-file">Photo evidence (optional)</label>
+              <div class="actions"><button type="button" id="request-camera">Take photo</button><button type="button" id="request-choose">Choose photo</button><button type="button" id="request-remove-photo" hidden>Remove photo</button></div>
+              <input type="file" id="request-photo-camera" accept="image/*" capture="environment" hidden>
+              <input type="file" id="request-photo-file" accept="image/*" hidden>
+              <img id="request-photo-preview" alt="Request photo preview" hidden>
+              <p id="request-feedback" role="status"></p><p id="request-error" role="alert"></p>
+              <div class="actions"><button type="submit">Save request</button><button type="button" id="request-cancel">Cancel</button></div>
+            </form>
+          </dialog>
           <dialog id="extra-dialog" aria-labelledby="extra-title">
             <form id="extra-form">
               <h3 id="extra-title">Add one item here</h3>
@@ -223,7 +272,8 @@
             </form>
           </dialog>
           <p id="placement-help" role="status" hidden>Tap the location of the extra item on the plan.</p>
-          <div id="plan-scroll"><div id="plan-map"><img id="plan" alt=""><div id="markers"></div><div id="extra-pins"></div><div id="defect-layer"></div></div></div>
+          <div id="request-help" role="status" hidden>Tap the location of the requested change on the plan.</div>
+          <div id="plan-scroll"><div id="plan-map"><img id="plan" alt=""><div id="markers"></div><div id="extra-pins"></div><div id="defect-layer"></div><div id="request-layer"></div></div></div>
           <div id="plan-save" hidden>
             <div id="placed-items"></div><p id="plan-message"></p>
             <div class="actions"><button type="submit" form="inspection-form" id="save-from-plan">Save inspection</button><button type="button" id="plan-issues" hidden>Complete failed checks</button><a href="#findings-title">Findings</a></div>

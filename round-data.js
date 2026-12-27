@@ -110,7 +110,7 @@ export function buildRound(schedule, records, generatedAt = new Date().toISOStri
     };
   });
   const visited = rooms.filter(room => room.visited);
-  const findingCounts = { defect: 0, enhancement: 0, clarification: 0 };
+  const findingCounts = { defect: 0, alteration: 0, enhancement: 0, clarification: 0 };
   for (const room of rooms) for (const finding of room.findings) {
     if ((finding.type === 'defect' ? finding.repairStatus !== 'verified' : !['closed', 'declined'].includes(finding.followStatus)) && Object.hasOwn(findingCounts, finding.type)) findingCounts[finding.type]++;
   }

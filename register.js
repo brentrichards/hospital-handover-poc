@@ -1,4 +1,4 @@
-import { readRound } from './room-photos.js?v=10';
+import { readRound } from './room-photos.js?v=24';
 
 export function setupRegister(schedule, openRoom) {
   const get = id => document.getElementById(id);
@@ -63,7 +63,7 @@ export function setupRegister(schedule, openRoom) {
         photoUrls.add(url);
         image.src = url;
         image.alt = photo.caption || finding.location || 'Defect photo';
-        caption.textContent = [photo.phase === 'after' ? 'After repair' : 'Before repair',
+        caption.textContent = [photo.phase === 'request' ? 'Request evidence' : photo.phase === 'after' ? 'After repair' : 'Before repair',
           'Visit ' + (photo.visit ?? 1), photo.caption].filter(Boolean).join(' · ');
         figure.append(image, caption);
         article.append(figure);
@@ -82,6 +82,7 @@ export function setupRegister(schedule, openRoom) {
         const latest = new Map();
         for (const visit of [...(inspection.history || []), inspection]) {
           for (const [position, finding] of (visit.findings || []).entries()) {
+            if (finding.type === 'alteration' || finding.type === 'enhancement') continue;
             latest.set(finding.id || `legacy-${visit.visit || 1}-${position}`, finding);
           }
         }

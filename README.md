@@ -19,10 +19,17 @@ Use fictional observations and staged photographs. This public demo is intended 
 | Finding | When to use it | What to record |
 | --- | --- | --- |
 | Defect | A required item is missing, wrong or damaged | Observation, impact, severity and the related check where applicable |
-| Enhancement | An extra item or change has been requested | Requested change, requester role, benefit and priority |
+| Alteration | A change to an existing item or its position is requested | Requested change, requester role, benefit, priority and plan location |
+| Enhancement | Additional or improved provision is requested | Requested change, requester role, benefit, priority and plan location |
 | Clarification | The scope or evidence needs resolving | Question, next step and responsible role |
 
-A failed check or a confirmed missing or wrong-type fixture creates a linked defect draft. Add the observation and rationale and select a severity. The defect scale runs from **S1 Critical** to **S4 Minor**. Enhancement priorities run from **P1 Time-sensitive** to **P3 Optional**. If there is an immediate concern in the real world, follow the site's escalation procedure.
+A failed check or a confirmed missing or wrong-type fixture creates a linked defect draft. Add the observation and rationale and select a severity. The defect scale runs from **S1 Critical** to **S4 Minor**. If there is an immediate concern in the real world, follow the site's escalation procedure.
+
+## Alterations and enhancements
+
+On the room plan, tap an existing fixture or extra inventory item and choose **Request alteration or enhancement**. To place a request elsewhere, choose **Request alteration or enhancement** above the plan and tap the location. Describe what should change and the expected benefit, then choose a priority from **P1 Time-sensitive** to **P4 Future opportunity**. Add a requester role, notes or a photo when useful. For a move, open **Mark a proposed location** and tap the destination. **Save request** adds the request to the register and keeps any checklist edits in the inspection draft.
+
+Request pins use **A** for alterations and **E** for enhancements. A **To** pin marks a proposed destination. Select a pin to open the request in the findings list. The **Alterations & enhancements** register searches and filters saved requests by type, status, priority, area and trade. It shows notes, photos and plan locations, and can export a filtered CSV or print the list. Open the room from a register entry to edit the request and use **Save inspection** to save those changes.
 
 - Add a finding note and a text location so someone else can find the issue. Open **Place plan pins** and tap or click the drawing to add numbered pins. The app stores the drawing and revision with the position.
 - Set **Photo stage** to **Before repair** or **After repair**, then choose images using **Add finding photos**. Add a caption for each photo. The app accepts up to three new photos per finding per visit and resizes each to a JPEG of at most 500 KiB.
@@ -53,7 +60,7 @@ The demo checks that reporter and verifier names differ. Staff identification an
 
 ## Outstanding work register
 
-Select **Outstanding work** to see saved findings across the current baseline. Search the description, room, finding reference, trade or owner, or use the room, area, trade, owner, rating, type and status filters. The summary counts outstanding findings, critical findings, overdue items and repairs awaiting verification. Dates are assessed in Brisbane time. Use **Refresh saved findings** after making changes in an inspection.
+Select **Outstanding work** to see defects and clarifications across the current baseline. Search the description, room, finding reference, trade or owner, or use the room, area, trade, owner, rating, type and status filters. The summary counts outstanding findings, critical findings, overdue items and repairs awaiting verification. Dates are assessed in Brisbane time. Use **Refresh saved findings** after making changes in an inspection.
 
 Each finding can record a trade, internal owner role, target date and required action. Enhancements and clarifications have follow-up statuses. Outstanding findings carry into the next visit, and the register includes earlier closed findings when all statuses are selected. Open a room to inspect or change its findings. A critical S1 defect shows an immediate escalation reminder. Record the action, contact role and time in the finding.
 

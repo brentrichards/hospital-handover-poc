@@ -1,15 +1,16 @@
-import { readInspection, updateInspection, startReturnVisit, photoKey } from './room-photos.js?v=10';
+import { readInspection, updateInspection, savePlanRequest, startReturnVisit, photoKey } from './room-photos.js?v=24';
 
-import { findingEvidence } from './finding-evidence.js?v=19';
+import { findingEvidence } from './finding-evidence.js?v=24';
 import { repairLabels, validateRepair } from './visit-workflow.js?v=10';
 import { fixtureResult } from './round-data.js?v=7';
 
 const states = [['untouched', 'Untouched'], ['pass', 'Pass'], ['fail', 'Fail'], ['unknown', 'Unable to verify']];
 const ratings = {
   defect: [['S1', 'S1 Critical'], ['S2', 'S2 Major'], ['S3', 'S3 Moderate'], ['S4', 'S4 Minor']],
-  enhancement: [['P1', 'P1 Time-sensitive'], ['P2', 'P2 Strong operational benefit'], ['P3', 'P3 Optional']],
+  enhancement: [['P1', 'P1 Time-sensitive'], ['P2', 'P2 Strong operational benefit'], ['P3', 'P3 Optional'], ['P4', 'P4 Future opportunity']],
+  alteration: [['P1', 'P1 Time-sensitive'], ['P2', 'P2 Strong operational benefit'], ['P3', 'P3 Optional'], ['P4', 'P4 Future opportunity']],
 };
-const names = { defect: 'Defect', enhancement: 'Enhancement', clarification: 'Clarification' };
+const names = { defect: 'Defect', alteration: 'Alteration', enhancement: 'Enhancement', clarification: 'Clarification' };
 
 function field(parent, title, name, value = '', options, config = {}) {
   const label = document.createElement('label');
@@ -93,18 +94,19 @@ export function setupInspection(reopenRoom) {
     row.dataset.carried = value.carried ? 'yes' : '';
     row.dataset.originalVisit = value.originalVisit ?? visit;
     row.dataset.findingId = value.id ?? crypto.randomUUID();
-    if (type === 'defect') row.dataset.createdAt = value.createdAt ?? (value.id ? '' : new Date().toISOString());
+    if (type === 'defect' || type === 'alteration' || type === 'enhancement') row.dataset.createdAt = value.createdAt ?? (value.id ? '' : new Date().toISOString());
     const heading = document.createElement('h5');
     heading.textContent = value.planItem ? names[type] + ' · ' + value.location : names[type];
     row.append(heading);
     field(row, 'Related check', 'checkId', value.checkId,
       [['', 'Room level'], ...checks.map(check => [check.id, `${check.id} · ${check.criterion}`])]);
-    field(row, type === 'clarification' ? 'Question to resolve' : 'Observation', 'description', value.description, null, { multiline: true });
+    field(row, type === 'clarification' ? 'Question to resolve' : ['alteration', 'enhancement'].includes(type) ? 'Requested change' : 'Observation', 'description', value.description, null, { multiline: true });
     if (ratings[type]) {
-      field(row, type === 'defect' ? 'Defect severity' : 'Enhancement priority', 'rating', value.rating,
+      field(row, type === 'defect' ? 'Defect severity' : 'Priority', 'rating', value.rating,
         [['', 'Choose a rating'], ...ratings[type]]);
     }
-    field(row, type === 'enhancement' ? 'Requester role and expected benefit' : type === 'defect' ? 'Impact and severity rationale' : 'Next step and responsible role', 'rationale', value.rationale);
+    if (type === 'alteration' || type === 'enhancement') field(row, 'Requested by (role)', 'requesterRole', value.requesterRole);
+    field(row, ['alteration', 'enhancement'].includes(type) ? 'Expected benefit' : type === 'defect' ? 'Impact and severity rationale' : 'Next step and responsible role', 'rationale', value.rationale, null, { multiline: ['alteration', 'enhancement'].includes(type) });
     field(row, 'Internal owner role (optional)', 'ownerRole', value.ownerRole);
     field(row, 'Trade or discipline', 'trade', value.trade);
     const due = field(row, 'Target date', 'dueDate', value.dueDate);
@@ -129,7 +131,7 @@ export function setupInspection(reopenRoom) {
       field(row, 'Repair or verification details', 'repairReason', value.repairReason);
     }
     findings.append(row);
-    const editor = findingEvidence(row, value, plan, markDirty, photoFits, visit);
+    const editor = findingEvidence(row, { ...value, type }, plan, markDirty, photoFits, visit);
     evidenceByRow.set(row, editor);
     const remove = document.createElement('button');
     remove.type = 'button';
@@ -145,6 +147,71 @@ export function setupInspection(reopenRoom) {
 
   function planItemKey(target) {
     return typeof target === 'string' ? 'fixture:' + target : locations.get(target)?.itemId;
+  }
+
+  function requestItems() {
+    return [...findings.children].filter(row => ['alteration', 'enhancement'].includes(row.dataset.type)).map(row => ({
+      type: row.dataset.type, id: row.dataset.findingId, ...values(row), ...evidenceByRow.get(row).evidence,
+    }));
+  }
+
+  function focusRequest(id) {
+    const row = [...findings.children].find(item => item.dataset.findingId === id);
+    if (!row) return;
+    row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    row.querySelector('[name=description]')?.focus({ preventScroll: true });
+  }
+
+  function requestAnchor(target, point) {
+    const extra = target && typeof target !== 'string' && placedItems().find(item => item.row === target);
+    const check = checks.find(item => extra ? item.id === extra.checkId : typeof target === 'string' && item.fixtures?.some(fixture => fixture.id === target));
+    const fixture = check?.fixtures?.find(item => item.id === target);
+    const pinAt = (x, y) => ({ drawing: plan.drawing, revision: plan.revision, x, y });
+    const pin = extra?.pin ?? (fixture?.point ? pinAt(fixture.point[0] / 10, fixture.point[1] / 8) : point && pinAt(...point));
+    const location = extra ? [extra.item, extra.details].filter(Boolean).join(' · ')
+      : fixture ? [target, check.criterion, fixture.location].join(' · ')
+        : pin ? `${pin.x}% across, ${pin.y}% down` : 'Room level';
+    return { pin, location, checkId: extra?.checkId ?? check?.id ?? '', trade: check?.discipline ?? '' };
+  }
+
+  async function createRequest(type, details, note, photo, target, point, destination) {
+    if (!['alteration', 'enhancement'].includes(type)) throw new Error('Choose an alteration or enhancement.');
+    if (fields.disabled || !room) throw new Error('Open an editable room inspection first.');
+    if (!details.description.trim() || !details.rationale.trim() || !ratings[type].some(([id]) => id === details.rating)) {
+      throw new Error('Enter the requested change and expected benefit, and select a priority.');
+    }
+    if (photo && !photoFits(photo.size)) throw new Error('The photo limit for this visit has been reached. Remove a finding photo or choose a smaller image.');
+    const { pin, location, checkId } = requestAnchor(target, point);
+    const pins = pin ? [pin] : [];
+    if (pin && destination && type === 'alteration') {
+      pins.push({ ...pin, x: destination[0], y: destination[1], role: 'proposed' });
+    }
+    const createdAt = new Date().toISOString();
+    const photos = photo ? [{ id: crypto.randomUUID(), blob: photo, phase: 'request', visit,
+      capturedAt: createdAt, caption: location.slice(0, 240) }] : [];
+    const request = { id: crypto.randomUUID(), type, rating: details.rating, description: details.description.trim(),
+      requesterRole: details.requesterRole.trim(), rationale: details.rationale.trim(), trade: details.trade.trim(),
+      notes: note.trim(), planItem: target ? planItemKey(target) : undefined, location, pins, photos, checkId,
+      createdAt, originalVisit: visit, followStatus: 'open' };
+    const version = revision;
+    saving = true;
+    fields.disabled = true;
+    updateReturnButton();
+    try {
+      const previous = await savePlanRequest(room, request, visit);
+      savedAt = createdAt;
+      previousFindings = [...(previous?.findings ?? []), request];
+      if (!dirty && previous?.draft) dirty = true;
+      addFinding(type, request);
+      status.textContent = 'Request saved to Alterations & enhancements.';
+      document.dispatchEvent(new Event('inspection-saved'));
+    } finally {
+      if (version === revision) {
+        saving = false;
+        fields.disabled = false;
+        updateReturnButton();
+      }
+    }
   }
 
   function planDefects(target) {
@@ -657,5 +724,5 @@ export function setupInspection(reopenRoom) {
     return !saving && !startingVisit && (!draftFailed || window.confirm('The recovery draft could not be saved. Leave this room anyway?'));
   }
 
-  return { selectRoom, planDefects, outstandingPins, repairInfo, saveRepair, openDefect, raiseDefect, evidenceFor, setEvidence, placeItem, placedItems, canLeave, hasUnsavedChanges: () => dirty || saving };
+  return { selectRoom, planDefects, outstandingPins, repairInfo, saveRepair, openDefect, raiseDefect, requestItems, focusRequest, requestAnchor, createRequest, evidenceFor, setEvidence, placeItem, placedItems, canLeave, hasUnsavedChanges: () => dirty || saving };
 }

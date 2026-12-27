@@ -1,10 +1,10 @@
-import { drawDefects } from './defect-plan.js?v=23';
-import { readRound } from './room-photos.js?v=10';
-import { buildRound } from './round-data.js?v=19';
+import { drawDefects, drawRequests } from './defect-plan.js?v=24';
+import { readRound } from './room-photos.js?v=24';
+import { buildRound } from './round-data.js?v=24';
 import { repairLabels } from './visit-workflow.js';
 
 const stateNames = { untouched: 'Untouched', pass: 'Pass', fail: 'Fail', unknown: 'Unable to verify', excluded: 'Excluded' };
-const kindNames = { defect: 'Defect', enhancement: 'Enhancement', clarification: 'Clarification' };
+const kindNames = { defect: 'Defect', alteration: 'Alteration', enhancement: 'Enhancement', clarification: 'Clarification' };
 
 function node(tag, text, parent) {
   const element = document.createElement(tag);
@@ -55,7 +55,7 @@ const symbols = { present: '✓', missing: '×', wrong: '!', unknown: '?', '': '
 function renderPlan(section, room, plan, numbers) {
   const fixtures = room.checks.flatMap(check => check.state === 'excluded' ? [] :
     (check.fixtures ?? []).filter(f => f.point).map(f => ({ ...f, result: check.positions?.[f.id] || '' })));
-  if (!plan || !fixtures.length) return;
+  if (!plan || (!fixtures.length && !room.findings.some(item => item.pins?.length))) return;
   const figure = node('figure', undefined, section);
   figure.className = 'report-plan';
   const title = `${room.number} · Visit ${room.visit} · Fixture plan`;
@@ -77,6 +77,12 @@ function renderPlan(section, room, plan, numbers) {
     'font-family': 'Arial, sans-serif', 'font-size': 17, 'font-weight': 700, 'text-anchor': 'middle' });
   svgNode(svg, 'rect', { x: 0, y: 739, width: 1000, height: 61, fill: 'white' });
   drawDefects(node('div', undefined, frame), node('div', undefined, figure), room.findings, room.drawing, room.drawingRevision);
+  drawRequests(node('div', undefined, frame), node('div', undefined, figure), room.findings, room.drawing, room.drawingRevision,
+    item => {
+      const target = section.querySelector(`[data-request-id="${CSS.escape(item.id || '')}"]`);
+      target?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      target?.focus({ preventScroll: true });
+    });
   const occupied = [];
   for (const { id, point: [x,y], result } of fixtures) {
     occupied.push({ x, y, gap: 58 });
@@ -188,18 +194,27 @@ function renderRoom(parent, room, photoUrl, evidenceUrls, plan) {
       }
     }
   }
-  if (room.findings.length) {
-    node('h3', 'Findings', section);
+  const isRequest = finding => finding.type === 'alteration' || finding.type === 'enhancement';
+  const findingGroups = [['Findings', room.findings.filter(finding => !isRequest(finding))],
+    ['Alterations and enhancements', room.findings.filter(isRequest)]];
+  for (const [title, entries] of findingGroups) {
+    if (!entries.length) continue;
+    node('h3', title, section);
     const findings = node('ol', undefined, section);
-    for (const finding of room.findings) {
+    for (const finding of entries) {
       const entry = node('li', undefined, findings);
+      if (finding.type === 'alteration' || finding.type === 'enhancement') {
+        entry.dataset.requestId = finding.id || '';
+        entry.tabIndex = -1;
+      }
       node('strong', [kindNames[finding.type], finding.rating, finding.checkId || 'Room level'].filter(Boolean).join(' · '), entry);
       node('p', finding.description, entry);
       node('p', finding.rationale, entry);
+      if (finding.requesterRole) node('p', `Requested by · ${finding.requesterRole}`, entry);
       if (finding.ownerRole) node('p', `Owner · ${finding.ownerRole}`, entry);
       if (finding.trade || finding.dueDate || finding.action) node('p', [finding.trade, finding.dueDate && `Due ${finding.dueDate}`, finding.action].filter(Boolean).join(' · '), entry);
       if (finding.escalation) node('p', `Escalation · ${finding.escalation}`, entry);
-      if (finding.type !== 'defect') node('p', `Follow-up · ${finding.followStatus || 'open'}`, entry);
+      if (finding.type !== 'defect') node('p', `Follow-up · ${isRequest(finding) && (!finding.followStatus || finding.followStatus === 'open') ? 'Requested' : finding.followStatus || 'open'}`, entry);
       if (finding.location) node('p', `Location · ${finding.location}`, entry);
       if (finding.notes) node('p', finding.notes, entry).className = 'report-note';
       if (finding.type === 'defect') node('p', repairLabels[finding.repairStatus ?? 'open'], entry);
@@ -207,7 +222,7 @@ function renderRoom(parent, room, photoUrl, evidenceUrls, plan) {
         node('p', `Visit ${event.visit} · ${repairLabels[event.to]} · ${event.actor} · ${event.reason}`, entry);
       }
       for (const pin of finding.pins ?? []) {
-        node('p', `Plan pin · ${pin.drawing} rev ${pin.revision} · ${pin.x}%, ${pin.y}%`, entry);
+        node('p', `${pin.role === 'proposed' ? 'Proposed location' : 'Plan pin'} · ${pin.drawing} rev ${pin.revision} · ${pin.x}%, ${pin.y}%`, entry);
       }
       for (const photo of finding.photos ?? []) {
         if (!(photo.blob instanceof Blob)) continue;
@@ -216,7 +231,7 @@ function renderRoom(parent, room, photoUrl, evidenceUrls, plan) {
         image.alt = photo.caption || 'Finding photo';
         image.src = URL.createObjectURL(photo.blob);
         evidenceUrls.push(image.src);
-        node('figcaption', `${photo.phase === 'after' ? 'After repair' : 'Before repair'} · Visit ${photo.visit ?? 1}${photo.caption ? ' · ' + photo.caption : ''}`, figure);
+        node('figcaption', `${photo.phase === 'request' ? 'Request evidence' : photo.phase === 'after' ? 'After repair' : 'Before repair'} · Visit ${photo.visit ?? 1}${photo.caption ? ' · ' + photo.caption : ''}`, figure);
       }
     }
   }

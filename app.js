@@ -3,7 +3,7 @@ import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
 import { setupRoomPhotos, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
 import { setupInspection } from './inspection.js?v=10';
-import { setupRegister } from './register.js?v=10';
+import { setupRegister } from './register.js?v=11';
 import { setupRound } from './round-report.js?v=10';
 
 const element = id => document.getElementById(id);

@@ -25,9 +25,17 @@ export function setupRegister(schedule, openRoom) {
   function render() {
     const list = get('register-list');
     list.replaceChildren();
-    const active = entries.filter(({finding}) => !closed(finding));
-    get('register-summary').textContent = `${active.length} outstanding · ${active.filter(({finding}) => finding.rating === 'S1').length} critical · ${active.filter(({finding}) => overdue(finding)).length} overdue · ${active.filter(({finding}) => statusOf(finding) === 'reported').length} awaiting verification`;
     const shown = filtered();
+    const active = shown.filter(({finding}) => !closed(finding));
+    const filters = [];
+    const query = get('register-search').value.trim();
+    if (query) filters.push(`Search “${query}”`);
+    for (const [id, label] of [['type', 'Type'], ['status', 'Status'], ['room', 'Room'], ['area', 'Area'], ['trade', 'Trade'], ['owner', 'Owner'], ['rating', 'Rating']]) {
+      const select = get(`register-${id}`);
+      if (id === 'status' || select.value) filters.push(`${label} ${select.selectedOptions[0].textContent}`);
+    }
+    get('register-filters').textContent = `Filters · ${filters.join(' · ')}`;
+    get('register-summary').textContent = `${shown.length} shown · ${active.length} outstanding · ${shown.length - active.length} closed or declined · ${active.filter(({finding}) => finding.rating === 'S1').length} critical · ${active.filter(({finding}) => overdue(finding)).length} overdue · ${active.filter(({finding}) => statusOf(finding) === 'reported').length} awaiting verification`;
     if (!shown.length) list.textContent = 'No findings match these filters.';
     for (const {room, finding} of shown) {
       const article = document.createElement('article'); article.className = 'finding-row';

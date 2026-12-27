@@ -7,8 +7,8 @@ import { setupRegister } from './register.js?v=11';
 import { setupRound } from './round-report.js?v=12';
 
 const element = id => document.getElementById(id);
-const legacy = new URLSearchParams(location.search).get('baseline') === 'B01';
-const scheduleUrl = new URL(legacy ? './examples/hospital.json' : './examples/hospital-b02.json', import.meta.url);
+const requested = new URLSearchParams(location.search).get('baseline');
+const scheduleUrl = new URL(requested === 'B01' ? './examples/hospital.json' : requested === 'B02' ? './examples/hospital-b02.json' : './examples/hospital-b03.json', import.meta.url);
 const form = element('lookup');
 const input = element('number');
 const status = element('status');
@@ -83,8 +83,9 @@ function choice(room, action, verb = '') {
     <svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
     <span class="room-place"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span>
     <span class="badge"></span>`;
-  button.querySelector('use').setAttribute('href', '#i-' + room.template);
-  button.querySelector('.room-icon').classList.add(room.template);
+  const icon = schedule.templates[room.template].icon || room.template;
+  button.querySelector('use').setAttribute('href', '#i-' + icon);
+  button.querySelector('.room-icon').classList.add(icon);
   button.querySelector('strong').textContent = verb + room.number;
   button.querySelector('.room-info span').textContent = room.name;
   button.querySelector('.room-place').append(verb ? locationOf(room) : `Level ${room.level} · ${room.area}`);
@@ -233,8 +234,14 @@ try {
   element('baseline').textContent = 'Baseline ' + schedule.baseline;
   element('count').textContent = schedule.rooms.length;
   for (const area of new Set(schedule.rooms.map(room => room.area))) element('area').add(new Option(area, area));
-  element('baseline-link').href = legacy ? '?baseline=B02' : '?baseline=B01';
-  element('baseline-link').textContent = legacy ? 'Open B02 fixture inspections' : 'Open original B01 inspections';
+  for (const version of ['B03', 'B02', 'B01']) {
+    if (version === schedule.baseline) continue;
+    const link = document.createElement('a');
+    link.href = '?baseline=' + version;
+    link.textContent = 'Open ' + version + ' inspections';
+    element('baselines').append(link);
+  }
+  element('new-labels').hidden = schedule.baseline !== 'B03';
   element('rooms').append(...schedule.rooms.map(room => choice(room, selected => {
     input.value = selected.number;
     offer([selected]);

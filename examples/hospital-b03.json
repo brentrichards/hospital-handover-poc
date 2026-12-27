@@ -1,0 +1,2565 @@
+{
+  "schemaVersion": 1,
+  "project": "DEMO",
+  "facility": "Example Creek Acute Hospital (fictional)",
+  "building": "East",
+  "baseline": "B03",
+  "timezone": "Australia/Brisbane",
+  "rooms": [
+    {
+      "id": "R01",
+      "number": "W-101",
+      "tag": "DEMO-R01",
+      "level": "02",
+      "area": "Ward North",
+      "name": "Single bedroom 1",
+      "template": "ward"
+    },
+    {
+      "id": "R02",
+      "number": "W-102",
+      "tag": "DEMO-R02",
+      "level": "02",
+      "area": "Ward North",
+      "name": "Single bedroom 2",
+      "template": "ward"
+    },
+    {
+      "id": "R07",
+      "number": "W-103",
+      "name": "Twin bedroom · 1",
+      "area": "Ward North",
+      "level": "02",
+      "template": "twin",
+      "tag": "DEMO-R07"
+    },
+    {
+      "id": "R08",
+      "number": "W-104",
+      "name": "Twin bedroom · 2",
+      "area": "Ward North",
+      "level": "02",
+      "template": "twin",
+      "tag": "DEMO-R08"
+    },
+    {
+      "id": "R09",
+      "number": "W-105",
+      "name": "Isolation bedroom",
+      "area": "Ward North",
+      "level": "02",
+      "template": "isolation",
+      "tag": "DEMO-R09"
+    },
+    {
+      "id": "R13",
+      "number": "W-106",
+      "name": "Accessible ensuite",
+      "area": "Ward North",
+      "level": "02",
+      "template": "ensuite",
+      "tag": "DEMO-R13"
+    },
+    {
+      "id": "R15",
+      "number": "N-107",
+      "name": "Nurses’ station",
+      "area": "Ward North",
+      "level": "02",
+      "template": "station",
+      "tag": "DEMO-R15"
+    },
+    {
+      "id": "R10",
+      "number": "IC-401",
+      "name": "Intensive care bay",
+      "area": "Critical care",
+      "level": "04",
+      "template": "icu",
+      "tag": "DEMO-R10"
+    },
+    {
+      "id": "R11",
+      "number": "ED-501",
+      "name": "Resuscitation bay",
+      "area": "Emergency",
+      "level": "01",
+      "template": "resus",
+      "tag": "DEMO-R11"
+    },
+    {
+      "id": "R12",
+      "number": "ED-502",
+      "name": "Treatment room",
+      "area": "Emergency",
+      "level": "01",
+      "template": "treatment",
+      "tag": "DEMO-R12"
+    },
+    {
+      "id": "R14",
+      "number": "OP-601",
+      "name": "Consultation room",
+      "area": "Outpatients",
+      "level": "01",
+      "template": "consult",
+      "tag": "DEMO-R14"
+    },
+    {
+      "id": "R16",
+      "number": "U-108",
+      "name": "Clean utility",
+      "area": "Ward support",
+      "level": "02",
+      "template": "clean",
+      "tag": "DEMO-R16"
+    },
+    {
+      "id": "R17",
+      "number": "U-109",
+      "name": "Dirty utility",
+      "area": "Ward support",
+      "level": "02",
+      "template": "dirty",
+      "tag": "DEMO-R17"
+    },
+    {
+      "id": "R18",
+      "number": "M-110",
+      "name": "Medication room",
+      "area": "Ward support",
+      "level": "02",
+      "template": "medication",
+      "tag": "DEMO-R18"
+    },
+    {
+      "id": "R03",
+      "number": "A-201",
+      "tag": "DEMO-R03",
+      "level": "01",
+      "area": "Administration",
+      "name": "Shared office 1",
+      "template": "office",
+      "exclusions": {
+        "A6": "V-01 omits the printer point in A-201 only"
+      }
+    },
+    {
+      "id": "R04",
+      "number": "A-202",
+      "tag": "DEMO-R04",
+      "level": "01",
+      "area": "Administration",
+      "name": "Shared office 2",
+      "template": "office"
+    },
+    {
+      "id": "R05",
+      "number": "S-301",
+      "tag": "DEMO-R05",
+      "level": "01",
+      "area": "Supply",
+      "name": "General store 1",
+      "template": "store"
+    },
+    {
+      "id": "R06",
+      "number": "S-302",
+      "tag": "DEMO-R06",
+      "level": "01",
+      "area": "Supply",
+      "name": "General store 2",
+      "template": "store"
+    }
+  ],
+  "templates": {
+    "ward": {
+      "sheet": "RDS-W-01",
+      "sheetRevision": "C",
+      "drawing": "RLS-W-01",
+      "drawingRevision": "04",
+      "plan": "ward-b03.svg",
+      "checks": [
+        {
+          "id": "W1",
+          "criterion": "Bedside reading lights",
+          "method": "visual",
+          "discipline": "Lighting",
+          "source": "E-101 rev B · page 1",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "L01",
+              "location": "Bedhead left"
+            },
+            {
+              "id": "L02",
+              "location": "Bedhead right"
+            }
+          ]
+        },
+        {
+          "id": "W2",
+          "criterion": "Nurse call plate",
+          "method": "visual",
+          "discipline": "Electrical",
+          "source": "E-101 rev B · page 1",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "NC01",
+              "location": "Bedhead"
+            }
+          ]
+        },
+        {
+          "id": "W3",
+          "criterion": "Privacy curtain track",
+          "method": "visual",
+          "discipline": "Hardware",
+          "source": "RDS-W-01 rev C",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "CT01",
+              "location": "Ceiling around bed"
+            }
+          ]
+        },
+        {
+          "id": "W4",
+          "criterion": "Door finish free from visible damage",
+          "method": "visual"
+        },
+        {
+          "id": "W5",
+          "criterion": "Floor finish continuous at entry",
+          "method": "visual"
+        },
+        {
+          "id": "W6",
+          "criterion": "Accepted nurse call commissioning record matches room and system",
+          "method": "record",
+          "hold": true
+        },
+        {
+          "id": "W7",
+          "criterion": "Double wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "source": "E-101 rev B · page 1",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Bedhead left"
+            },
+            {
+              "id": "G02",
+              "location": "Bedhead right"
+            }
+          ]
+        },
+        {
+          "id": "W8",
+          "criterion": "Single wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "source": "E-101 rev B · page 1",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SG01",
+              "location": "Entry wall"
+            }
+          ]
+        },
+        {
+          "criterion": "Oxygen outlets",
+          "method": "visual",
+          "discipline": "Medical gases",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "OX01",
+              "location": "Bedhead · left"
+            },
+            {
+              "id": "OX02",
+              "location": "Bedhead · right"
+            }
+          ],
+          "id": "W9",
+          "source": "RDS-W-01 rev C"
+        },
+        {
+          "criterion": "Suction outlets (vacuum)",
+          "method": "visual",
+          "discipline": "Medical gases",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SU01",
+              "location": "Bedhead"
+            }
+          ],
+          "id": "W10",
+          "source": "RDS-W-01 rev C"
+        },
+        {
+          "criterion": "Accepted medical gas commissioning record covers the listed outlets and room",
+          "method": "record",
+          "hold": true,
+          "id": "W11"
+        },
+        {
+          "criterion": "Handwash basin",
+          "method": "visual",
+          "discipline": "Hydraulic",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "HB01",
+              "location": "Entry left"
+            }
+          ],
+          "id": "W12",
+          "source": "RDS-W-01 rev C"
+        },
+        {
+          "criterion": "Visitor chair",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "CH01",
+              "location": "Window wall"
+            }
+          ],
+          "id": "W13",
+          "source": "RDS-W-01 rev C"
+        },
+        {
+          "criterion": "Data outlet",
+          "method": "visual",
+          "discipline": "Communications",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "DT01",
+              "location": "Bedhead right"
+            }
+          ],
+          "id": "W14",
+          "source": "RDS-W-01 rev C"
+        },
+        {
+          "criterion": "Soap dispenser",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SD01",
+              "location": "Beside basin"
+            }
+          ],
+          "id": "W15",
+          "source": "RDS-W-01 rev C"
+        }
+      ]
+    },
+    "office": {
+      "sheet": "RDS-A-01",
+      "sheetRevision": "B",
+      "drawing": "RLS-A-01",
+      "drawingRevision": "03",
+      "plan": "office.svg",
+      "checks": [
+        {
+          "id": "A1",
+          "criterion": "Desks installed at positions shown",
+          "method": "visual",
+          "expected": 2
+        },
+        {
+          "id": "A2",
+          "criterion": "Task chairs provided",
+          "method": "visual",
+          "expected": 2
+        },
+        {
+          "id": "A3",
+          "criterion": "Lockable cabinet provided",
+          "method": "visual",
+          "expected": 1
+        },
+        {
+          "id": "A4",
+          "criterion": "Cable covers fitted flush",
+          "method": "visual"
+        },
+        {
+          "id": "A5",
+          "criterion": "Door label matches schedule",
+          "method": "visual"
+        },
+        {
+          "id": "A6",
+          "criterion": "Printer point fitted in equipment niche",
+          "method": "visual"
+        },
+        {
+          "id": "A7",
+          "criterion": "Double wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "source": "E-201 rev C · page 2",
+          "expected": 6,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Desk 1 left"
+            },
+            {
+              "id": "G02",
+              "location": "Desk 1 right"
+            },
+            {
+              "id": "G03",
+              "location": "Desk 2 left"
+            },
+            {
+              "id": "G04",
+              "location": "Desk 2 right"
+            },
+            {
+              "id": "G05",
+              "location": "North wall"
+            },
+            {
+              "id": "G06",
+              "location": "Entry"
+            }
+          ]
+        },
+        {
+          "id": "A8",
+          "criterion": "Double data outlet",
+          "method": "visual",
+          "discipline": "Data",
+          "source": "T-201 rev A · page 1",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "DA01",
+              "location": "Desk 1"
+            },
+            {
+              "id": "DA02",
+              "location": "Desk 2"
+            }
+          ]
+        },
+        {
+          "id": "A9",
+          "criterion": "Recessed LED panel",
+          "method": "visual",
+          "discipline": "Lighting",
+          "source": "E-201 rev C · page 2",
+          "expected": 4,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "L01",
+              "location": "Ceiling northwest"
+            },
+            {
+              "id": "L02",
+              "location": "Ceiling northeast"
+            },
+            {
+              "id": "L03",
+              "location": "Ceiling southwest"
+            },
+            {
+              "id": "L04",
+              "location": "Ceiling southeast"
+            }
+          ]
+        },
+        {
+          "id": "A10",
+          "criterion": "Supply air diffuser",
+          "method": "visual",
+          "discipline": "Mechanical",
+          "source": "M-201 rev B · page 1",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "D01",
+              "location": "Ceiling west"
+            },
+            {
+              "id": "D02",
+              "location": "Ceiling east"
+            }
+          ]
+        }
+      ]
+    },
+    "store": {
+      "sheet": "RDS-S-01",
+      "sheetRevision": "B",
+      "drawing": "RLS-S-01",
+      "drawingRevision": "03",
+      "plan": "store.svg",
+      "checks": [
+        {
+          "id": "S1",
+          "criterion": "Shelf bays",
+          "method": "visual",
+          "discipline": "Joinery",
+          "source": "RDS-S-01 rev B",
+          "expected": 4,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "B01",
+              "location": "Bay 1"
+            },
+            {
+              "id": "B02",
+              "location": "Bay 2"
+            },
+            {
+              "id": "B03",
+              "location": "Bay 3"
+            },
+            {
+              "id": "B04",
+              "location": "Bay 4"
+            }
+          ]
+        },
+        {
+          "id": "S2",
+          "criterion": "Room identification sign present",
+          "method": "visual",
+          "expected": 1
+        },
+        {
+          "id": "S3",
+          "criterion": "Trolley provided",
+          "method": "visual",
+          "expected": 1
+        },
+        {
+          "id": "S4",
+          "criterion": "Shelf finishes free from visible damage",
+          "method": "visual"
+        },
+        {
+          "id": "S5",
+          "criterion": "Marked access route clear",
+          "method": "visual"
+        },
+        {
+          "id": "S6",
+          "criterion": "Floor finish continuous at entry",
+          "method": "visual"
+        },
+        {
+          "id": "S7",
+          "criterion": "Double housekeeping power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "source": "E-301 rev A · page 1",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Inside entry, right wall"
+            }
+          ]
+        },
+        {
+          "id": "S8",
+          "criterion": "Door closer",
+          "method": "visual",
+          "discipline": "Hardware",
+          "source": "A-301 rev B · page 1",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "DC01",
+              "location": "Top of entry door"
+            }
+          ]
+        },
+        {
+          "id": "S9",
+          "criterion": "Light switch",
+          "method": "visual",
+          "discipline": "Electrical",
+          "source": "E-301 rev A · page 1",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SW01",
+              "location": "Inside entry, latch side"
+            }
+          ]
+        }
+      ]
+    },
+    "twin": {
+      "sheet": "RDS-TW-01",
+      "sheetRevision": "A",
+      "drawing": "RLS-TW-01",
+      "drawingRevision": "01",
+      "icon": "ward",
+      "plan": "twin.svg",
+      "checks": [
+        {
+          "criterion": "Oxygen outlets",
+          "method": "visual",
+          "discipline": "Medical gases",
+          "expected": 4,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "OX01",
+              "location": "Bed A headwall · left"
+            },
+            {
+              "id": "OX02",
+              "location": "Bed A headwall · right"
+            },
+            {
+              "id": "OX03",
+              "location": "Bed B headwall · left"
+            },
+            {
+              "id": "OX04",
+              "location": "Bed B headwall · right"
+            }
+          ],
+          "id": "TW1",
+          "source": "RDS-TW-01 rev A"
+        },
+        {
+          "criterion": "Suction outlets (vacuum)",
+          "method": "visual",
+          "discipline": "Medical gases",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SU01",
+              "location": "Bed A headwall"
+            },
+            {
+              "id": "SU02",
+              "location": "Bed B headwall"
+            }
+          ],
+          "id": "TW2",
+          "source": "RDS-TW-01 rev A"
+        },
+        {
+          "criterion": "Accepted medical gas commissioning record covers the listed outlets and room",
+          "method": "record",
+          "hold": true,
+          "id": "TW3"
+        },
+        {
+          "criterion": "Nurse call button",
+          "method": "visual",
+          "discipline": "Communications",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "NC01",
+              "location": "Bed A headwall"
+            },
+            {
+              "id": "NC02",
+              "location": "Bed B headwall"
+            }
+          ],
+          "id": "TW4",
+          "source": "RDS-TW-01 rev A"
+        },
+        {
+          "criterion": "Double wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "expected": 4,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Bed A headwall · left"
+            },
+            {
+              "id": "G02",
+              "location": "Bed A headwall · right"
+            },
+            {
+              "id": "G03",
+              "location": "Bed B headwall · left"
+            },
+            {
+              "id": "G04",
+              "location": "Bed B headwall · right"
+            }
+          ],
+          "id": "TW5",
+          "source": "RDS-TW-01 rev A"
+        },
+        {
+          "criterion": "Reading light",
+          "method": "visual",
+          "discipline": "Lighting",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "L01",
+              "location": "Bed A headwall"
+            },
+            {
+              "id": "L02",
+              "location": "Bed B headwall"
+            }
+          ],
+          "id": "TW6",
+          "source": "RDS-TW-01 rev A"
+        },
+        {
+          "criterion": "Privacy curtain track",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "CT01",
+              "location": "Around bed A"
+            },
+            {
+              "id": "CT02",
+              "location": "Around bed B"
+            }
+          ],
+          "id": "TW7",
+          "source": "RDS-TW-01 rev A"
+        },
+        {
+          "criterion": "Personal storage locker",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "WR01",
+              "location": "Bed A locker"
+            },
+            {
+              "id": "WR02",
+              "location": "Bed B locker"
+            }
+          ],
+          "id": "TW8",
+          "source": "RDS-TW-01 rev A"
+        },
+        {
+          "criterion": "Handwash basin",
+          "method": "visual",
+          "discipline": "Hydraulic",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "HB01",
+              "location": "Entry left"
+            }
+          ],
+          "id": "TW9",
+          "source": "RDS-TW-01 rev A"
+        },
+        {
+          "criterion": "Soap dispenser",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SD01",
+              "location": "Entry left · basin wall"
+            }
+          ],
+          "id": "TW10",
+          "source": "RDS-TW-01 rev A"
+        },
+        {
+          "criterion": "Accepted nurse call commissioning record covers both beds",
+          "method": "record",
+          "hold": true,
+          "id": "TW11"
+        },
+        {
+          "criterion": "Room identification sign matches the schedule",
+          "method": "visual",
+          "id": "TW12"
+        },
+        {
+          "criterion": "Door and wall finishes free from visible damage",
+          "method": "visual",
+          "id": "TW13"
+        }
+      ]
+    },
+    "isolation": {
+      "sheet": "RDS-ISO-01",
+      "sheetRevision": "A",
+      "drawing": "RLS-ISO-01",
+      "drawingRevision": "01",
+      "icon": "ward",
+      "plan": "isolation.svg",
+      "checks": [
+        {
+          "criterion": "Oxygen outlets",
+          "method": "visual",
+          "discipline": "Medical gases",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "OX01",
+              "location": "Headwall · left"
+            },
+            {
+              "id": "OX02",
+              "location": "Headwall · right"
+            }
+          ],
+          "id": "ISO1",
+          "source": "RDS-ISO-01 rev A"
+        },
+        {
+          "criterion": "Suction outlets (vacuum)",
+          "method": "visual",
+          "discipline": "Medical gases",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SU01",
+              "location": "Headwall"
+            }
+          ],
+          "id": "ISO2",
+          "source": "RDS-ISO-01 rev A"
+        },
+        {
+          "criterion": "Accepted medical gas commissioning record covers the listed outlets and room",
+          "method": "record",
+          "hold": true,
+          "id": "ISO3"
+        },
+        {
+          "criterion": "Nurse call button",
+          "method": "visual",
+          "discipline": "Communications",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "NC01",
+              "location": "Headwall"
+            }
+          ],
+          "id": "ISO4",
+          "source": "RDS-ISO-01 rev A"
+        },
+        {
+          "criterion": "Double wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "expected": 3,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Headwall left"
+            },
+            {
+              "id": "G02",
+              "location": "Headwall right"
+            },
+            {
+              "id": "G03",
+              "location": "Worktop"
+            }
+          ],
+          "id": "ISO5",
+          "source": "RDS-ISO-01 rev A"
+        },
+        {
+          "criterion": "Privacy curtain track",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "CT01",
+              "location": "Ceiling around patient position"
+            }
+          ],
+          "id": "ISO6",
+          "source": "RDS-ISO-01 rev A"
+        },
+        {
+          "criterion": "Handwash basin",
+          "method": "visual",
+          "discipline": "Hydraulic",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "HB01",
+              "location": "Left wall"
+            }
+          ],
+          "id": "ISO7",
+          "source": "RDS-ISO-01 rev A"
+        },
+        {
+          "criterion": "Soap dispenser",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SD01",
+              "location": "Left wall · basin wall"
+            }
+          ],
+          "id": "ISO8",
+          "source": "RDS-ISO-01 rev A"
+        },
+        {
+          "criterion": "Pressure display",
+          "method": "visual",
+          "discipline": "Mechanical",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "DP01",
+              "location": "Beside door"
+            }
+          ],
+          "id": "ISO9",
+          "source": "RDS-ISO-01 rev A"
+        },
+        {
+          "criterion": "PPE dispenser",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "PPE01",
+              "location": "Entry wall"
+            }
+          ],
+          "id": "ISO10",
+          "source": "RDS-ISO-01 rev A"
+        },
+        {
+          "criterion": "Accepted ventilation report identifies this isolation room",
+          "method": "record",
+          "hold": true,
+          "id": "ISO11"
+        },
+        {
+          "criterion": "Accepted nurse call commissioning record matches room",
+          "method": "record",
+          "hold": true,
+          "id": "ISO12"
+        },
+        {
+          "criterion": "Room identification sign matches the schedule",
+          "method": "visual",
+          "id": "ISO13"
+        },
+        {
+          "criterion": "Door and wall finishes free from visible damage",
+          "method": "visual",
+          "id": "ISO14"
+        }
+      ]
+    },
+    "icu": {
+      "sheet": "RDS-ICU-01",
+      "sheetRevision": "A",
+      "drawing": "RLS-ICU-01",
+      "drawingRevision": "01",
+      "icon": "ward",
+      "plan": "icu.svg",
+      "checks": [
+        {
+          "criterion": "Oxygen outlets",
+          "method": "visual",
+          "discipline": "Medical gases",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "OX01",
+              "location": "Headwall · left"
+            },
+            {
+              "id": "OX02",
+              "location": "Headwall · right"
+            }
+          ],
+          "id": "ICU1",
+          "source": "RDS-ICU-01 rev A"
+        },
+        {
+          "criterion": "Suction outlets (vacuum)",
+          "method": "visual",
+          "discipline": "Medical gases",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SU01",
+              "location": "Headwall"
+            }
+          ],
+          "id": "ICU2",
+          "source": "RDS-ICU-01 rev A"
+        },
+        {
+          "criterion": "Accepted medical gas commissioning record covers the listed outlets and room",
+          "method": "record",
+          "hold": true,
+          "id": "ICU3"
+        },
+        {
+          "criterion": "Nurse call button",
+          "method": "visual",
+          "discipline": "Communications",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "NC01",
+              "location": "Headwall"
+            }
+          ],
+          "id": "ICU4",
+          "source": "RDS-ICU-01 rev A"
+        },
+        {
+          "criterion": "Double wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "expected": 3,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Headwall left"
+            },
+            {
+              "id": "G02",
+              "location": "Headwall right"
+            },
+            {
+              "id": "G03",
+              "location": "Worktop"
+            }
+          ],
+          "id": "ICU5",
+          "source": "RDS-ICU-01 rev A"
+        },
+        {
+          "criterion": "Privacy curtain track",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "CT01",
+              "location": "Ceiling around patient position"
+            }
+          ],
+          "id": "ICU6",
+          "source": "RDS-ICU-01 rev A"
+        },
+        {
+          "criterion": "Handwash basin",
+          "method": "visual",
+          "discipline": "Hydraulic",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "HB01",
+              "location": "Left wall"
+            }
+          ],
+          "id": "ICU7",
+          "source": "RDS-ICU-01 rev A"
+        },
+        {
+          "criterion": "Soap dispenser",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SD01",
+              "location": "Left wall · basin wall"
+            }
+          ],
+          "id": "ICU8",
+          "source": "RDS-ICU-01 rev A"
+        },
+        {
+          "criterion": "Medical air outlets",
+          "method": "visual",
+          "discipline": "Medical gases",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "MA01",
+              "location": "Pendant left"
+            },
+            {
+              "id": "MA02",
+              "location": "Pendant right"
+            }
+          ],
+          "id": "ICU9",
+          "source": "RDS-ICU-01 rev A"
+        },
+        {
+          "criterion": "Monitor arm",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "MR01",
+              "location": "Headwall rail"
+            }
+          ],
+          "id": "ICU10",
+          "source": "RDS-ICU-01 rev A"
+        },
+        {
+          "criterion": "Equipment pendant",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "PN01",
+              "location": "Above bed"
+            }
+          ],
+          "id": "ICU11",
+          "source": "RDS-ICU-01 rev A"
+        },
+        {
+          "criterion": "Data outlet",
+          "method": "visual",
+          "discipline": "Communications",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "DT01",
+              "location": "Monitor"
+            },
+            {
+              "id": "DT02",
+              "location": "Workstation"
+            }
+          ],
+          "id": "ICU12",
+          "source": "RDS-ICU-01 rev A"
+        },
+        {
+          "criterion": "Accepted nurse call commissioning record matches room",
+          "method": "record",
+          "hold": true,
+          "id": "ICU13"
+        },
+        {
+          "criterion": "Room identification sign matches the schedule",
+          "method": "visual",
+          "id": "ICU14"
+        },
+        {
+          "criterion": "Door and wall finishes free from visible damage",
+          "method": "visual",
+          "id": "ICU15"
+        }
+      ]
+    },
+    "resus": {
+      "sheet": "RDS-RES-01",
+      "sheetRevision": "A",
+      "drawing": "RLS-RES-01",
+      "drawingRevision": "01",
+      "icon": "ward",
+      "plan": "resus.svg",
+      "checks": [
+        {
+          "criterion": "Oxygen outlets",
+          "method": "visual",
+          "discipline": "Medical gases",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "OX01",
+              "location": "Headwall · left"
+            },
+            {
+              "id": "OX02",
+              "location": "Headwall · right"
+            }
+          ],
+          "id": "RES1",
+          "source": "RDS-RES-01 rev A"
+        },
+        {
+          "criterion": "Suction outlets (vacuum)",
+          "method": "visual",
+          "discipline": "Medical gases",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SU01",
+              "location": "Headwall"
+            }
+          ],
+          "id": "RES2",
+          "source": "RDS-RES-01 rev A"
+        },
+        {
+          "criterion": "Accepted medical gas commissioning record covers the listed outlets and room",
+          "method": "record",
+          "hold": true,
+          "id": "RES3"
+        },
+        {
+          "criterion": "Nurse call button",
+          "method": "visual",
+          "discipline": "Communications",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "NC01",
+              "location": "Headwall"
+            }
+          ],
+          "id": "RES4",
+          "source": "RDS-RES-01 rev A"
+        },
+        {
+          "criterion": "Double wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "expected": 3,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Headwall left"
+            },
+            {
+              "id": "G02",
+              "location": "Headwall right"
+            },
+            {
+              "id": "G03",
+              "location": "Worktop"
+            }
+          ],
+          "id": "RES5",
+          "source": "RDS-RES-01 rev A"
+        },
+        {
+          "criterion": "Privacy curtain track",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "CT01",
+              "location": "Ceiling around patient position"
+            }
+          ],
+          "id": "RES6",
+          "source": "RDS-RES-01 rev A"
+        },
+        {
+          "criterion": "Handwash basin",
+          "method": "visual",
+          "discipline": "Hydraulic",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "HB01",
+              "location": "Left wall"
+            }
+          ],
+          "id": "RES7",
+          "source": "RDS-RES-01 rev A"
+        },
+        {
+          "criterion": "Soap dispenser",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SD01",
+              "location": "Left wall · basin wall"
+            }
+          ],
+          "id": "RES8",
+          "source": "RDS-RES-01 rev A"
+        },
+        {
+          "criterion": "Medical air outlet",
+          "method": "visual",
+          "discipline": "Medical gases",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "MA01",
+              "location": "Headwall"
+            }
+          ],
+          "id": "RES9",
+          "source": "RDS-RES-01 rev A"
+        },
+        {
+          "criterion": "Resuscitation trolley",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "TR01",
+              "location": "Right wall"
+            }
+          ],
+          "id": "RES10",
+          "source": "RDS-RES-01 rev A"
+        },
+        {
+          "criterion": "Examination light",
+          "method": "visual",
+          "discipline": "Lighting",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "EX01",
+              "location": "Ceiling above bed"
+            }
+          ],
+          "id": "RES11",
+          "source": "RDS-RES-01 rev A"
+        },
+        {
+          "criterion": "Monitor rail",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "MR01",
+              "location": "Headwall"
+            }
+          ],
+          "id": "RES12",
+          "source": "RDS-RES-01 rev A"
+        },
+        {
+          "criterion": "Accepted nurse call commissioning record matches room",
+          "method": "record",
+          "hold": true,
+          "id": "RES13"
+        },
+        {
+          "criterion": "Room identification sign matches the schedule",
+          "method": "visual",
+          "id": "RES14"
+        },
+        {
+          "criterion": "Door and wall finishes free from visible damage",
+          "method": "visual",
+          "id": "RES15"
+        }
+      ]
+    },
+    "treatment": {
+      "sheet": "RDS-TRE-01",
+      "sheetRevision": "A",
+      "drawing": "RLS-TRE-01",
+      "drawingRevision": "01",
+      "icon": "ward",
+      "plan": "treatment.svg",
+      "checks": [
+        {
+          "criterion": "Oxygen outlets",
+          "method": "visual",
+          "discipline": "Medical gases",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "OX01",
+              "location": "Headwall · left"
+            },
+            {
+              "id": "OX02",
+              "location": "Headwall · right"
+            }
+          ],
+          "id": "TRE1",
+          "source": "RDS-TRE-01 rev A"
+        },
+        {
+          "criterion": "Suction outlets (vacuum)",
+          "method": "visual",
+          "discipline": "Medical gases",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SU01",
+              "location": "Headwall"
+            }
+          ],
+          "id": "TRE2",
+          "source": "RDS-TRE-01 rev A"
+        },
+        {
+          "criterion": "Accepted medical gas commissioning record covers the listed outlets and room",
+          "method": "record",
+          "hold": true,
+          "id": "TRE3"
+        },
+        {
+          "criterion": "Nurse call button",
+          "method": "visual",
+          "discipline": "Communications",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "NC01",
+              "location": "Headwall"
+            }
+          ],
+          "id": "TRE4",
+          "source": "RDS-TRE-01 rev A"
+        },
+        {
+          "criterion": "Double wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "expected": 3,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Headwall left"
+            },
+            {
+              "id": "G02",
+              "location": "Headwall right"
+            },
+            {
+              "id": "G03",
+              "location": "Worktop"
+            }
+          ],
+          "id": "TRE5",
+          "source": "RDS-TRE-01 rev A"
+        },
+        {
+          "criterion": "Privacy curtain track",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "CT01",
+              "location": "Ceiling around patient position"
+            }
+          ],
+          "id": "TRE6",
+          "source": "RDS-TRE-01 rev A"
+        },
+        {
+          "criterion": "Handwash basin",
+          "method": "visual",
+          "discipline": "Hydraulic",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "HB01",
+              "location": "Left wall"
+            }
+          ],
+          "id": "TRE7",
+          "source": "RDS-TRE-01 rev A"
+        },
+        {
+          "criterion": "Soap dispenser",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SD01",
+              "location": "Left wall · basin wall"
+            }
+          ],
+          "id": "TRE8",
+          "source": "RDS-TRE-01 rev A"
+        },
+        {
+          "criterion": "Dressing trolley",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "TR01",
+              "location": "Right wall"
+            }
+          ],
+          "id": "TRE9",
+          "source": "RDS-TRE-01 rev A"
+        },
+        {
+          "criterion": "Examination light",
+          "method": "visual",
+          "discipline": "Lighting",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "EX01",
+              "location": "Above couch"
+            }
+          ],
+          "id": "TRE10",
+          "source": "RDS-TRE-01 rev A"
+        },
+        {
+          "criterion": "Sharps container bracket",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SH01",
+              "location": "Beside worktop"
+            }
+          ],
+          "id": "TRE11",
+          "source": "RDS-TRE-01 rev A"
+        },
+        {
+          "criterion": "Accepted nurse call commissioning record matches room",
+          "method": "record",
+          "hold": true,
+          "id": "TRE12"
+        },
+        {
+          "criterion": "Room identification sign matches the schedule",
+          "method": "visual",
+          "id": "TRE13"
+        },
+        {
+          "criterion": "Door and wall finishes free from visible damage",
+          "method": "visual",
+          "id": "TRE14"
+        }
+      ]
+    },
+    "ensuite": {
+      "sheet": "RDS-EN-01",
+      "sheetRevision": "A",
+      "drawing": "RLS-EN-01",
+      "drawingRevision": "01",
+      "icon": "wash",
+      "plan": "ensuite.svg",
+      "checks": [
+        {
+          "criterion": "Toilet suite",
+          "method": "visual",
+          "discipline": "Hydraulic",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "WC01",
+              "location": "Rear right"
+            }
+          ],
+          "id": "EN1",
+          "source": "RDS-EN-01 rev A"
+        },
+        {
+          "criterion": "Grab rails",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 3,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "GR01",
+              "location": "WC side"
+            },
+            {
+              "id": "GR02",
+              "location": "WC rear"
+            },
+            {
+              "id": "GR03",
+              "location": "Shower wall"
+            }
+          ],
+          "id": "EN2",
+          "source": "RDS-EN-01 rev A"
+        },
+        {
+          "criterion": "Folding shower seat",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SE01",
+              "location": "Shower wall"
+            }
+          ],
+          "id": "EN3",
+          "source": "RDS-EN-01 rev A"
+        },
+        {
+          "criterion": "Floor drain",
+          "method": "visual",
+          "discipline": "Hydraulic",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "DR01",
+              "location": "Shower exit"
+            }
+          ],
+          "id": "EN4",
+          "source": "RDS-EN-01 rev A"
+        },
+        {
+          "criterion": "Nurse call button",
+          "method": "visual",
+          "discipline": "Communications",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "NC01",
+              "location": "Beside toilet"
+            },
+            {
+              "id": "NC02",
+              "location": "Shower"
+            }
+          ],
+          "id": "EN5",
+          "source": "RDS-EN-01 rev A"
+        },
+        {
+          "criterion": "Mirror",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "MI01",
+              "location": "Over basin"
+            }
+          ],
+          "id": "EN6",
+          "source": "RDS-EN-01 rev A"
+        },
+        {
+          "criterion": "Handwash basin",
+          "method": "visual",
+          "discipline": "Hydraulic",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "HB01",
+              "location": "Left wall"
+            }
+          ],
+          "id": "EN7",
+          "source": "RDS-EN-01 rev A"
+        },
+        {
+          "criterion": "Soap dispenser",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SD01",
+              "location": "Left wall · basin wall"
+            }
+          ],
+          "id": "EN8",
+          "source": "RDS-EN-01 rev A"
+        },
+        {
+          "criterion": "Accepted assistance call test record covers both positions",
+          "method": "record",
+          "hold": true,
+          "id": "EN9"
+        },
+        {
+          "criterion": "Room identification sign matches the schedule",
+          "method": "visual",
+          "id": "EN10"
+        },
+        {
+          "criterion": "Door and wall finishes free from visible damage",
+          "method": "visual",
+          "id": "EN11"
+        }
+      ]
+    },
+    "consult": {
+      "sheet": "RDS-CO-01",
+      "sheetRevision": "A",
+      "drawing": "RLS-CO-01",
+      "drawingRevision": "01",
+      "icon": "office",
+      "plan": "consult.svg",
+      "checks": [
+        {
+          "criterion": "Examination couch",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "EC01",
+              "location": "Left wall"
+            }
+          ],
+          "id": "CO1",
+          "source": "RDS-CO-01 rev A"
+        },
+        {
+          "criterion": "Patient chair",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "CH01",
+              "location": "Desk left"
+            },
+            {
+              "id": "CH02",
+              "location": "Desk right"
+            }
+          ],
+          "id": "CO2",
+          "source": "RDS-CO-01 rev A"
+        },
+        {
+          "criterion": "Examination light",
+          "method": "visual",
+          "discipline": "Lighting",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "EX01",
+              "location": "Couch head"
+            }
+          ],
+          "id": "CO3",
+          "source": "RDS-CO-01 rev A"
+        },
+        {
+          "criterion": "Privacy track",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "CT01",
+              "location": "Around couch"
+            }
+          ],
+          "id": "CO4",
+          "source": "RDS-CO-01 rev A"
+        },
+        {
+          "criterion": "Double wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Desk"
+            },
+            {
+              "id": "G02",
+              "location": "Couch"
+            }
+          ],
+          "id": "CO5",
+          "source": "RDS-CO-01 rev A"
+        },
+        {
+          "criterion": "Data outlet",
+          "method": "visual",
+          "discipline": "Communications",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "DT01",
+              "location": "Desk"
+            }
+          ],
+          "id": "CO6",
+          "source": "RDS-CO-01 rev A"
+        },
+        {
+          "criterion": "Nurse call button",
+          "method": "visual",
+          "discipline": "Communications",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "NC01",
+              "location": "Couch"
+            }
+          ],
+          "id": "CO7",
+          "source": "RDS-CO-01 rev A"
+        },
+        {
+          "criterion": "Handwash basin",
+          "method": "visual",
+          "discipline": "Hydraulic",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "HB01",
+              "location": "Entry left"
+            }
+          ],
+          "id": "CO8",
+          "source": "RDS-CO-01 rev A"
+        },
+        {
+          "criterion": "Soap dispenser",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SD01",
+              "location": "Entry left · basin wall"
+            }
+          ],
+          "id": "CO9",
+          "source": "RDS-CO-01 rev A"
+        },
+        {
+          "criterion": "Room identification sign matches the schedule",
+          "method": "visual",
+          "id": "CO10"
+        },
+        {
+          "criterion": "Door and wall finishes free from visible damage",
+          "method": "visual",
+          "id": "CO11"
+        }
+      ]
+    },
+    "station": {
+      "sheet": "RDS-NS-01",
+      "sheetRevision": "A",
+      "drawing": "RLS-NS-01",
+      "drawingRevision": "01",
+      "icon": "office",
+      "plan": "station.svg",
+      "checks": [
+        {
+          "criterion": "Monitor bracket",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 3,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "PC01",
+              "location": "Desk A"
+            },
+            {
+              "id": "PC02",
+              "location": "Desk B"
+            },
+            {
+              "id": "PC03",
+              "location": "Desk C"
+            }
+          ],
+          "id": "NS1",
+          "source": "RDS-NS-01 rev A"
+        },
+        {
+          "criterion": "Data outlet",
+          "method": "visual",
+          "discipline": "Communications",
+          "expected": 4,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "DT01",
+              "location": "Desk A"
+            },
+            {
+              "id": "DT02",
+              "location": "Desk B"
+            },
+            {
+              "id": "DT03",
+              "location": "Desk C"
+            },
+            {
+              "id": "DT04",
+              "location": "Printer"
+            }
+          ],
+          "id": "NS2",
+          "source": "RDS-NS-01 rev A"
+        },
+        {
+          "criterion": "Double wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "expected": 4,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Desk A"
+            },
+            {
+              "id": "G02",
+              "location": "Desk B"
+            },
+            {
+              "id": "G03",
+              "location": "Desk C"
+            },
+            {
+              "id": "G04",
+              "location": "Printer"
+            }
+          ],
+          "id": "NS3",
+          "source": "RDS-NS-01 rev A"
+        },
+        {
+          "criterion": "Nurse call display",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "CA01",
+              "location": "Left wall"
+            }
+          ],
+          "id": "NS4",
+          "source": "RDS-NS-01 rev A"
+        },
+        {
+          "criterion": "Desk phone",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "PH01",
+              "location": "Desk B"
+            }
+          ],
+          "id": "NS5",
+          "source": "RDS-NS-01 rev A"
+        },
+        {
+          "criterion": "Call display commissioning record covers Ward North",
+          "method": "record",
+          "hold": true,
+          "id": "NS6"
+        },
+        {
+          "criterion": "Room identification sign matches the schedule",
+          "method": "visual",
+          "id": "NS7"
+        },
+        {
+          "criterion": "Door and wall finishes free from visible damage",
+          "method": "visual",
+          "id": "NS8"
+        }
+      ]
+    },
+    "clean": {
+      "sheet": "RDS-CLE-01",
+      "sheetRevision": "A",
+      "drawing": "RLS-CLE-01",
+      "drawingRevision": "01",
+      "icon": "store",
+      "plan": "clean.svg",
+      "checks": [
+        {
+          "criterion": "Closed supply cabinet",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "CB01",
+              "location": "Left wall A"
+            },
+            {
+              "id": "CB02",
+              "location": "Left wall B"
+            }
+          ],
+          "id": "CLE1",
+          "source": "RDS-CLE-01 rev A"
+        },
+        {
+          "criterion": "Supply trolley",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "TR01",
+              "location": "Right wall"
+            }
+          ],
+          "id": "CLE2",
+          "source": "RDS-CLE-01 rev A"
+        },
+        {
+          "criterion": "Shelf bays",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SH01",
+              "location": "Rear left"
+            },
+            {
+              "id": "SH02",
+              "location": "Rear right"
+            }
+          ],
+          "id": "CLE3",
+          "source": "RDS-CLE-01 rev A"
+        },
+        {
+          "criterion": "Handwash basin",
+          "method": "visual",
+          "discipline": "Hydraulic",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "HB01",
+              "location": "Entry left"
+            }
+          ],
+          "id": "CLE4",
+          "source": "RDS-CLE-01 rev A"
+        },
+        {
+          "criterion": "Soap dispenser",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SD01",
+              "location": "Entry left · basin wall"
+            }
+          ],
+          "id": "CLE5",
+          "source": "RDS-CLE-01 rev A"
+        },
+        {
+          "criterion": "Double wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Bench left"
+            },
+            {
+              "id": "G02",
+              "location": "Bench right"
+            }
+          ],
+          "id": "CLE6",
+          "source": "RDS-CLE-01 rev A"
+        },
+        {
+          "criterion": "Task light",
+          "method": "visual",
+          "discipline": "Lighting",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "TL01",
+              "location": "Over bench"
+            }
+          ],
+          "id": "CLE7",
+          "source": "RDS-CLE-01 rev A"
+        },
+        {
+          "criterion": "Bench splashback joints visibly sealed",
+          "method": "visual",
+          "id": "CLE8"
+        },
+        {
+          "criterion": "Room identification sign matches the schedule",
+          "method": "visual",
+          "id": "CLE9"
+        },
+        {
+          "criterion": "Door and wall finishes free from visible damage",
+          "method": "visual",
+          "id": "CLE10"
+        }
+      ]
+    },
+    "dirty": {
+      "sheet": "RDS-DIR-01",
+      "sheetRevision": "A",
+      "drawing": "RLS-DIR-01",
+      "drawingRevision": "01",
+      "icon": "store",
+      "plan": "dirty.svg",
+      "checks": [
+        {
+          "criterion": "Disposal sink",
+          "method": "visual",
+          "discipline": "Hydraulic",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "DS01",
+              "location": "Left wall"
+            }
+          ],
+          "id": "DIR1",
+          "source": "RDS-DIR-01 rev A"
+        },
+        {
+          "criterion": "Washer disinfector",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "WD01",
+              "location": "Right wall"
+            }
+          ],
+          "id": "DIR2",
+          "source": "RDS-DIR-01 rev A"
+        },
+        {
+          "criterion": "Waste bin holders",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "BN01",
+              "location": "Disposal sink"
+            },
+            {
+              "id": "BN02",
+              "location": "Washer"
+            }
+          ],
+          "id": "DIR3",
+          "source": "RDS-DIR-01 rev A"
+        },
+        {
+          "criterion": "Washer commissioning record matches asset label",
+          "method": "record",
+          "hold": true,
+          "id": "DIR4"
+        },
+        {
+          "criterion": "Handwash basin",
+          "method": "visual",
+          "discipline": "Hydraulic",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "HB01",
+              "location": "Entry left"
+            }
+          ],
+          "id": "DIR5",
+          "source": "RDS-DIR-01 rev A"
+        },
+        {
+          "criterion": "Soap dispenser",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SD01",
+              "location": "Entry left · basin wall"
+            }
+          ],
+          "id": "DIR6",
+          "source": "RDS-DIR-01 rev A"
+        },
+        {
+          "criterion": "Double wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Bench left"
+            },
+            {
+              "id": "G02",
+              "location": "Bench right"
+            }
+          ],
+          "id": "DIR7",
+          "source": "RDS-DIR-01 rev A"
+        },
+        {
+          "criterion": "Task light",
+          "method": "visual",
+          "discipline": "Lighting",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "TL01",
+              "location": "Over bench"
+            }
+          ],
+          "id": "DIR8",
+          "source": "RDS-DIR-01 rev A"
+        },
+        {
+          "criterion": "Bench splashback joints visibly sealed",
+          "method": "visual",
+          "id": "DIR9"
+        },
+        {
+          "criterion": "Room identification sign matches the schedule",
+          "method": "visual",
+          "id": "DIR10"
+        },
+        {
+          "criterion": "Door and wall finishes free from visible damage",
+          "method": "visual",
+          "id": "DIR11"
+        }
+      ]
+    },
+    "medication": {
+      "sheet": "RDS-MED-01",
+      "sheetRevision": "A",
+      "drawing": "RLS-MED-01",
+      "drawingRevision": "01",
+      "icon": "store",
+      "plan": "medication.svg",
+      "checks": [
+        {
+          "criterion": "Lockable medicine cabinet",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "CB01",
+              "location": "Left wall A"
+            },
+            {
+              "id": "CB02",
+              "location": "Left wall B"
+            }
+          ],
+          "id": "MED1",
+          "source": "RDS-MED-01 rev A"
+        },
+        {
+          "criterion": "Medication fridge",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "FR01",
+              "location": "Right wall"
+            }
+          ],
+          "id": "MED2",
+          "source": "RDS-MED-01 rev A"
+        },
+        {
+          "criterion": "Temperature monitor",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "TM01",
+              "location": "Fridge"
+            }
+          ],
+          "id": "MED3",
+          "source": "RDS-MED-01 rev A"
+        },
+        {
+          "criterion": "Access reader",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "AC01",
+              "location": "Entry door"
+            }
+          ],
+          "id": "MED4",
+          "source": "RDS-MED-01 rev A"
+        },
+        {
+          "criterion": "Data outlet",
+          "method": "visual",
+          "discipline": "Communications",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "DT01",
+              "location": "Preparation bench"
+            }
+          ],
+          "id": "MED5",
+          "source": "RDS-MED-01 rev A"
+        },
+        {
+          "criterion": "Fridge monitoring record matches equipment ID",
+          "method": "record",
+          "hold": true,
+          "id": "MED6"
+        },
+        {
+          "criterion": "Handwash basin",
+          "method": "visual",
+          "discipline": "Hydraulic",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "HB01",
+              "location": "Entry left"
+            }
+          ],
+          "id": "MED7",
+          "source": "RDS-MED-01 rev A"
+        },
+        {
+          "criterion": "Soap dispenser",
+          "method": "visual",
+          "discipline": "Equipment",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "SD01",
+              "location": "Entry left · basin wall"
+            }
+          ],
+          "id": "MED8",
+          "source": "RDS-MED-01 rev A"
+        },
+        {
+          "criterion": "Double wall power point (GPO)",
+          "method": "visual",
+          "discipline": "Electrical",
+          "expected": 2,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "G01",
+              "location": "Bench left"
+            },
+            {
+              "id": "G02",
+              "location": "Bench right"
+            }
+          ],
+          "id": "MED9",
+          "source": "RDS-MED-01 rev A"
+        },
+        {
+          "criterion": "Task light",
+          "method": "visual",
+          "discipline": "Lighting",
+          "expected": 1,
+          "unit": "assembly",
+          "fixtures": [
+            {
+              "id": "TL01",
+              "location": "Over bench"
+            }
+          ],
+          "id": "MED10",
+          "source": "RDS-MED-01 rev A"
+        },
+        {
+          "criterion": "Bench splashback joints visibly sealed",
+          "method": "visual",
+          "id": "MED11"
+        },
+        {
+          "criterion": "Room identification sign matches the schedule",
+          "method": "visual",
+          "id": "MED12"
+        },
+        {
+          "criterion": "Door and wall finishes free from visible damage",
+          "method": "visual",
+          "id": "MED13"
+        }
+      ]
+    }
+  }
+}

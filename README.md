@@ -2,14 +2,14 @@
 
 This browser demo uses a fictional Queensland hospital. Inspect rooms against their schedules, record evidence, and follow outstanding work through the register and return visits.
 
-[Open the inspection app](https://brentrichards.github.io/hospital-handover-poc/) · [Open the published field guide](https://brentrichards.github.io/hospital-handover-poc/field-guide.html) · [Print the QR and Code 128 labels](examples/door-labels.svg) · [View the B02 sample schedule](examples/hospital-b02.json)
+[Open the inspection app](https://brentrichards.github.io/hospital-handover-poc/) · [Open the published field guide](https://brentrichards.github.io/hospital-handover-poc/field-guide.html) · [Print the QR and Code 128 labels](examples/door-labels.svg) · [View the B03 schedule](examples/hospital-b03.json) · [Print all 18 QR labels](examples/labels-b03.html)
 
 Use fictional observations and staged photographs. This public demo is intended for field testing on a tablet or roving laptop. Walk review and repair verification are demo records. Clinical occupancy, building compliance and contractual acceptance require their own authorised processes.
 
 ## Start a room inspection
 
 1. Allow camera access if you use **Scan label**. Select the attached camera and point it at one printed code. QR and Code 128 are supported. If access is denied or the camera cannot focus, type the room number or select a room from the directory.
-2. Confirm the room and check its building, level and area. **W-101** is a ward room, **A-201** is a shared office and **S-301** is a store. The live app starts on baseline **B02**. Use **Open original B01 inspections** to access earlier saved work in the same browser.
+2. Confirm the room and check its building, level and area. **W-101** is a ward room, **A-201** is a shared office and **S-301** is a store. B03 includes 18 rooms across 14 layouts. Use the links below the directory for earlier B01 and B02 inspections, which retain their original checklists. Try W-103 for two beds or IC-401 for intensive care. Each inpatient bed in this fictional schedule has two oxygen outlets and one suction outlet. Record visible fixtures separately from commissioning evidence. These quantities are demo assumptions.
 3. Open the plan or the room data sheet to check the drawing revision, expected quantities and room-specific exceptions. For a separate fictional PDF, use **View a schedule PDF** and the device's PDF viewer to zoom.
 4. Record a result against each relevant check. A counted check includes the observed quantity. For three double power points where the sheet specifies two, confirm both listed positions in W7 and enter 1 under Extra units observed. Add the third location under Details or discrepancy. Use Extra inventory for items absent from the sheet. Save the inspection to include these details in the round report. A commissioning check requires an evidence reference to pass. If the room is inaccessible, select that access status and record the reason for a revisit.
 5. Use **Save inspection** to commit checklist and finding changes for the round report. **Save and mark reviewed** also requires a result for every applicable check, access to the room and confirmation of any room note.

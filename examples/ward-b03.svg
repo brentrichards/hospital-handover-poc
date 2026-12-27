@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" width="600" height="500" font-family="Arial,sans-serif" fill="#12374a" font-size="16" text-anchor="middle" role="img">
+<title>Ward • Single bedroom • RLS-W-01 • revision 04</title>
+<rect width="600" height="500" fill="#ffffff"/>
+<text x="30" y="33" text-anchor="start" font-size="21" font-weight="bold">Ward • Single bedroom</text>
+<text x="570" y="32" text-anchor="end" font-size="14">RLS-W-01 / 04</text>
+<path d="M420 430H30V56H570V430H530" stroke="#12374a" stroke-width="8" fill="none"/>
+<path d="M420 430A110 110 0 0 1 530 320V430" stroke="#698894" stroke-width="2" fill="none"/>
+<rect x="155" y="110" width="182" height="248" rx="4" fill="#e1f3f1" stroke="#0c726d" stroke-width="2"/><text x="246" y="239">Bed</text>
+<rect x="48" y="108" width="81" height="56" rx="4" fill="#e1f3f1" stroke="#0c726d" stroke-width="2"/><text x="88.5" y="141">Light 1</text>
+<rect x="364" y="108" width="81" height="56" rx="4" fill="#e1f3f1" stroke="#0c726d" stroke-width="2"/><text x="404.5" y="141">Light 2</text>
+<rect x="203" y="64" width="86" height="38" rx="4" fill="#e1f3f1" stroke="#0c726d" stroke-width="2"/><text x="246" y="88">Call plate</text>
+<rect x="440" y="260" width="110" height="80" rx="4" fill="#e1f3f1" stroke="#0c726d" stroke-width="2"/><text x="495" y="305">Visitor chair</text>
+<path d="M410 184V388H100" fill="none" stroke="#b04c22" stroke-width="5" stroke-dasharray="9 5"/><text x="250" y="410" fill="#993817">Curtain track</text>
+<text x="475" y="457">Entry</text>
+<text x="30" y="478" font-size="14" text-anchor="start">DEMO • Indicative layout only • No scale • See room sheet for checks</text>
+<g font-size="13" fill="#0c555a">
+<text x="117" y="87">OX01</text><text x="362" y="87">OX02</text><text x="461" y="87">SU01</text>
+<text x="490" y="130">DT01</text><rect x="45" y="281" width="94" height="58" fill="#eff8fa" stroke="#698894"/>
+<text x="92" y="305">Basin HB01</text><text x="92" y="323">Soap SD01</text></g></svg>

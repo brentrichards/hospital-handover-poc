@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rooms | Hospital handover</title>
-  <link rel="stylesheet" href="./styles.css?v=25">
-  <script src="./app.js?v=25" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=26">
+  <script src="./app.js?v=26" type="module"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-rooms" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol><symbol id="i-work" viewBox="0 0 24 24"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM8 12l1 1 2-2m2 1h3m-8 5h2m3 0h3"/></symbol><symbol id="i-report" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 18v-4m3 4v-7m3 7v-3"/></symbol><symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M7 9v6m3-6v6m4-6v6m3-6v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><path d="M3 21h18M5 21V3h10v18m0-13h4v13M9 7h2m-2 4h2m-2 4h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-wash" viewBox="0 0 24 24"><path d="M4 20V6a4 4 0 0 1 8 0v1m-5 5a5 5 0 0 1 10 0zM8 15v1m4-1v2m4-2v1m-6 3v1m4-1v1"/></symbol><symbol id="i-ward" viewBox="0 0 24 24"><path d="M2 5v15m20 0v-8q0-2-2-2h-9v6m-9 0h20M9 11a2.3 2.3 0 1 1-4.6 0A2.3 2.3 0 1 1 9 11"/></symbol><symbol id="i-office" viewBox="0 0 24 24"><path d="M2 14h20M4 14v7m16-7v7M6 4h12v7H6zM12 11v3m3 4h5"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M12 2l10 5.5v10L12 23 2 17.5v-10zM2 7.5 12 13l10-5.5M12 13v10M7 5l10 5.5v4"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0M14.4 10a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 1 1 4.8 0"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.5"/></symbol></svg>
@@ -36,7 +36,11 @@
     </section>
     <section id="change-register" class="panel" hidden aria-labelledby="change-register-title">
       <div class="actions"><button id="change-back" type="button">Room directory</button><h2 id="change-register-title" tabindex="-1">Alterations &amp; enhancements</h2></div>
-      <p>Review estimates, record approval decisions and track work through verification.</p>
+      <nav class="actions change-views" aria-label="Alterations and enhancements views">
+        <button id="change-view-register" type="button" aria-pressed="true" aria-controls="change-register-view">Request register</button>
+        <button id="change-view-management" type="button" aria-pressed="false" aria-controls="change-management">Management dashboard</button>
+      </nav>
+      <div id="change-register-view">
       <div id="change-summary" role="status"></div>
       <div class="register-controls">
         <div><label for="change-search">Search requests</label><input id="change-search" type="search"></div>
@@ -45,9 +49,33 @@
         <div><label for="change-priority">Priority</label><select id="change-priority"><option value="">All priorities</option><option value="P1">P1 · Time-sensitive</option><option value="P2">P2 · Strong operational benefit</option><option value="P3">P3 · Optional</option><option value="P4">P4 · Future opportunity</option></select></div>
         <div><label for="change-area">Area</label><select id="change-area"><option value="">All areas</option></select></div>
         <div><label for="change-trade">Trade</label><select id="change-trade"><option value="">All trades</option></select></div>
+        <div><label for="change-proposal">Proposal</label><select id="change-proposal"><option value="">All proposals</option></select></div>
+        <div><label for="change-room">Room</label><select id="change-room"><option value="">All rooms</option></select></div>
       </div>
       <div class="actions"><button id="change-refresh" type="button">Refresh requests</button><button id="change-export" type="button">Export CSV</button><button id="change-print" type="button">Print register</button></div>
       <div id="change-list"></div>
+      </div>
+      <section id="change-management" aria-labelledby="change-management-title" hidden>
+        <h3 id="change-management-title">Management dashboard</h3>
+        <div class="management-tools actions">
+          <label>Area<select id="management-area"><option value="">All areas</option></select></label>
+          <label>Proposal<select id="management-proposal"><option value="">All proposals</option></select></label>
+          <button id="management-refresh" type="button">Refresh dashboard</button>
+          <button id="management-csv" type="button">Download room CSV</button>
+          <button id="management-proposals-csv" type="button">Download proposal CSV</button>
+          <button id="management-print" type="button">Print management report</button>
+        </div>
+        <p id="management-scope" role="status"></p>
+        <div id="management-summary" class="management-grid" aria-label="Summary"></div>
+        <div class="management-proposals">
+          <div class="actions"><h4>Proposals</h4><button id="proposal-create" class="manage-change" type="button">Create proposal</button></div>
+          <div id="proposal-list"></div>
+          <div id="proposal-suggestions"></div>
+        </div>
+        <h4>Completion and costs by room</h4>
+        <p id="management-metric-note">Completed includes work awaiting verification. Verification progress excludes declined requests and requests closed in earlier inspections. Approved costs are the current authorised estimates in AUD.</p>
+        <div id="management-rooms" class="score-scroll"></div>
+      </section>
     </section>
     <section id="register" class="panel" hidden aria-labelledby="register-title">
       <h2 id="register-title">Outstanding work</h2>

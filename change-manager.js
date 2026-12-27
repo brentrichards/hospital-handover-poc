@@ -1,5 +1,5 @@
 import { changeActions, changeDate, changeEventLabel, changePhotoLabel, changeState, changeStatus, changeType, costLabel } from './change-workflow.js?v=25';
-import { readInspection, saveChangeAction } from './room-photos.js?v=25';
+import { readInspection, saveChangeAction } from './room-photos.js?v=26';
 import { compress } from './finding-evidence.js?v=25';
 
 function add(parent, tag, text) {
@@ -28,6 +28,7 @@ export function renderChangeHistory(parent, item) {
     const entry = add(timeline, 'li');
     add(entry, 'strong', changeEventLabel(event));
     add(entry, 'small', [event.actor, event.role, changeDate(event.at), 'Visit ' + event.visit].filter(Boolean).join(' · '));
+    if (event.group) add(entry, 'small', 'Group decision · ' + event.group.title);
     add(entry, 'p', event.note);
     if (event.estimate) {
       add(entry, 'p', ['AUD ' + costLabel(event.estimate.cents), event.estimate.funding].filter(Boolean).join(' · '));

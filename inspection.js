@@ -1,10 +1,10 @@
-import { readInspection, updateInspection, savePlanRequest, startReturnVisit, photoKey } from './room-photos.js?v=25';
+import { readInspection, updateInspection, savePlanRequest, startReturnVisit, photoKey } from './room-photos.js?v=26';
 
 import { findingEvidence } from './finding-evidence.js?v=25';
 import { repairLabels, validateRepair } from './visit-workflow.js?v=25';
 import { fixtureResult } from './round-data.js?v=25';
 import { changeState, changeStatus, isChangeRequest } from './change-workflow.js?v=25';
-import { openChangeManager } from './change-manager.js?v=25';
+import { openChangeManager } from './change-manager.js?v=26';
 
 const states = [['untouched', 'Untouched'], ['pass', 'Pass'], ['fail', 'Fail'], ['unknown', 'Unable to verify']];
 const ratings = {
@@ -181,14 +181,21 @@ export function setupInspection(reopenRoom) {
     row.querySelector('[name=description]')?.focus({ preventScroll: true });
   }
 
-  document.addEventListener('change-workflow-saved', ({ detail }) => {
-    if (room !== detail.key) return;
-    const { item } = detail;
+  function refreshChangeWorkflow(item) {
+    if (!item.workflow) return;
     changeWorkflows[item.id] = item.workflow;
     const row = [...findings.children].find(finding => finding.dataset.findingId === item.id);
     if (row) {
       row.querySelector('.manage-change').textContent = 'Manage request · ' + changeStatus(item);
       row.querySelector('.remove-finding')?.remove();
+    }
+  }
+  document.addEventListener('change-workflow-saved', ({ detail }) => {
+    if (room === detail.key) refreshChangeWorkflow(detail.item);
+  });
+  document.addEventListener('change-proposals-saved', ({ detail }) => {
+    for (const entry of detail.entries) {
+      if (entry.current && room === `${detail.baseline}:${entry.room.id}`) refreshChangeWorkflow(entry.item);
     }
   });
 

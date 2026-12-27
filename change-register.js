@@ -1,6 +1,8 @@
-import { readRound } from './room-photos.js?v=25';
-import { changeBadge, openChangeManager, renderChangeHistory, renderChangePhoto } from './change-manager.js?v=25';
-import { changeDate, changeEventLabel, changeState, changeStates, changeStatus, changeType, costLabel, isChangeRequest } from './change-workflow.js?v=25';
+import { readRound, readChangeProposals } from './room-photos.js?v=26';
+import { changeBadge, openChangeManager, renderChangeHistory, renderChangePhoto } from './change-manager.js?v=26';
+import { changeDate, changeEventLabel, changeState, changeStates, changeStatus, changeType, costLabel } from './change-workflow.js?v=25';
+import { downloadCsv, indexProposals, requestsForRoom } from './change-metrics.js?v=26';
+import { setSelectOptions, setupChangeManagement } from './change-management.js?v=26';
 
 const priorityLabels = { P1: 'P1 · Time-sensitive', P2: 'P2 · Strong operational benefit', P3: 'P3 · Optional', P4: 'P4 · Future opportunity' };
 
@@ -9,7 +11,12 @@ export function setupChangeRegister(schedule, openRoom) {
   const panel = get('change-register');
   const urls = [];
   let entries = [];
+  let membership = new Map();
   let refreshNumber = 0;
+  const management = setupChangeManagement(schedule, async () => {
+    await refresh();
+    document.dispatchEvent(new CustomEvent('change-proposals-saved', { detail: { baseline: schedule.baseline, entries } }));
+  }, showRequests);
 
   function releaseUrls() {
     while (urls.length) URL.revokeObjectURL(urls.pop());
@@ -22,11 +29,15 @@ export function setupChangeRegister(schedule, openRoom) {
     const priority = get('change-priority').value;
     const area = get('change-area').value;
     const trade = get('change-trade').value;
-    return entries.filter(({ room, item }) => {
+    const selectedProposal = get('change-proposal').value;
+    const roomId = get('change-room').value;
+    return entries.filter(({ room, item, key }) => {
+      const proposal = membership.get(key);
       const state = changeState(item);
       return (!kind || item.type === kind) && (!status || state === status) &&
         (!priority || item.rating === priority) && (!area || room.area === area) && (!trade || item.trade === trade) &&
-        [room.number, room.name, room.area, changeType(item), item.description, item.location, item.requesterRole,
+        (!roomId || room.id === roomId) && (!selectedProposal || (selectedProposal === 'ungrouped' ? !proposal : proposal?.id === selectedProposal)) &&
+        [room.number, room.name, room.area, changeType(item), item.description, item.location, item.requesterRole, proposal?.title,
           item.rationale, item.notes, item.trade, item.ownerRole, item.rating, changeStatus(item),
           item.workflow?.estimate?.funding, ...(item.workflow?.events ?? []).map(event => event.actor)].join(' ').toLowerCase().includes(query);
     });
@@ -43,7 +54,7 @@ export function setupChangeRegister(schedule, openRoom) {
       list.textContent = entries.length ? 'No requests match these filters.' : 'No alterations or enhancements have been saved yet.';
       return;
     }
-    for (const { room, item } of shown) {
+    for (const { room, item, key } of shown) {
       const article = document.createElement('article');
       article.className = 'finding-row change-entry';
       const title = document.createElement('strong');
@@ -57,6 +68,7 @@ export function setupChangeRegister(schedule, openRoom) {
       const approved = ['approved', 'in-progress', 'completed', 'verified'].includes(changeState(item)) && item.workflow?.proposal?.estimate;
       const verifier = item.workflow?.events?.findLast(event => event.action === 'verify');
       const values = [
+        membership.has(key) && `Proposal · ${membership.get(key).title}`,
         approved ? `Approved estimate · AUD ${costLabel(approved.cents)}` : estimate && `Estimate · AUD ${costLabel(estimate.cents)}`,
         estimate?.funding && `Funding · ${estimate.funding}`,
         verifier && `Verified by ${verifier.actor} · ${changeDate(verifier.at)}`,
@@ -112,19 +124,10 @@ export function setupChangeRegister(schedule, openRoom) {
     releaseUrls();
     get('change-list').textContent = 'Loading saved requests…';
     try {
-      const records = await readRound(schedule.baseline, schedule.rooms);
+      const [records, proposals] = await Promise.all([readRound(schedule.baseline, schedule.rooms), readChangeProposals(schedule.baseline)]);
       if (currentRefresh !== refreshNumber || panel.hidden) return;
-      entries = records.flatMap((record, index) => {
-        const inspection = record.inspection || {};
-        const latest = new Map();
-        for (const visit of [...(inspection.history || []), inspection]) {
-          for (const [position, item] of (visit.findings || []).entries()) {
-            if (!isChangeRequest(item)) continue;
-            latest.set(item.id || `legacy-${visit.visit || 1}-${position}`, { ...item, workflow: visit.changeWorkflows?.[item.id] });
-          }
-        }
-        return [...latest.values()].map(item => ({ room: schedule.rooms[index], item }));
-      });
+      entries = records.flatMap((record, index) => requestsForRoom(schedule.rooms[index], record));
+      membership = indexProposals(proposals);
       for (const [name, values] of Object.entries({
         area: entries.map(({ room }) => room.area),
         trade: entries.map(({ item }) => item.trade),
@@ -135,10 +138,30 @@ export function setupChangeRegister(schedule, openRoom) {
         for (const value of [...new Set(values.filter(Boolean))].sort()) select.add(new Option(value, value));
         select.value = [...select.options].some(option => option.value === selected) ? selected : '';
       }
+      setSelectOptions(get('change-room'), schedule.rooms.filter(room => entries.some(entry => entry.room.id === room.id)).map(room => [room.id, room.number]));
+      setSelectOptions(get('change-proposal'), [['ungrouped', 'Ungrouped'], ...proposals.filter(item => !item.archived).map(item => [item.id, item.title])]);
+      management.update(entries, proposals);
       render();
     } catch {
       if (currentRefresh === refreshNumber) get('change-list').textContent = 'Could not read saved requests. Refresh and try again.';
     }
+  }
+
+  function showView(showManagement) {
+    get('change-management').hidden = !showManagement;
+    get('change-register-view').hidden = showManagement;
+    get('change-view-management').setAttribute('aria-pressed', String(showManagement));
+    get('change-view-register').setAttribute('aria-pressed', String(!showManagement));
+  }
+
+  function showRequests(scope) {
+    for (const id of ['change-search', 'change-type', 'change-status', 'change-priority', 'change-trade']) get(id).value = '';
+    get('change-area').value = scope.area ?? '';
+    get('change-proposal').value = scope.group ?? '';
+    get('change-room').value = scope.room ?? '';
+    showView(false);
+    render();
+    get('change-view-register').focus();
   }
 
   get('open-change-register').addEventListener('click', () => {
@@ -148,33 +171,26 @@ export function setupChangeRegister(schedule, openRoom) {
     void refresh();
   });
   get('change-refresh').onclick = refresh;
-  for (const id of ['change-search', 'change-type', 'change-status', 'change-priority', 'change-area', 'change-trade']) {
+  get('management-refresh').onclick = refresh;
+  get('change-view-management').onclick = () => showView(true);
+  get('change-view-register').onclick = () => showView(false);
+  for (const id of ['change-search', 'change-type', 'change-status', 'change-priority', 'change-area', 'change-trade', 'change-proposal', 'change-room']) {
     get(id).addEventListener('input', render);
   }
   document.addEventListener('inspection-saved', () => { if (!panel.hidden) void refresh(); });
   document.addEventListener('change-workflow-saved', () => { if (!panel.hidden) void refresh(); });
   for (const [state, name] of Object.entries(changeStates)) get('change-status').add(new Option(name, state));
   get('change-export').onclick = () => {
-    const rows = [['Room','Area','Type','Priority','Status','Requested change','Requested by','Expected benefit','Trade','Owner','Target date','Plan location','Notes','Photos','Plan pins','Estimate AUD','Funding','Approved estimate AUD','Decision history'],
-      ...filtered().map(({ room, item }) => [room.number, room.area, changeType(item), item.rating, changeStatus(item), item.description,
+    const rows = [['Room','Area','Type','Priority','Status','Requested change','Requested by','Expected benefit','Trade','Owner','Target date','Plan location','Notes','Photos','Plan pins','Estimate AUD','Funding','Approved estimate AUD','Decision history','Proposal'],
+      ...filtered().map(({ room, item, key }) => [room.number, room.area, changeType(item), item.rating, changeStatus(item), item.description,
         item.requesterRole, item.rationale, item.trade, item.ownerRole, item.dueDate, item.location, item.notes,
         (item.photos?.length ?? 0) + (item.workflow?.photos?.length ?? 0),
         (item.workflow?.proposal?.pins ?? item.pins ?? []).map(pin => `${pin.role === 'proposed' ? 'Proposed ' : ''}${pin.drawing} rev ${pin.revision} ${pin.x}%, ${pin.y}%`).join(' | '),
         item.workflow?.estimate ? (item.workflow.estimate.cents / 100).toFixed(2) : '', item.workflow?.estimate?.funding,
         item.workflow?.proposal && changeState(item) !== 'submitted' ? (item.workflow.proposal.estimate.cents / 100).toFixed(2) : '',
         (item.workflow?.events ?? []).map(event => [changeEventLabel(event), event.actor, event.role, event.at, event.note,
-          event.proposal && `AUD ${costLabel(event.proposal.estimate.cents)}`].filter(Boolean).join(' · ')).join(' | ')])];
-    const csv = rows.map(row => row.map(value => {
-      let text = String(value ?? '');
-      if (/^[\s\x00-\x1f]*[=+@\-\t\r]/.test(text)) text = "'" + text;
-      return `"${text.replaceAll('"', '""')}"`;
-    }).join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'alterations-and-enhancements.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+          event.proposal && `AUD ${costLabel(event.proposal.estimate.cents)}`].filter(Boolean).join(' · ')).join(' | '), membership.get(key)?.title])];
+    downloadCsv(rows, 'alterations-and-enhancements.csv');
   };
   get('change-print').onclick = async () => {
     await Promise.allSettled(Array.from(get('change-list').querySelectorAll('img'), image => image.decode()));

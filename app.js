@@ -2,13 +2,13 @@ import { compress } from './finding-evidence.js?v=25';
 import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
-import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=25';
+import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=26';
 import { drawDefects, drawRequests, describeDefects, defectLabel, showDefectHistory } from './defect-plan.js?v=25';
-import { setupInspection } from './inspection.js?v=25';
-import { setupRegister } from './register.js?v=25';
-import { setupChangeRegister } from './change-register.js?v=25';
-import { setupRound } from './round-report.js?v=25';
-import { openChangeManager } from './change-manager.js?v=25';
+import { setupInspection } from './inspection.js?v=26';
+import { setupRegister } from './register.js?v=26';
+import { setupChangeRegister } from './change-register.js?v=26';
+import { setupRound } from './round-report.js?v=26';
+import { openChangeManager } from './change-manager.js?v=26';
 
 const element = id => document.getElementById(id);
 const requested = new URLSearchParams(location.search).get('baseline');
@@ -176,6 +176,7 @@ const resultLabels = {
 };
 let syncMarkers = () => {};
 document.addEventListener('change-workflow-saved', () => syncMarkers());
+document.addEventListener('change-proposals-saved', () => syncMarkers());
 element('inspection-form').addEventListener('input', () => syncMarkers());
 new MutationObserver(() => {
   element('plan-message').textContent = element('inspection-status').textContent;

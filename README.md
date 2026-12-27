@@ -38,6 +38,14 @@ Request pins use **A** for alterations and **E** for enhancements. A **To** pin 
 
 The register filters by type, status, priority, area and trade. It shows the current estimate, decisions and evidence, with matching entries available for print or CSV export. The round report records the decisions and photos for the selected inspection. The app stores the names and roles entered by the user in this browser.
 
+### Group requests and report across rooms
+
+Open **Alterations & enhancements → Management dashboard**. Choose **Create proposal** and select saved requests from at least two rooms. The dashboard also suggests ungrouped requests of the same type with matching descriptions. Inspect the selection before saving. A request belongs to one active proposal at a time.
+
+Use **Manage proposal** for an action available to all linked requests. You can apply a common estimate per request, submit the proposal or record a group approval. The action is recorded in the proposal and each room's request history. Use the individual requests to track work, completion, rework and verification.
+
+Filter the dashboard by area or proposal to review estimated and approved costs, missing estimates and verification progress by room. Approved costs are current authorised estimates in AUD. Completed work includes requests awaiting verification. **Download room CSV**, **Download proposal CSV** and **Print management report** use the selected dashboard scope.
+
 - Add a finding note and a text location so someone else can find the issue. Open **Place plan pins** and tap or click the drawing to add numbered pins. The app stores the drawing and revision with the position.
 - Set **Photo stage** to **Before repair** or **After repair**, then choose images using **Add finding photos**. Add a caption for each photo. The app accepts up to three new photos per finding per visit and resizes each to a JPEG of at most 500 KiB.
 - Use **Open camera for photo** for a separate room-level image. Preview, retake or save it. Each visit has one room-level photo that can be downloaded as a JPEG.

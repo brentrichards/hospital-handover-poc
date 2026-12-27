@@ -1,9 +1,9 @@
 import { drawDefects, drawRequests } from './defect-plan.js?v=25';
-import { readRound } from './room-photos.js?v=25';
+import { readRound } from './room-photos.js?v=26';
 import { buildRound } from './round-data.js?v=25';
 import { repairLabels } from './visit-workflow.js?v=25';
 import { changeState, costLabel, isChangeRequest } from './change-workflow.js?v=25';
-import { changeBadge, renderChangeHistory, renderChangePhoto } from './change-manager.js?v=25';
+import { changeBadge, renderChangeHistory, renderChangePhoto } from './change-manager.js?v=26';
 
 const stateNames = { untouched: 'Untouched', pass: 'Pass', fail: 'Fail', unknown: 'Unable to verify', excluded: 'Excluded' };
 const kindNames = { defect: 'Defect', alteration: 'Alteration', enhancement: 'Enhancement', clarification: 'Clarification' };

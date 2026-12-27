@@ -1,5 +1,6 @@
 import { carryDefects } from './visit-workflow.js?v=25';
 import { applyChangeAction, isChangeRequest } from './change-workflow.js?v=25';
+import { inspectionKey, isProposalAction } from './change-metrics.js?v=26';
 
 const storeName = 'photos';
 export const photoKey = (baseline, room) => baseline === 'B01' ? room.number : `DEMO:${baseline}:${room.id}:01`;
@@ -121,6 +122,121 @@ export async function saveChangeAction(key, id, expected, action, details) {
   } catch (error) {
     throw failure ?? error;
   }
+}
+
+const proposalsKey = baseline => 'change-proposals:' + baseline;
+
+export async function readChangeProposals(baseline) {
+  return (await readInspection(proposalsKey(baseline))) ?? [];
+}
+
+// Proposal membership and the member inspections are checked inside one transaction.
+async function editProposals(baseline, update) {
+  const db = await openDatabase();
+  const key = proposalsKey(baseline);
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('inspections', 'readwrite');
+    const store = transaction.objectStore('inspections');
+    const read = store.get(key);
+    let result;
+    let failure;
+    function finish(work) {
+      try { work(); }
+      catch (error) { failure = error; transaction.abort(); }
+    }
+    function withRooms(memberKeys, callback) {
+      const roomIds = [...new Set(memberKeys.map(member => JSON.parse(member)[0]))];
+      const rooms = new Map();
+      if (!roomIds.length) return callback(rooms);
+      for (const roomId of roomIds) {
+        const roomRead = store.get(inspectionKey(baseline, roomId));
+        roomRead.onsuccess = () => finish(() => {
+          rooms.set(roomId, roomRead.result);
+          if (rooms.size === roomIds.length) callback(rooms);
+        });
+      }
+    }
+    read.onsuccess = () => finish(() => update(read.result ?? [], withRooms, (proposals, rooms) => {
+      for (const [roomId, room] of rooms ?? []) store.put(room, inspectionKey(baseline, roomId));
+      store.put(proposals, key);
+      result = proposals;
+    }));
+    transaction.oncomplete = () => resolve(result);
+    transaction.onabort = () => reject(failure ?? transaction.error ?? new Error('Could not save the proposal.'));
+  });
+}
+
+export function saveChangeProposal(baseline, details, expected) {
+  return editProposals(baseline, (proposals, withRooms, commit) => {
+    const previous = expected && proposals.find(proposal => proposal.id === expected.id);
+    if (expected && (previous?.updatedAt !== expected.updatedAt || previous.archived)) {
+      throw new Error('The proposal has changed. Close and reopen it.');
+    }
+    const title = details.title.trim();
+    const members = [...new Set(details.members)];
+    if (!title) throw new Error('Enter a proposal name.');
+    if (new Set(members.map(member => JSON.parse(member)[0])).size < 2) throw new Error('Select requests from at least two rooms.');
+    if (proposals.some(proposal => !proposal.archived && proposal.id !== previous?.id && proposal.members.some(member => members.includes(member)))) {
+      throw new Error('One of these requests already belongs to another proposal.');
+    }
+    withRooms(members, rooms => {
+      for (const member of members) {
+        const [roomId, itemId] = JSON.parse(member);
+        const saved = rooms.get(roomId);
+        if (!saved?.findings?.some(item => item.id === itemId && isChangeRequest(item))) {
+          throw new Error('A selected request is no longer in the current inspection. Update the selection and try again.');
+        }
+      }
+      const proposal = { ...previous, id: previous?.id ?? crypto.randomUUID(), title, notes: details.notes.trim(),
+        members, updatedAt: new Date().toISOString() };
+      commit([...proposals.filter(item => item.id !== proposal.id), proposal]);
+    });
+  });
+}
+
+export function archiveChangeProposal(baseline, expected) {
+  return editProposals(baseline, (proposals, _, commit) => {
+    const current = proposals.find(proposal => proposal.id === expected.id);
+    if (!current || current.archived || current.updatedAt !== expected.updatedAt) throw new Error('The proposal has changed. Close and reopen it.');
+    commit(proposals.map(proposal => proposal !== current ? proposal : { ...proposal, archived: true, updatedAt: new Date().toISOString() }));
+  });
+}
+
+export function saveProposalAction(baseline, expected, revisions, action, details) {
+  return editProposals(baseline, (proposals, withRooms, commit) => {
+    const proposal = proposals.find(item => item.id === expected.id);
+    if (!proposal || proposal.archived || proposal.updatedAt !== expected.updatedAt) throw new Error('The proposal has changed. Close and reopen it.');
+    if (!isProposalAction(action)) throw new Error('Choose an assessment or approval action.');
+    const at = new Date().toISOString();
+    withRooms(proposal.members, rooms => {
+      let amount = 0;
+      const decisions = [];
+      for (const member of proposal.members) {
+        const [roomId, id] = JSON.parse(member);
+        const saved = rooms.get(roomId);
+        const item = saved?.findings?.find(finding => finding.id === id);
+        const workflow = saved?.changeWorkflows?.[id];
+        const visit = saved?.visit ?? 1;
+        const revision = revisions.get(member);
+        if (!isChangeRequest(item) || !revision || visit !== revision.visit || saved.savedAt !== revision.savedAt || (workflow?.events.length ?? 0) !== revision.eventCount) {
+          throw new Error('A room request has changed. Reopen the proposal to review the latest requests.');
+        }
+        const updated = applyChangeAction({ ...item, workflow }, action, details, visit, at);
+        const event = updated.events.at(-1);
+        event.group = { id: proposal.id, title: proposal.title };
+        amount += event.proposal?.estimate.cents ?? event.estimate?.cents ?? 0;
+        decisions.push({ roomId, id, description: event.proposal?.description ?? item.description, cents: event.proposal?.estimate.cents ?? event.estimate?.cents });
+        const draft = saved.draft;
+        const nextDraft = draft && !draft.findings?.some(finding => finding.id === id)
+          ? { ...draft, findings: [...(draft.findings ?? []), item] } : draft;
+        rooms.set(roomId, { ...saved, draft: nextDraft, changeWorkflows: { ...saved.changeWorkflows, [id]: updated } });
+      }
+      const event = { action, at, actor: details.actor.trim(), role: details.role.trim(), note: details.note.trim(), decisions,
+        cents: ['estimate', 'submit', 'approve'].includes(action) ? amount : null };
+      const updated = { ...proposal, updatedAt: at, events: [...(proposal.events ?? []), event] };
+      commit(proposals.map(item => item === proposal ? updated : item), rooms);
+    });
+  });
 }
 
 export async function startReturnVisit(key, roomPhotoKey, expectedVisit, expectedSavedAt) {

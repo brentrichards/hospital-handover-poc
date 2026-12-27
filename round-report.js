@@ -73,9 +73,13 @@ function renderRoom(parent, room, photoUrl, evidenceUrls) {
     }
   }
   if (room.inventory.length) {
-    node('h3', 'Extra inventory outside the data sheet', section);
+    node('h3', 'Extra inventory', section);
     const list = node('ul', undefined, section);
-    for (const item of room.inventory) node('li', [`${item.count} × ${item.item}`, item.details].filter(Boolean).join(' · '), list);
+    for (const item of room.inventory) {
+      const pin = item.pin;
+      node('li', [`${item.count} × ${item.item}`, item.checkId && `Included in ${item.checkId} total`, item.details,
+        pin && `${pin.drawing} rev ${pin.revision} · ${pin.x}% across, ${pin.y}% down`].filter(Boolean).join(' · '), list);
+    }
   }
   if (room.findings.length) {
     node('h3', 'Findings', section);

@@ -2,9 +2,9 @@ import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
 import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=10';
-import { setupInspection } from './inspection.js?v=16';
+import { setupInspection } from './inspection.js?v=17';
 import { setupRegister } from './register.js?v=11';
-import { setupRound } from './round-report.js?v=12';
+import { setupRound } from './round-report.js?v=17';
 
 const element = id => document.getElementById(id);
 const requested = new URLSearchParams(location.search).get('baseline');
@@ -175,6 +175,93 @@ new MutationObserver(() => {
 }).observe(element('inspection-status'), { childList: true });
 new MutationObserver(() => syncMarkers()).observe(element('inspection-fields'), { attributes: true, attributeFilter: ['disabled'] });
 
+function setupPlacement(template, room, map, fields) {
+  const start = element('place-extra');
+  const dialog = element('extra-dialog');
+  const form = element('extra-form');
+  const kind = element('extra-kind');
+  const name = element('extra-name');
+  const pins = element('extra-pins');
+  const list = element('placed-items');
+  const choices = template.checks.filter(check => check.fixtures && !room.exclusions?.[check.id]);
+  kind.replaceChildren(new Option('Choose an item…', ''),
+    ...choices.map(check => new Option(check.criterion + ' · ' + check.id, check.id)),
+    new Option('Other item', 'custom'));
+  function placing(active) {
+    start.setAttribute('aria-pressed', String(active));
+    start.textContent = active ? 'Cancel placement' : '+ Add item on plan';
+    map.classList.toggle('placing', active);
+    element('placement-help').hidden = !active;
+  }
+  placing(false);
+  start.onclick = () => placing(!map.classList.contains('placing'));
+  kind.onchange = () => {
+    const custom = kind.value === 'custom';
+    element('extra-custom').hidden = !custom;
+    name.required = custom;
+    name.disabled = !custom;
+    element('extra-hint').textContent = custom ? 'This item will be listed in Extra inventory.' :
+      kind.value ? 'Adds one to the extra units for ' + kind.value + '. Required positions are checked separately.' : '';
+  };
+  name.oninput = () => name.setCustomValidity('');
+  element('extra-cancel').onclick = () => dialog.close();
+  let point;
+  map.onclick = event => {
+    if (!map.classList.contains('placing') || fields.disabled) return;
+    const rect = map.getBoundingClientRect();
+    const percent = n => Math.round(n * 1000) / 10;
+    point = [percent((event.clientX - rect.left) / rect.width), percent((event.clientY - rect.top) / rect.height)];
+    placing(false);
+    form.reset();
+    name.setCustomValidity('');
+    kind.onchange();
+    dialog.showModal();
+  };
+  form.onsubmit = event => {
+    event.preventDefault();
+    const check = choices.find(c => c.id === kind.value);
+    if (!check && !name.value.trim()) {
+      name.setCustomValidity('Enter an item name.');
+      name.reportValidity();
+      return;
+    }
+    inspection.placeItem(check?.criterion ?? name.value.trim(), check?.id, element('extra-note').value.trim(), ...point);
+    dialog.close();
+  };
+  return () => {
+    start.disabled = fields.disabled || element('access').value === 'inaccessible';
+    if (start.disabled) placing(false);
+    pins.replaceChildren();
+    list.replaceChildren();
+    for (const [index, entry] of inspection.placedItems().entries()) {
+      const { pin, row, item, details } = entry;
+      const current = pin.drawing === template.drawing && pin.revision === template.drawingRevision;
+      const number = '+' + (index + 1);
+      const label = [number, item, details, !current && 'Earlier plan'].filter(Boolean).join(' · ');
+      const edit = () => {
+        row.scrollIntoView({block: 'center'});
+        row.querySelector('[name=details]').focus({ preventScroll: true });
+      };
+      const link = document.createElement('button');
+      link.type = 'button';
+      link.textContent = label;
+      link.title = 'Edit or remove in Extra inventory';
+      link.onclick = edit;
+      list.append(link);
+      if (!current) continue;
+      const marker = document.createElement('button');
+      marker.type = 'button';
+      marker.textContent = number;
+      marker.title = label;
+      marker.setAttribute('aria-label', 'Edit ' + label);
+      marker.style.left = pin.x + '%';
+      marker.style.top = pin.y + '%';
+      marker.onclick = edit;
+      pins.append(marker);
+    }
+  };
+}
+
 function setupPlan(template, room) {
   const markers = element('markers');
   const locate = element('locate');
@@ -269,7 +356,9 @@ function setupPlan(template, room) {
     }
   }
   for (const section of ['plan-tools', 'plan-summary', 'plan-save']) element(section).hidden = !buttons.size;
+  const refreshExtras = setupPlacement(template, room, map, fields);
   syncMarkers = () => {
+    refreshExtras();
     if (!buttons.size) return;
     let checked = 0;
     const problems = [];

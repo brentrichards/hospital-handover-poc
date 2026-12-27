@@ -303,3 +303,16 @@ main:has(#register:not([hidden])) > :not(#register) { display: none; }
 #save-from-plan { background: var(--accent); color: white; }
 #plan-issues { overflow-wrap: anywhere; }
 @media print { #plan-save { display:none; } #markers button { print-color-adjust: exact; } }
+#extra-dialog { width: min(425px,92vw); border: 0; color: inherit; padding: 22px; border-radius: 16px; }
+#extra-dialog::backdrop { background: #0d233a66; }
+#extra-dialog .actions { margin-bottom: 0; }
+#extra-dialog button[type=submit], #place-extra[aria-pressed=true] { background: var(--accent); color: white; }
+#plan-map.placing { cursor: crosshair; outline: 3px dashed var(--accent); outline-offset: -4px; }
+#plan-map.placing button, #plan-map.placing img { pointer-events: none; }
+#plan-map:has(img[hidden]) #extra-pins { display: none; }
+#placement-help { background: #dcf5ef; padding: 10px; border-radius: 8px; }
+#extra-pins button { position: absolute; transform: translate(-50%,-50%); z-index: 2; padding: 0 5px; min-width: 32px; min-height: 32px; border-radius: 50%; background: #ffca58; border: 2px solid #553700; color: #392800; box-shadow: 0 0 0 2px white; }
+#placed-items button { margin: 8px 6px 0 0; text-align: left; background: #fff5dc; border-color: #dfbf78; overflow-wrap: anywhere; }
+.pin-ref { grid-column: 1/-1; color: #714c0a; font-size: 14px; }
+.item input[readonly] { background: #eaf0f5; }
+@media print { #place-extra,#placement-help { display: none; } }

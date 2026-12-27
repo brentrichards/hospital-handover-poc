@@ -32,7 +32,7 @@ function loadDecoder() {
   return decoderPromise;
 }
 
-export function setupCamera(onCode) {
+export function setupCamera(onCode, onSave) {
   const byId = id => document.getElementById(id);
   const panel = byId('camera');
   const video = byId('viewfinder');
@@ -40,11 +40,13 @@ export function setupCamera(onCode) {
   const lens = byId('lens');
   const status = byId('camera-status');
   const shutter = byId('shutter');
+  const save = byId('save-photo');
   const retake = byId('retake');
   const discard = byId('discard');
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   let room, stream, timer, photoUrl, generation = 0;
+  let photoBlob;
   let preferred = '';
   let opener;
 
@@ -62,6 +64,9 @@ export function setupCamera(onCode) {
   function clearPreview() {
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     photoUrl = undefined;
+    photoBlob = undefined;
+    save.hidden = true;
+    save.disabled = false;
     preview.removeAttribute('src');
     preview.hidden = true;
     retake.hidden = true;
@@ -164,6 +169,29 @@ export function setupCamera(onCode) {
 
   lens.addEventListener('change', () => { void start(lens.value); });
   retake.addEventListener('click', () => { void start(); });
+  save.addEventListener('click', async () => {
+    if (!room || !photoBlob || save.disabled) return;
+    const request = generation;
+    save.disabled = true;
+    retake.disabled = true;
+    status.textContent = 'Saving photo on this device…';
+    try {
+      const saved = await onSave(room, photoBlob);
+      if (request === generation) {
+        if (saved) {
+          close();
+          opener?.focus();
+        } else {
+          status.textContent = 'The saved photo was kept. You can retake or discard this preview.';
+        }
+      }
+    } catch {
+      if (request === generation) status.textContent = 'The browser could not save this photo. Try again or check available storage.';
+    } finally {
+      save.disabled = false;
+      retake.disabled = false;
+    }
+  });
   discard.addEventListener('click', () => {
     close();
     opener?.focus();
@@ -185,11 +213,13 @@ export function setupCamera(onCode) {
         return;
       }
       photoUrl = URL.createObjectURL(blob);
+      photoBlob = blob;
       preview.src = photoUrl;
       preview.alt = `Captured photo for ${photoRoom}`;
       preview.hidden = false;
+      save.hidden = false;
       discard.textContent = 'Discard photo and close';
-      status.textContent = 'Temporary photo preview. Discard it or take another.';
+      status.textContent = 'Review the photo, then save it to the room, retake it or discard it.';
     }, 'image/jpeg', 0.72);
   });
   window.addEventListener('pagehide', close);

@@ -31,6 +31,8 @@ a { color: var(--accent); }
 .pdf-tools summary { cursor: pointer; }
 #photo { margin-bottom: 1rem; }
 .notes { margin-bottom: 1rem; }
+.room-photos { margin-bottom: 1rem; }
+.room-photos img { display: block; max-width: 100%; max-height: 42vh; object-fit: contain; }
 .notes textarea {
   display: block;
   width: 100%;

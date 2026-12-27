@@ -1,8 +1,10 @@
-import { readInspection, updateInspection, savePlanRequest, startReturnVisit, photoKey } from './room-photos.js?v=24';
+import { readInspection, updateInspection, savePlanRequest, startReturnVisit, photoKey } from './room-photos.js?v=25';
 
-import { findingEvidence } from './finding-evidence.js?v=24';
-import { repairLabels, validateRepair } from './visit-workflow.js?v=10';
-import { fixtureResult } from './round-data.js?v=7';
+import { findingEvidence } from './finding-evidence.js?v=25';
+import { repairLabels, validateRepair } from './visit-workflow.js?v=25';
+import { fixtureResult } from './round-data.js?v=25';
+import { changeState, changeStatus, isChangeRequest } from './change-workflow.js?v=25';
+import { openChangeManager } from './change-manager.js?v=25';
 
 const states = [['untouched', 'Untouched'], ['pass', 'Pass'], ['fail', 'Fail'], ['unknown', 'Unable to verify']];
 const ratings = {
@@ -45,6 +47,7 @@ export function setupInspection(reopenRoom) {
   let savedAt;
   let roomPhotoKey;
   let previousFindings = [];
+  let changeWorkflows = {};
   let closedHistory = [];
   let startingVisit = false;
   const returnButton = get('return-visit');
@@ -87,6 +90,7 @@ export function setupInspection(reopenRoom) {
   }
 
   function addFinding(type, value = {}) {
+    const isRequest = isChangeRequest({ type });
     const row = document.createElement('div');
     row.className = 'finding-row';
     row.dataset.type = type;
@@ -112,8 +116,21 @@ export function setupInspection(reopenRoom) {
     const due = field(row, 'Target date', 'dueDate', value.dueDate);
     due.type = 'date';
     field(row, 'Required action', 'action', value.action);
-    if (type !== 'defect') field(row, 'Follow-up status', 'followStatus', value.followStatus ?? 'open',
+    if (type === 'clarification') field(row, 'Follow-up status', 'followStatus', value.followStatus ?? 'open',
       [['open', 'Open'], ['assessing', 'Under assessment'], ['deferred', 'Deferred'], ['closed', 'Closed'], ['declined', 'Declined']]);
+    if (isRequest) {
+      const originalStatus = document.createElement('input');
+      originalStatus.type = 'hidden';
+      originalStatus.name = 'followStatus';
+      originalStatus.value = value.followStatus ?? 'open';
+      row.append(originalStatus);
+      const manage = document.createElement('button');
+      manage.type = 'button';
+      manage.className = 'manage-change';
+      manage.textContent = 'Manage request · ' + changeStatus({ ...value, workflow: changeWorkflows[row.dataset.findingId] });
+      manage.onclick = () => openChangeManager(room, row.dataset.findingId);
+      row.append(manage);
+    }
     field(row, 'Immediate concern action, contact role and time', 'escalation', value.escalation);
     const warning = document.createElement('p');
     warning.textContent = 'Critical defect: follow the site escalation process immediately and record the action and contact.';
@@ -135,9 +152,10 @@ export function setupInspection(reopenRoom) {
     evidenceByRow.set(row, editor);
     const remove = document.createElement('button');
     remove.type = 'button';
+    remove.className = 'remove-finding';
     remove.textContent = `Remove ${names[type].toLowerCase()}`;
     remove.addEventListener('click', () => { editor.releasePhotos(); evidenceByRow.delete(row); row.remove(); markDirty(); });
-    if (!value.carried && (!value.repairStatus || value.repairStatus === 'open')) row.append(remove);
+    if (!value.carried && (!isRequest || !changeWorkflows[row.dataset.findingId]) && (!value.repairStatus || value.repairStatus === 'open')) row.append(remove);
     if (value.automatic) {
       row.dataset.automatic = 'yes';
       row.addEventListener('input', () => delete row.dataset.automatic);
@@ -152,6 +170,7 @@ export function setupInspection(reopenRoom) {
   function requestItems() {
     return [...findings.children].filter(row => ['alteration', 'enhancement'].includes(row.dataset.type)).map(row => ({
       type: row.dataset.type, id: row.dataset.findingId, ...values(row), ...evidenceByRow.get(row).evidence,
+      workflow: changeWorkflows[row.dataset.findingId],
     }));
   }
 
@@ -161,6 +180,17 @@ export function setupInspection(reopenRoom) {
     row.scrollIntoView({ block: 'center', behavior: 'smooth' });
     row.querySelector('[name=description]')?.focus({ preventScroll: true });
   }
+
+  document.addEventListener('change-workflow-saved', ({ detail }) => {
+    if (room !== detail.key) return;
+    const { item } = detail;
+    changeWorkflows[item.id] = item.workflow;
+    const row = [...findings.children].find(finding => finding.dataset.findingId === item.id);
+    if (row) {
+      row.querySelector('.manage-change').textContent = 'Manage request · ' + changeStatus(item);
+      row.querySelector('.remove-finding')?.remove();
+    }
+  });
 
   function requestAnchor(target, point) {
     const extra = target && typeof target !== 'string' && placedItems().find(item => item.row === target);
@@ -491,6 +521,7 @@ export function setupInspection(reopenRoom) {
     evidenceByRow = new Map();
     rows.replaceChildren();
     previousFindings = closedHistory = [];
+    changeWorkflows = {};
     findings.replaceChildren();
     inventory.replaceChildren();
     if (!room) return;
@@ -506,6 +537,7 @@ export function setupInspection(reopenRoom) {
       savedAt = saved?.savedAt;
       closedHistory = (saved?.history ?? []).flatMap(v => v.findings ?? []).filter(f => f.repairStatus === 'verified');
       previousFindings = saved?.findings ?? [];
+      changeWorkflows = saved?.changeWorkflows ?? {};
       get('visit-label').textContent = `Visit ${visit}${saved?.startedAt ? ' · Started ' + new Date(saved.startedAt).toLocaleDateString() : ''}`;
       const current = saved?.draft ?? saved;
       fixtureEvidence = current?.fixtureEvidence ?? {};
@@ -553,6 +585,9 @@ export function setupInspection(reopenRoom) {
 
   function collect(draft = snapshot(), closingCheck = '') {
     const entries = draft.findings;
+    if (Object.keys(changeWorkflows).some(id => !entries.some(finding => finding.id === id))) {
+      throw new Error('A removed request has a recorded workflow. Reopen the room to restore the request before saving.');
+    }
     if (draft.inventory.some(item => !item.item || !item.count)) throw new Error('Enter a name and quantity for each extra inventory item.');
     if (access.value === 'inaccessible' && draft.inventory.length) throw new Error('Extra inventory requires access to the room.');
     for (const item of entries) {

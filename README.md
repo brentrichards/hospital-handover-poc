@@ -29,7 +29,14 @@ A failed check or a confirmed missing or wrong-type fixture creates a linked def
 
 On the room plan, tap an existing fixture or extra inventory item and choose **Request alteration or enhancement**. To place a request elsewhere, choose **Request alteration or enhancement** above the plan and tap the location. Describe what should change and the expected benefit, then choose a priority from **P1 Time-sensitive** to **P4 Future opportunity**. Add a requester role, notes or a photo when useful. For a move, open **Mark a proposed location** and tap the destination. **Save request** adds the request to the register and keeps any checklist edits in the inspection draft.
 
-Request pins use **A** for alterations and **E** for enhancements. A **To** pin marks a proposed destination. Select a pin to open the request in the findings list. The **Alterations & enhancements** register searches and filters saved requests by type, status, priority, area and trade. It shows notes, photos and plan locations, and can export a filtered CSV or print the list. Open the room from a register entry to edit the request and use **Save inspection** to save those changes.
+Request pins use **A** for alterations and **E** for enhancements. A **To** pin marks a proposed destination. Tap a pin or choose **Manage request** in the **Alterations & enhancements** register to follow it through to verification. Open the room from a register entry to edit the request description or plan locations, then select **Save inspection**.
+
+1. **Assess and estimate.** Start assessment and enter the estimated cost in AUD, including zero when there is no expected cost. Record the estimate basis and any funding source. You can revise the estimate during assessment.
+2. **Submit and decide.** Submit the request for approval. The app retains the scope, plan locations and estimate submitted for the decision. Record the approver's name, role and decision note. Use **Return for reassessment** when the proposal needs to change.
+3. **Track the work.** Start work after approval. Record completion with a description of what was done and attach a photo if useful. The request moves to **Awaiting verification**.
+4. **Verify.** Record who checked the completed work and how it met the approved scope. Include a photo if useful. Select **Return for rework** when the work needs correction.
+
+The register filters by type, status, priority, area and trade. It shows the current estimate, decisions and evidence, with matching entries available for print or CSV export. The round report records the decisions and photos for the selected inspection. The app stores the names and roles entered by the user in this browser.
 
 - Add a finding note and a text location so someone else can find the issue. Open **Place plan pins** and tap or click the drawing to add numbered pins. The app stores the drawing and revision with the position.
 - Set **Photo stage** to **Before repair** or **After repair**, then choose images using **Add finding photos**. Add a caption for each photo. The app accepts up to three new photos per finding per visit and resizes each to a JPEG of at most 500 KiB.

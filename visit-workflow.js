@@ -1,3 +1,5 @@
+import { isChangeRequest } from './change-workflow.js?v=25';
+
 export const repairLabels = {
   open: 'Open',
   reported: 'Repair reported',
@@ -6,7 +8,8 @@ export const repairLabels = {
 
 export function carryDefects(findings, visit) {
   return (findings ?? [])
-    .filter(finding => finding.type === 'defect' ? finding.repairStatus !== 'verified' : !['closed', 'declined'].includes(finding.followStatus))
+    .filter(finding => isChangeRequest(finding) || (finding.type === 'defect'
+      ? finding.repairStatus !== 'verified' : !['closed', 'declined'].includes(finding.followStatus)))
     .map(finding => ({
       ...finding,
       id: finding.id ?? crypto.randomUUID(),

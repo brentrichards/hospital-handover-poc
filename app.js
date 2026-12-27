@@ -1,13 +1,14 @@
-import { compress } from './finding-evidence.js?v=24';
+import { compress } from './finding-evidence.js?v=25';
 import { findRooms } from './room-lookup.mjs';
 import { setupCamera } from './camera.js?v=6';
 import { setupNotes } from './notes.js?v=9';
-import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=24';
-import { drawDefects, drawRequests, describeDefects, defectLabel, showDefectHistory } from './defect-plan.js?v=24';
-import { setupInspection } from './inspection.js?v=24';
-import { setupRegister } from './register.js?v=24';
-import { setupChangeRegister } from './change-register.js?v=24';
-import { setupRound } from './round-report.js?v=24';
+import { setupRoomPhotos, readRound, readInspection, updateInspection, photoKey } from './room-photos.js?v=25';
+import { drawDefects, drawRequests, describeDefects, defectLabel, showDefectHistory } from './defect-plan.js?v=25';
+import { setupInspection } from './inspection.js?v=25';
+import { setupRegister } from './register.js?v=25';
+import { setupChangeRegister } from './change-register.js?v=25';
+import { setupRound } from './round-report.js?v=25';
+import { openChangeManager } from './change-manager.js?v=25';
 
 const element = id => document.getElementById(id);
 const requested = new URLSearchParams(location.search).get('baseline');
@@ -174,6 +175,7 @@ const resultLabels = {
   unknown: '? Unable to verify', '': '○ Unchecked',
 };
 let syncMarkers = () => {};
+document.addEventListener('change-workflow-saved', () => syncMarkers());
 element('inspection-form').addEventListener('input', () => syncMarkers());
 new MutationObserver(() => {
   element('plan-message').textContent = element('inspection-status').textContent;
@@ -765,7 +767,7 @@ function setupPlan(template, room) {
     const directPins = refreshExtras();
     drawDefects(element('defect-layer'), element('defect-key'), inspection.planDefects(), template.drawing, template.drawingRevision, directPins);
     drawRequests(element('request-layer'), element('change-key'), inspection.requestItems(), template.drawing, template.drawingRevision,
-      item => inspection.focusRequest(item.id));
+      item => openChangeManager(`${schedule.baseline}:${room.id}`, item.id));
     requestOnPlan.disabled = fields.disabled || !element('plan')?.naturalWidth;
     if (requestOnPlan.disabled && map.classList.contains('requesting')) requesting(false);
     if (!buttons.size) return;

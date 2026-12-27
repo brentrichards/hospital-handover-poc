@@ -1,4 +1,12 @@
+import { changeState, isChangeRequest } from './change-workflow.js?v=25';
+
 const sumKeys = ['applicable', 'assessed', 'passed', 'expectedUnits', 'presentUnits', 'unknownLines', 'knownShortage', 'unverifiedUnits', 'wrongType'];
+
+function isOpen(finding) {
+  if (finding.type === 'defect') return finding.repairStatus !== 'verified';
+  const status = isChangeRequest(finding) ? changeState(finding) : finding.followStatus;
+  return !['verified', 'closed', 'declined'].includes(status);
+}
 
 export function fixtureResult(fixtures, positions = {}) {
   const states = fixtures.map(fixture => positions[fixture.id] || '');
@@ -71,8 +79,10 @@ export function buildRound(schedule, records, generatedAt = new Date().toISOStri
         reason: entry?.reason || undefined, evidence: entry?.evidence || undefined,
       };
     });
-    const findings = inspection.findings ?? [];
-    const openFindings = findings.filter(finding => finding.type === 'defect' ? finding.repairStatus !== 'verified' : !['closed', 'declined'].includes(finding.followStatus));
+    const findings = (inspection.findings ?? []).map(finding => isChangeRequest(finding)
+      ? { ...finding, workflow: inspection.changeWorkflows?.[finding.id] }
+      : finding);
+    const openFindings = findings.filter(isOpen);
     const note = inspection.note?.text.trim() ? inspection.note : null;
     const access = inspection.access ?? 'accessible';
     const visited = Boolean(inspection.savedAt || inspection.startedAt || note || photo);
@@ -112,7 +122,7 @@ export function buildRound(schedule, records, generatedAt = new Date().toISOStri
   const visited = rooms.filter(room => room.visited);
   const findingCounts = { defect: 0, alteration: 0, enhancement: 0, clarification: 0 };
   for (const room of rooms) for (const finding of room.findings) {
-    if ((finding.type === 'defect' ? finding.repairStatus !== 'verified' : !['closed', 'declined'].includes(finding.followStatus)) && Object.hasOwn(findingCounts, finding.type)) findingCounts[finding.type]++;
+    if (isOpen(finding) && Object.hasOwn(findingCounts, finding.type)) findingCounts[finding.type]++;
   }
   return {
     schemaVersion: 1, scoringRulesVersion: 1, project: schedule.project, facility: schedule.facility,

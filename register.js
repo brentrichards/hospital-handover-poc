@@ -1,4 +1,4 @@
-import { readRound } from './room-photos.js?v=24';
+import { readRound } from './room-photos.js?v=25';
 
 export function setupRegister(schedule, openRoom) {
   const get = id => document.getElementById(id);

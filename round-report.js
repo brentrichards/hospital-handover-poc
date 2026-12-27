@@ -1,7 +1,9 @@
-import { drawDefects, drawRequests } from './defect-plan.js?v=24';
-import { readRound } from './room-photos.js?v=24';
-import { buildRound } from './round-data.js?v=24';
-import { repairLabels } from './visit-workflow.js';
+import { drawDefects, drawRequests } from './defect-plan.js?v=25';
+import { readRound } from './room-photos.js?v=25';
+import { buildRound } from './round-data.js?v=25';
+import { repairLabels } from './visit-workflow.js?v=25';
+import { changeState, costLabel, isChangeRequest } from './change-workflow.js?v=25';
+import { changeBadge, renderChangeHistory, renderChangePhoto } from './change-manager.js?v=25';
 
 const stateNames = { untouched: 'Untouched', pass: 'Pass', fail: 'Fail', unknown: 'Unable to verify', excluded: 'Excluded' };
 const kindNames = { defect: 'Defect', alteration: 'Alteration', enhancement: 'Enhancement', clarification: 'Clarification' };
@@ -55,7 +57,7 @@ const symbols = { present: '✓', missing: '×', wrong: '!', unknown: '?', '': '
 function renderPlan(section, room, plan, numbers) {
   const fixtures = room.checks.flatMap(check => check.state === 'excluded' ? [] :
     (check.fixtures ?? []).filter(f => f.point).map(f => ({ ...f, result: check.positions?.[f.id] || '' })));
-  if (!plan || (!fixtures.length && !room.findings.some(item => item.pins?.length))) return;
+  if (!plan || (!fixtures.length && !room.findings.some(item => (item.workflow?.proposal?.pins ?? item.pins)?.length))) return;
   const figure = node('figure', undefined, section);
   figure.className = 'report-plan';
   const title = `${room.number} · Visit ${room.visit} · Fixture plan`;
@@ -194,16 +196,16 @@ function renderRoom(parent, room, photoUrl, evidenceUrls, plan) {
       }
     }
   }
-  const isRequest = finding => finding.type === 'alteration' || finding.type === 'enhancement';
-  const findingGroups = [['Findings', room.findings.filter(finding => !isRequest(finding))],
-    ['Alterations and enhancements', room.findings.filter(isRequest)]];
+  const findingGroups = [['Findings', room.findings.filter(finding => !isChangeRequest(finding))],
+    ['Alterations and enhancements', room.findings.filter(isChangeRequest)]];
   for (const [title, entries] of findingGroups) {
     if (!entries.length) continue;
     node('h3', title, section);
     const findings = node('ol', undefined, section);
     for (const finding of entries) {
       const entry = node('li', undefined, findings);
-      if (finding.type === 'alteration' || finding.type === 'enhancement') {
+      const isRequest = isChangeRequest(finding);
+      if (isRequest) {
         entry.dataset.requestId = finding.id || '';
         entry.tabIndex = -1;
       }
@@ -214,7 +216,20 @@ function renderRoom(parent, room, photoUrl, evidenceUrls, plan) {
       if (finding.ownerRole) node('p', `Owner · ${finding.ownerRole}`, entry);
       if (finding.trade || finding.dueDate || finding.action) node('p', [finding.trade, finding.dueDate && `Due ${finding.dueDate}`, finding.action].filter(Boolean).join(' · '), entry);
       if (finding.escalation) node('p', `Escalation · ${finding.escalation}`, entry);
-      if (finding.type !== 'defect') node('p', `Follow-up · ${isRequest(finding) && (!finding.followStatus || finding.followStatus === 'open') ? 'Requested' : finding.followStatus || 'open'}`, entry);
+      if (isRequest) {
+        changeBadge(node('p', undefined, entry), finding);
+        const estimate = finding.workflow?.estimate;
+        if (estimate) node('p', `Estimate · AUD ${costLabel(estimate.cents)}${estimate.funding ? ' · ' + estimate.funding : ''}`, entry);
+        const proposal = finding.workflow?.proposal;
+        if (proposal) {
+          const label = changeState(finding) === 'submitted' ? 'Submitted scope' : 'Approved scope';
+          node('p', `${label} · ${proposal.description} · AUD ${costLabel(proposal.estimate.cents)}`, entry);
+        }
+        if (finding.workflow?.events.length) {
+          node('h4', 'Decision history', entry);
+          renderChangeHistory(entry, finding);
+        }
+      } else if (finding.type !== 'defect') node('p', `Follow-up · ${finding.followStatus || 'open'}`, entry);
       if (finding.location) node('p', `Location · ${finding.location}`, entry);
       if (finding.notes) node('p', finding.notes, entry).className = 'report-note';
       if (finding.type === 'defect') node('p', repairLabels[finding.repairStatus ?? 'open'], entry);
@@ -224,14 +239,18 @@ function renderRoom(parent, room, photoUrl, evidenceUrls, plan) {
       for (const pin of finding.pins ?? []) {
         node('p', `${pin.role === 'proposed' ? 'Proposed location' : 'Plan pin'} · ${pin.drawing} rev ${pin.revision} · ${pin.x}%, ${pin.y}%`, entry);
       }
-      for (const photo of finding.photos ?? []) {
+      for (const photo of [...(finding.photos ?? []), ...(finding.workflow?.photos ?? [])]) {
+        if (isRequest) {
+          renderChangePhoto(entry, photo, evidenceUrls);
+          continue;
+        }
         if (!(photo.blob instanceof Blob)) continue;
         const figure = node('figure', undefined, entry);
         const image = node('img', undefined, figure);
         image.alt = photo.caption || 'Finding photo';
         image.src = URL.createObjectURL(photo.blob);
         evidenceUrls.push(image.src);
-        node('figcaption', `${photo.phase === 'request' ? 'Request evidence' : photo.phase === 'after' ? 'After repair' : 'Before repair'} · Visit ${photo.visit ?? 1}${photo.caption ? ' · ' + photo.caption : ''}`, figure);
+        node('figcaption', `${photo.phase === 'after' ? 'After repair' : 'Before repair'} · Visit ${photo.visit ?? 1}${photo.caption ? ' · ' + photo.caption : ''}`, figure);
       }
     }
   }

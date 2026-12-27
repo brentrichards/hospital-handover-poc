@@ -1,3 +1,5 @@
+import { changeState, changeStatus } from './change-workflow.js?v=25';
+
 const states = {
   open: ['!', 'Outstanding'],
   reported: ['◷', 'Awaiting verification'],
@@ -83,8 +85,9 @@ export function drawRequests(layer, key, items, drawing, revision, onOpen = () =
   const counts = { alteration: 0, enhancement: 0 };
   const groups = new Map();
   for (const item of requests) {
+    const proposal = item.workflow?.proposal;
     let plotted = false;
-    for (const pin of item.pins ?? []) {
+    for (const pin of proposal?.pins ?? item.pins ?? []) {
       if (pin.drawing !== drawing || pin.revision !== revision) continue;
       plotted = true;
       const position = `${pin.x},${pin.y}`;
@@ -102,10 +105,11 @@ export function drawRequests(layer, key, items, drawing, revision, onOpen = () =
       marker.type = 'button';
       marker.className = 'change-pin';
       marker.dataset.kind = item.type;
+      marker.dataset.state = changeState(item);
       marker.textContent = pin.role === 'proposed' ? 'To' : item.type === 'alteration' ? 'A' : 'E';
       const label = item.type === 'alteration' ? 'Alteration' : 'Enhancement';
-      marker.title = [label, pin.role === 'proposed' && 'Proposed location', item.description].filter(Boolean).join(' · ');
-      marker.setAttribute('aria-label', marker.title + '. Select to focus its request in the findings list.');
+      marker.title = [label, pin.role === 'proposed' && 'Proposed location', proposal?.description ?? item.description, changeStatus(item)].filter(Boolean).join(' · ');
+      marker.setAttribute('aria-label', marker.title + '. Open request.');
       marker.onclick = event => { event.stopPropagation(); onOpen(item); };
       groups.get(position).append(marker);
     }

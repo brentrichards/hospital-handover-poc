@@ -1,4 +1,5 @@
-import { carryDefects } from './visit-workflow.js?v=10';
+import { carryDefects } from './visit-workflow.js?v=25';
+import { applyChangeAction, isChangeRequest } from './change-workflow.js?v=25';
 
 const storeName = 'photos';
 export const photoKey = (baseline, room) => baseline === 'B01' ? room.number : `DEMO:${baseline}:${room.id}:01`;
@@ -47,11 +48,22 @@ export function updateInspection(key, changes, expectedVisit) {
   return access('readwrite', store => {
     const read = store.get(key);
     read.onsuccess = () => {
-      if (expectedVisit !== undefined && (read.result?.visit ?? 1) !== expectedVisit) {
+      const saved = read.result;
+      if (expectedVisit !== undefined && (saved?.visit ?? 1) !== expectedVisit) {
         store.transaction.abort();
         return;
       }
-      store.put({ ...read.result, ...changes }, key);
+      const managed = Object.keys(saved?.changeWorkflows ?? {});
+      if (changes.findings && managed.some(id => !changes.findings.some(item => item.id === id))) {
+        store.transaction.abort();
+        return;
+      }
+      const next = { ...saved, ...changes };
+      if (changes.draft?.findings) {
+        const retained = (saved?.findings ?? []).filter(item => managed.includes(item.id) && !changes.draft.findings.some(finding => finding.id === item.id));
+        if (retained.length) next.draft = { ...changes.draft, findings: [...changes.draft.findings, ...retained] };
+      }
+      store.put(next, key);
     };
     return read;
   }, 'inspections');
@@ -72,6 +84,43 @@ export function savePlanRequest(key, request, expectedVisit) {
     };
     return read;
   }, 'inspections');
+}
+
+export async function saveChangeAction(key, id, expected, action, details) {
+  let failure;
+  let request;
+  try {
+    await access('readwrite', store => {
+      const read = store.get(key);
+      read.onsuccess = () => {
+        try {
+          const saved = read.result;
+          const visit = saved?.visit ?? 1;
+          const item = saved?.findings?.find(finding => finding.id === id);
+          const current = saved?.changeWorkflows?.[id];
+          if (!isChangeRequest(item) || visit !== expected.visit || (current?.events.length ?? 0) !== expected.eventCount) {
+            throw new Error('The request or visit has changed. Close and reopen it before saving an action.');
+          }
+          if (action === 'submit' && saved.savedAt !== expected.savedAt) {
+            throw new Error('The inspection has been updated. Reopen the request and review its scope before submitting.');
+          }
+          const workflow = applyChangeAction({ ...item, workflow: current }, action, details, visit, new Date().toISOString());
+          const draft = saved.draft;
+          const nextDraft = draft && !draft.findings?.some(finding => finding.id === id)
+            ? { ...draft, findings: [...(draft.findings ?? []), item] } : draft;
+          store.put({ ...saved, draft: nextDraft, changeWorkflows: { ...saved.changeWorkflows, [id]: workflow } }, key);
+          request = { ...item, workflow };
+        } catch (error) {
+          failure = error;
+          store.transaction.abort();
+        }
+      };
+      return read;
+    }, 'inspections');
+    return request;
+  } catch (error) {
+    throw failure ?? error;
+  }
 }
 
 export async function startReturnVisit(key, roomPhotoKey, expectedVisit, expectedSavedAt) {
@@ -97,6 +146,7 @@ export async function startReturnVisit(key, roomPhotoKey, expectedVisit, expecte
           visit: expectedVisit + 1,
           startedAt: new Date().toISOString(),
           findings: carryDefects(findings, expectedVisit),
+          changeWorkflows: original.changeWorkflows,
           history: [...history, { ...original, visit: expectedVisit, findings, roomPhoto: previousPhoto.result }],
         }, key);
         photos.delete(roomPhotoKey);

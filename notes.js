@@ -239,5 +239,10 @@ export function setupNotes({ loadNote, saveNote }) {
   cancelButton.addEventListener('click', cancel);
   window.addEventListener('pagehide', cancel);
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); });
-  return { selectRoom, cancel };
+  function resetVisit(id) {
+    cancel();
+    notes.delete(id);
+  }
+
+  return { selectRoom, cancel, resetVisit };
 }
